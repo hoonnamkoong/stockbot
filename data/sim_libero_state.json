@@ -10,7 +10,7 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-11-27 15:40:47",
+  "last_run": "2026-11-30 09:00:39",
   "current_regime": "BEAR",
   "instant_regime": null,
   "regime_confidence": null,
@@ -35,12 +35,6 @@
   "sample_size": 100,
   "cooldown_codes": {},
   "daily_regime_log": [
-    {
-      "date": "2026-08-31",
-      "regime": "SIDEWAYS",
-      "bull_score": 25.1,
-      "breadth": 15.0
-    },
     {
       "date": "2026-09-01",
       "regime": "SIDEWAYS",
@@ -220,6 +214,13 @@
       "date": "2026-11-27",
       "bull_score": 57.7,
       "breadth": 76.0,
+      "regime": "BEAR",
+      "regime6": "STRONG_BEAR"
+    },
+    {
+      "date": "2026-11-30",
+      "bull_score": 65.4,
+      "breadth": 83.0,
       "regime": "BEAR",
       "regime6": "STRONG_BEAR"
     }
@@ -12922,36 +12923,36 @@
   ],
   "regime6_state": {
     "base": {
-      "date": "2026-11-26",
+      "date": "2026-11-27",
       "level": -2,
-      "candidate": null,
-      "candidate_days": 0,
+      "candidate": -1,
+      "candidate_days": 1,
       "confirmed_since": "2026-11-24",
-      "vol10": 2.792550712354554,
+      "vol10": 3.1920510407743685,
       "metrics": {
-        "D": -0.9820711741975735,
-        "ab20": 20.0,
-        "ret10": -0.04584854090370882,
-        "vol10": 2.792550712354554,
-        "ret1": 0.00010421706194301716
+        "D": -0.40580973995210506,
+        "ab20": 36.0,
+        "ret10": -0.015097168794252602,
+        "vol10": 3.1920510407743685,
+        "ret1": 0.04196598056179892
       }
     },
     "today": null
   },
   "regime6": "STRONG_BEAR",
   "regime6_level": -2,
-  "regime6_candidate": null,
-  "regime6_candidate_days": 0,
+  "regime6_candidate": "BEAR",
+  "regime6_candidate_days": 1,
   "regime6_confirmed_since": "2026-11-24",
-  "regime6_status": "stale",
+  "regime6_status": "hold_pre10",
   "regime6_metrics": {
-    "D": -0.9821,
-    "ab20": 20.0,
-    "ret10": -4.58,
-    "vol10": 2.793,
+    "D": -0.4058,
+    "ab20": 36.0,
+    "ret10": -1.51,
+    "vol10": 3.192,
     "raw_level": null,
-    "source": "prev_confirmed:2026-11-26",
-    "judged_at": "2026-11-27 15:40:47",
-    "reason": "csv last row(2026-11-26) is not previous close (72/99 match)"
+    "source": "prev_confirmed:2026-11-27",
+    "judged_at": "2026-11-30 09:00:39",
+    "reason": "before 10:00: previous confirmed kept"
   }
 }

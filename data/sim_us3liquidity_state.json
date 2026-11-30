@@ -1,7 +1,7 @@
 {
   "initial_cash": 20000,
-  "cash": 2865.4449999999997,
-  "invested": 17599.239999999998,
+  "cash": 1928.1569999999992,
+  "invested": 15950.947999999997,
   "portfolio": {
     "MU": {
       "name": "Micron Technology, Inc. Common Stock",
@@ -19,28 +19,28 @@
       "peak_price": 242.961,
       "is_scaled_out": false
     },
-    "SNDK": {
-      "name": "Sandisk Corporation Common Stock",
-      "quantity": 2,
-      "avg_price": 1503.99,
-      "entry_date": "2026-08-27",
-      "peak_price": 1906.649,
+    "AMD": {
+      "name": "Advanced Micro Devices, Inc. Common Stock",
+      "quantity": 6,
+      "avg_price": 431.07,
+      "entry_date": "2026-11-30",
+      "peak_price": 431.07,
       "is_scaled_out": false
     },
-    "TSLA": {
-      "name": "Tesla, Inc. Common Stock",
-      "quantity": 10,
-      "avg_price": 382.605,
-      "entry_date": "2026-09-25",
-      "peak_price": 405.995,
+    "AAPL": {
+      "name": "Apple Inc. Common Stock",
+      "quantity": 8,
+      "avg_price": 357.765,
+      "entry_date": "2026-11-30",
+      "peak_price": 357.765,
       "is_scaled_out": false
     },
-    "META": {
-      "name": "Meta Platforms, Inc. Class A Common Stock",
-      "quantity": 5,
-      "avg_price": 645.07,
-      "entry_date": "2026-10-24",
-      "peak_price": 645.07,
+    "MSFT": {
+      "name": "Microsoft Corporation Common Stock",
+      "quantity": 6,
+      "avg_price": 493.758,
+      "entry_date": "2026-11-30",
+      "peak_price": 493.758,
       "is_scaled_out": false
     }
   },
@@ -57,52 +57,64 @@
     {
       "date": "2026-10-24",
       "is_win": true
+    },
+    {
+      "date": "2026-11-30",
+      "is_win": false
+    },
+    {
+      "date": "2026-11-30",
+      "is_win": true
+    },
+    {
+      "date": "2026-11-30",
+      "is_win": false
     }
   ],
   "cooldown_codes": {},
   "rebalance": {
-    "elapsed": 19,
-    "last_seen": "20261127"
+    "elapsed": 0,
+    "last_seen": "20261130"
   },
   "raw_stats": {
-    "cash": 2865.4449999999997,
-    "total_asset": 15477.585,
-    "profit_rate": -22.612075000000004,
+    "cash": 1928.1569999999992,
+    "total_asset": 15690.008999999998,
+    "profit_rate": -21.54995500000001,
     "holdings_count": 5,
-    "win_rate": 100.0,
-    "profit_factor": 99.0,
-    "mdd": 30.025014987291325,
-    "turnover": 1.6248924999999999,
-    "frequency": 0.09574468085106383,
+    "win_rate": 60.0,
+    "profit_factor": 0.27162304168355117,
+    "mdd": 29.0646347848024,
+    "turnover": 2.419137,
+    "frequency": 0.15625,
     "total_fees": 17.7648,
     "current_prices": {
-      "SNDK": 85.36,
-      "NBIS": 89.46,
-      "MU": 646.95,
-      "LLY": 1392.38,
-      "MRVL": 140.54,
-      "MSFT": 492.85,
-      "AMD": 424.54,
-      "TSM": 353.34,
-      "ORCL": 107.13,
-      "LITE": 514.63,
-      "AMZN": 254.12,
-      "AVGO": 312.34,
-      "GOOGL": 274.96,
-      "TSLA": 400.0,
-      "GOOG": 272.44,
-      "PLTR": 172.17,
-      "INTC": 57.4,
-      "META": 628.96,
-      "NVDA": 150.49,
-      "AAPL": 358.54
+      "TSLA": 415.24,
+      "NVDA": 148.12,
+      "GOOGL": 279.61,
+      "META": 628.11,
+      "AMD": 431.07,
+      "AMZN": 256.73,
+      "NBIS": 90.925,
+      "LLY": 1410.45,
+      "MSFT": 493.758,
+      "MU": 671.151,
+      "MRVL": 144.78,
+      "AAPL": 357.765,
+      "GOOG": 277.25,
+      "PLTR": 172.98,
+      "INTC": 57.84,
+      "SNDK": 90.425,
+      "ORCL": 108.6,
+      "AVGO": 319.575,
+      "LITE": 535.62,
+      "TSM": 364.14
     }
   },
   "normalized_stats": {
-    "승률": 100,
-    "수익팩터": 100,
-    "MDD": 9.92495503812603,
-    "거래빈도": 0.4787234042553191,
-    "자본회전율": 3.2497849999999997
+    "승률": 60.0,
+    "수익팩터": 5.432460833671024,
+    "MDD": 12.80609564559279,
+    "거래빈도": 0.78125,
+    "자본회전율": 4.838274
   }
 }

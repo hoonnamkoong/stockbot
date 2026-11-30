@@ -4,16 +4,16 @@
     "name": "삼성전자",
     "market": "KOSPI",
     "price": 184700,
-    "recent_posts_count": 640,
-    "unique_posters": 395,
+    "recent_posts_count": 717,
+    "unique_posters": 435,
     "fact_score": 0.1,
-    "total_likes": 2354,
+    "total_likes": 2506,
     "foreign_rate": 45.91,
     "foreign_change": 0.07,
     "inst_net_buy": 495416,
     "prev_close": 179100,
     "open_price": 182500,
-    "day_high": 184900,
+    "day_high": 185500,
     "day_low": 181200,
     "prev_foreign_rate": 45.84,
     "posts_summary": "삼성전자 관련 정치적 이슈 언급과 함께 금리 및 증시 변동성에 대한 단기적인 긍정 전망이 혼재되어 있습니다. 일부 게시글에서 원론적인 분석을 시도하나, 구체적인 근거 제시 부족으로 fact_score는 낮게 평가됩니다.",
@@ -24,18 +24,18 @@
     "change_rate": "+3.13%",
     "signal": null,
     "current_price": 184700,
-    "volume": 2182715,
-    "amount": 399667291650,
+    "volume": 3067795,
+    "amount": 563262686950,
     "posts": [
       {
         "nid": "433081622",
         "title": "쌀 톨 던지는 이주완 삼성전자 4만원?",
-        "likes": 70
+        "likes": 90
       },
       {
         "nid": "433081457",
         "title": "코스피 사이드카 나옵니다.",
-        "likes": 45
+        "likes": 47
       },
       {
         "nid": "433081913",
@@ -302,11 +302,11 @@
       2395337413000,
       2592205272500
     ],
-    "tick_power": 136.28,
-    "bid_ask_ratio": 0.09330862146098294,
-    "frgn_fake_ntby_qty": 0,
+    "tick_power": 116.87,
+    "bid_ask_ratio": 0.8778848775480746,
+    "frgn_fake_ntby_qty": 541000,
     "orgn_fake_ntby_qty": 0,
-    "sum_fake_ntby_qty": 0,
+    "sum_fake_ntby_qty": 541000,
     "roe": 0.0,
     "net_profit_rate": 0.0,
     "debt_ratio": 999.0,
@@ -334,17 +334,17 @@
     "code": "000660",
     "name": "SK하이닉스",
     "market": "KOSPI",
-    "price": 1189000,
-    "recent_posts_count": 561,
-    "unique_posters": 324,
+    "price": 1187000,
+    "recent_posts_count": 647,
+    "unique_posters": 375,
     "fact_score": 0.2,
-    "total_likes": 2539,
+    "total_likes": 2719,
     "foreign_rate": 49.29,
     "foreign_change": 0.06,
     "inst_net_buy": -240971,
     "prev_close": 1110000,
     "open_price": 1165000,
-    "day_high": 1191000,
+    "day_high": 1194000,
     "day_low": 1153000,
     "prev_foreign_rate": 49.23,
     "posts_summary": "자사주 매입 및 긍정적 시장 전망 속 단기 급등세. 다만, 구글 데이터센터 건설 중단 속 변동성 우려.",
@@ -352,11 +352,11 @@
     "top_keywords": [],
     "consecutive_days": 15,
     "status": "활성",
-    "change_rate": "+7.12%",
+    "change_rate": "+6.94%",
     "signal": null,
-    "current_price": 1189000,
-    "volume": 527035,
-    "amount": 615315981500,
+    "current_price": 1187000,
+    "volume": 750069,
+    "amount": 880127150000,
     "posts": [
       {
         "nid": "433081329",
@@ -364,19 +364,24 @@
         "likes": 30
       },
       {
+        "nid": "433082876",
+        "title": "형믿고 버티라했제?",
+        "likes": 28
+      },
+      {
+        "nid": "433081571",
+        "title": "[애널킴] 반짝 반등 아니다. 오늘 올랐다고 팔지 마라",
+        "likes": 27
+      },
+      {
         "nid": "433080872",
         "title": "달리자 내일 최소7프로ㅎㅎ",
         "likes": 27
       },
       {
-        "nid": "433081571",
-        "title": "[애널킴] 반짝 반등 아니다. 오늘 올랐다고 팔지 마라",
-        "likes": 26
-      },
-      {
         "nid": "433081994",
         "title": "[속보] 구글 데이터센터 건설 중단 ",
-        "likes": 25
+        "likes": 26
       },
       {
         "nid": "433082007",
@@ -422,11 +427,6 @@
         "nid": "433080716",
         "title": "바이낸스",
         "likes": 19
-      },
-      {
-        "nid": "433082876",
-        "title": "형믿고 버티라했제?",
-        "likes": 18
       },
       {
         "nid": "433082308",
@@ -633,11 +633,11 @@
       3723509615000,
       3371082858000
     ],
-    "tick_power": 148.08,
-    "bid_ask_ratio": 0.24516129032258063,
-    "frgn_fake_ntby_qty": 0,
+    "tick_power": 124.26,
+    "bid_ask_ratio": 1.5602571483400498,
+    "frgn_fake_ntby_qty": 103000,
     "orgn_fake_ntby_qty": 0,
-    "sum_fake_ntby_qty": 0,
+    "sum_fake_ntby_qty": 103000,
     "roe": 0.0,
     "net_profit_rate": 0.0,
     "debt_ratio": 999.0,
@@ -648,27 +648,358 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 20.17,
-    "pbr": 6.92,
+    "per": 20.13,
+    "pbr": 6.91,
     "eps": 58955,
     "bps": 171751,
     "w52_hgpr": 2987000,
     "w52_lwpr": 525000,
-    "mkt_cap": 8403841,
+    "mkt_cap": 8389705,
     "keywords": [
       "자사주",
       "산타랠리"
     ]
   },
   {
+    "code": "047040",
+    "name": "대우건설",
+    "market": "KOSPI",
+    "price": 10540,
+    "recent_posts_count": 41,
+    "unique_posters": 20,
+    "fact_score": 0.1,
+    "total_likes": 90,
+    "foreign_rate": 10.53,
+    "foreign_change": 0.26,
+    "inst_net_buy": 9498,
+    "prev_close": 10400,
+    "open_price": 10610,
+    "day_high": 10850,
+    "day_low": 10530,
+    "prev_foreign_rate": 10.27,
+    "posts_summary": "파푸아뉴기니 인력 채용 및 체코 원전 관련 불확실성 속 건설주 동반 상승 기대감.",
+    "sentiment": "-2",
+    "top_keywords": [],
+    "consecutive_days": 15,
+    "status": "활성",
+    "change_rate": "+1.35%",
+    "signal": null,
+    "current_price": 10540,
+    "volume": 572384,
+    "amount": 6098552105,
+    "posts": [
+      {
+        "nid": "433080687",
+        "title": "평균단가 19210원 2830주...  28300원에서 물탄지 6개월차.",
+        "likes": 10
+      },
+      {
+        "nid": "433083382",
+        "title": "취업사이트에 파푸아뉴기니 관련. 인원을 뽑긴하네요..",
+        "likes": 8
+      },
+      {
+        "nid": "433082741",
+        "title": "대건의 가장큰 호재는 ",
+        "likes": 8
+      },
+      {
+        "nid": "433084522",
+        "title": "오늘은 건설주 가는 날...",
+        "likes": 6
+      },
+      {
+        "nid": "433083573",
+        "title": "반토막, 65%하락 ㅡ 너무 저렴해요 ",
+        "likes": 6
+      },
+      {
+        "nid": "433085334",
+        "title": "체코원전 단군이래 최대적자우려",
+        "likes": 5
+      },
+      {
+        "nid": "433085098",
+        "title": "지겹네 대건이 10원띠기",
+        "likes": 5
+      },
+      {
+        "nid": "433084700",
+        "title": "아침부터 대우건설 까는 뉴스가",
+        "likes": 5
+      },
+      {
+        "nid": "433081436",
+        "title": "체코원전",
+        "likes": 4
+      },
+      {
+        "nid": "433081371",
+        "title": "금요일 candle이 가장 좋은게",
+        "likes": 4
+      },
+      {
+        "nid": "433085853",
+        "title": "[말만 번드르르 아무것도 안하는 이재명정부]",
+        "likes": 3
+      },
+      {
+        "nid": "433084134",
+        "title": "pre-market에서 제일세게 들어왔네",
+        "likes": 3
+      },
+      {
+        "nid": "433081364",
+        "title": "이젠 안티도 안오네",
+        "likes": 3
+      },
+      {
+        "nid": "433086092",
+        "title": "■이재명대통령은 설명하라◾️",
+        "likes": 2
+      },
+      {
+        "nid": "433085366",
+        "title": "대우건설, 공시 답 없이 남은 보도 5건 정리",
+        "likes": 2
+      },
+      {
+        "nid": "433085307",
+        "title": "■어짜피 무차입으로 공매쳐도 정부에서 ■",
+        "likes": 2
+      },
+      {
+        "nid": "433082766",
+        "title": "[말만 번드르르 아무것도 안하는 이재명정부]",
+        "likes": 2
+      },
+      {
+        "nid": "433081930",
+        "title": "■말만 번드르르 아무것도 안하는 이재명정부■",
+        "likes": 2
+      },
+      {
+        "nid": "433081550",
+        "title": "금요잉 미국폭등했네",
+        "likes": 2
+      },
+      {
+        "nid": "433081299",
+        "title": "황금어는 6500원간 ㄷ ㅏ니깐",
+        "likes": 2
+      },
+      {
+        "nid": "433088065",
+        "title": "체코원전 빠진건 잘 한것같고...",
+        "likes": 1
+      },
+      {
+        "nid": "433087821",
+        "title": "어제시적한야는 뭐꼬",
+        "likes": 1
+      },
+      {
+        "nid": "433084729",
+        "title": "■전부 남탓하는 희안한 이재명 정부■",
+        "likes": 1
+      },
+      {
+        "nid": "433081615",
+        "title": "집값폭락하면 주식 폭등한다",
+        "likes": 1
+      },
+      {
+        "nid": "433080788",
+        "title": "■국민과 국회를 우습게 보는 증권사들■",
+        "likes": 1
+      },
+      {
+        "nid": "433080715",
+        "title": "[말만 앞세우고 아무것도 못하는 안하는 정부]",
+        "likes": 1
+      },
+      {
+        "nid": "433087859",
+        "title": "■어짜피 무차입으로 공매쳐도 정부에서 ■",
+        "likes": 0
+      },
+      {
+        "nid": "433087575",
+        "title": "■남탓하는 희안한 이재명 정부■",
+        "likes": 0
+      },
+      {
+        "nid": "433087081",
+        "title": "예전에",
+        "likes": 0
+      },
+      {
+        "nid": "433082358",
+        "title": "[국민과 국회를 우습게 보는 증권사들]",
+        "likes": 0
+      }
+    ],
+    "price_history": [
+      {
+        "date": "20261026",
+        "close": 14230
+      },
+      {
+        "date": "20261027",
+        "close": 14650
+      },
+      {
+        "date": "20261028",
+        "close": 14210
+      },
+      {
+        "date": "20261029",
+        "close": 11480
+      },
+      {
+        "date": "20261030",
+        "close": 10620
+      },
+      {
+        "date": "20261102",
+        "close": 11670
+      },
+      {
+        "date": "20261103",
+        "close": 10800
+      },
+      {
+        "date": "20261104",
+        "close": 11270
+      },
+      {
+        "date": "20261105",
+        "close": 11020
+      },
+      {
+        "date": "20261106",
+        "close": 10460
+      },
+      {
+        "date": "20261109",
+        "close": 10170
+      },
+      {
+        "date": "20261110",
+        "close": 11340
+      },
+      {
+        "date": "20261111",
+        "close": 11790
+      },
+      {
+        "date": "20261112",
+        "close": 11380
+      },
+      {
+        "date": "20261113",
+        "close": 11790
+      },
+      {
+        "date": "20261116",
+        "close": 11000
+      },
+      {
+        "date": "20261117",
+        "close": 10530
+      },
+      {
+        "date": "20261118",
+        "close": 10790
+      },
+      {
+        "date": "20261119",
+        "close": 11330
+      },
+      {
+        "date": "20261120",
+        "close": 10330
+      },
+      {
+        "date": "20261123",
+        "close": 9890
+      },
+      {
+        "date": "20261124",
+        "close": 10110
+      },
+      {
+        "date": "20261125",
+        "close": 9760
+      },
+      {
+        "date": "20261126",
+        "close": 9870
+      },
+      {
+        "date": "20261127",
+        "close": 10460
+      }
+    ],
+    "amount_history": [
+      82621942860,
+      90256366800,
+      59971174970,
+      53127122460,
+      47547551300,
+      40224404340,
+      58095012780,
+      57450795390,
+      45589406620,
+      56552715720,
+      27558322000,
+      29662852050,
+      28492678240,
+      38679124440,
+      29047557130,
+      49133925490,
+      34089989880,
+      22106400000,
+      22685948250,
+      28194072280
+    ],
+    "tick_power": 72.56,
+    "bid_ask_ratio": 0.33689922480620155,
+    "frgn_fake_ntby_qty": 18000,
+    "orgn_fake_ntby_qty": 0,
+    "sum_fake_ntby_qty": 18000,
+    "roe": 0.0,
+    "net_profit_rate": 0.0,
+    "debt_ratio": 999.0,
+    "current_ratio": 0.0,
+    "invest_opinion": "BUY",
+    "target_price": 14000,
+    "opinion_divergence": -24.71,
+    "consensus_buy_count": 0,
+    "consensus_avg_target": 0,
+    "consensus_summary": "",
+    "per": -4.8,
+    "pbr": 1.29,
+    "eps": -2195,
+    "bps": 8148,
+    "w52_hgpr": 40350,
+    "w52_lwpr": 3455,
+    "mkt_cap": 43307,
+    "keywords": [
+      "체코원전",
+      "건설주",
+      "인력채용"
+    ]
+  },
+  {
     "code": "034020",
     "name": "두산에너빌리티",
     "market": "KOSPI",
-    "price": 45750,
-    "recent_posts_count": 61,
-    "unique_posters": 43,
-    "fact_score": 0.2,
-    "total_likes": 219,
+    "price": 46100,
+    "recent_posts_count": 68,
+    "unique_posters": 48,
+    "fact_score": 0.3,
+    "total_likes": 285,
     "foreign_rate": 22.4,
     "foreign_change": 0.09,
     "inst_net_buy": 24477,
@@ -677,21 +1008,26 @@
     "day_high": 46400,
     "day_low": 45100,
     "prev_foreign_rate": 22.31,
-    "posts_summary": "두산에너빌리티에 대한 긍정적인 기대감이 형성되고 있으며, 원자력 발전 관련 긍정적 뉴스 언급 및 공매도 관련 내용이 일부 포함되었습니다. 하지만 구체적인 실적이나 사업 계획에 대한 언급은 부족합니다.",
-    "sentiment": "3",
+    "posts_summary": "원자력 시대 도래 및 공매도 금지 기대감에 따른 상승세.",
+    "sentiment": "6",
     "top_keywords": [],
     "consecutive_days": 15,
     "status": "활성",
-    "change_rate": "+4.21%",
+    "change_rate": "+5.01%",
     "signal": null,
-    "current_price": 45750,
-    "volume": 362347,
-    "amount": 16546110275,
+    "current_price": 46100,
+    "volume": 493734,
+    "amount": 22594584275,
     "posts": [
       {
         "nid": "433081505",
         "title": "두산에너빌 에~",
-        "likes": 26
+        "likes": 28
+      },
+      {
+        "nid": "433085029",
+        "title": "공매세력부터 죽여야합니다.",
+        "likes": 13
       },
       {
         "nid": "433082121",
@@ -699,18 +1035,23 @@
         "likes": 13
       },
       {
-        "nid": "433085029",
-        "title": "공매세력부터 죽여야합니다.",
+        "nid": "433086125",
+        "title": "이제 원자력시대",
         "likes": 11
       },
       {
         "nid": "433085351",
         "title": "숏커버 나오면 상한가입니다^^",
-        "likes": 10
+        "likes": 11
       },
       {
         "nid": "433084946",
         "title": "두빌",
+        "likes": 10
+      },
+      {
+        "nid": "433085119",
+        "title": "수출입은행 정부...",
         "likes": 9
       },
       {
@@ -719,23 +1060,23 @@
         "likes": 9
       },
       {
-        "nid": "433085119",
-        "title": "수출입은행 정부...",
-        "likes": 8
-      },
-      {
-        "nid": "433086125",
-        "title": "이제 원자력시대",
-        "likes": 7
-      },
-      {
         "nid": "433084143",
         "title": "숏커버 숏커버 신나는 노래~",
         "likes": 7
       },
       {
+        "nid": "433084035",
+        "title": "오늘 거래량 터지긋네",
+        "likes": 7
+      },
+      {
         "nid": "433083999",
         "title": "상쳐주라",
+        "likes": 7
+      },
+      {
+        "nid": "433083777",
+        "title": "강심장들빼거개미들다털렸다 상가즈아!!!",
         "likes": 7
       },
       {
@@ -749,14 +1090,19 @@
         "likes": 7
       },
       {
-        "nid": "433084035",
-        "title": "오늘 거래량 터지긋네",
+        "nid": "433087631",
+        "title": "아대통령  원전  ",
         "likes": 6
       },
       {
-        "nid": "433083777",
-        "title": "강심장들빼거개미들다털렸다 상가즈아!!!",
+        "nid": "433083982",
+        "title": "원자력 가즈아",
         "likes": 6
+      },
+      {
+        "nid": "433086566",
+        "title": "공매도 역시 앞기을 막는구나",
+        "likes": 5
       },
       {
         "nid": "433084938",
@@ -764,8 +1110,18 @@
         "likes": 5
       },
       {
-        "nid": "433083982",
-        "title": "원자력 가즈아",
+        "nid": "433084811",
+        "title": "평단 5.9다 가자 제발",
+        "likes": 5
+      },
+      {
+        "nid": "433083762",
+        "title": "이거!",
+        "likes": 5
+      },
+      {
+        "nid": "433083414",
+        "title": "5년버텼는데 다시 가봅니다 ^^",
         "likes": 5
       },
       {
@@ -774,8 +1130,18 @@
         "likes": 5
       },
       {
-        "nid": "433084811",
-        "title": "평단 5.9다 가자 제발",
+        "nid": "433088045",
+        "title": "공매도금지 촛불집회 한번 해야할듯...",
+        "likes": 4
+      },
+      {
+        "nid": "433087164",
+        "title": "공매 2거래일 잠잠한것 같드만 또 기어나왔네 ",
+        "likes": 4
+      },
+      {
+        "nid": "433084765",
+        "title": "본장가면 떨어진다했다잉",
         "likes": 4
       },
       {
@@ -789,54 +1155,19 @@
         "likes": 4
       },
       {
-        "nid": "433083762",
-        "title": "이거!",
+        "nid": "433084324",
+        "title": "쉽게는 못갈껄 ?",
+        "likes": 4
+      },
+      {
+        "nid": "433083946",
+        "title": "공매도",
         "likes": 4
       },
       {
         "nid": "433083711",
         "title": "6만원대까지",
         "likes": 4
-      },
-      {
-        "nid": "433083414",
-        "title": "5년버텼는데 다시 가봅니다 ^^",
-        "likes": 4
-      },
-      {
-        "nid": "433086566",
-        "title": "공매도 역시 앞기을 막는구나",
-        "likes": 3
-      },
-      {
-        "nid": "433084765",
-        "title": "본장가면 떨어진다했다잉",
-        "likes": 3
-      },
-      {
-        "nid": "433084324",
-        "title": "쉽게는 못갈껄 ?",
-        "likes": 3
-      },
-      {
-        "nid": "433083946",
-        "title": "공매도",
-        "likes": 3
-      },
-      {
-        "nid": "433083342",
-        "title": "증안펀드 가동 시작... ",
-        "likes": 3
-      },
-      {
-        "nid": "433082519",
-        "title": "개미",
-        "likes": 3
-      },
-      {
-        "nid": "433086544",
-        "title": "안녕하세요...ㅎㅎㅎ",
-        "likes": 2
       }
     ],
     "price_history": [
@@ -963,11 +1294,11 @@
       64275402800,
       91017593100
     ],
-    "tick_power": 82.89,
-    "bid_ask_ratio": 0.004696060527002348,
-    "frgn_fake_ntby_qty": 0,
+    "tick_power": 99.78,
+    "bid_ask_ratio": 0.10598717566358484,
+    "frgn_fake_ntby_qty": -323000,
     "orgn_fake_ntby_qty": 0,
-    "sum_fake_ntby_qty": 0,
+    "sum_fake_ntby_qty": -323000,
     "roe": 0.0,
     "net_profit_rate": 0.0,
     "debt_ratio": 999.0,
@@ -978,17 +1309,348 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 346.59,
-    "pbr": 3.76,
+    "per": 349.24,
+    "pbr": 3.79,
     "eps": 132,
     "bps": 12156,
     "w52_hgpr": 139200,
     "w52_lwpr": 38400,
-    "mkt_cap": 293057,
+    "mkt_cap": 295299,
     "keywords": [
       "원자력",
       "공매도",
       "숏커버"
+    ]
+  },
+  {
+    "code": "462350",
+    "name": "이노스페이스",
+    "market": "KOSDAQ",
+    "price": 6800,
+    "recent_posts_count": 64,
+    "unique_posters": 45,
+    "fact_score": 0.7,
+    "total_likes": 501,
+    "foreign_rate": 1.3,
+    "foreign_change": -0.04,
+    "inst_net_buy": 2077,
+    "prev_close": 5570,
+    "open_price": 6910,
+    "day_high": 7240,
+    "day_low": 6300,
+    "prev_foreign_rate": 1.34,
+    "posts_summary": "시험 발사 성공으로 인한 주가 상승 기대감 증폭. 공매도 세력에 대한 비판.",
+    "sentiment": "8",
+    "top_keywords": [],
+    "consecutive_days": 1,
+    "status": "활성",
+    "change_rate": "+22.08%",
+    "signal": null,
+    "current_price": 6800,
+    "volume": 1867129,
+    "amount": 13036776540,
+    "posts": [
+      {
+        "nid": "433081271",
+        "title": "세빛 시험 성공했네요",
+        "likes": 43
+      },
+      {
+        "nid": "433081334",
+        "title": "축하합니다~^^",
+        "likes": 37
+      },
+      {
+        "nid": "433081263",
+        "title": "성공적 발사",
+        "likes": 32
+      },
+      {
+        "nid": "433081260",
+        "title": "오 성공한거같은데?",
+        "likes": 25
+      },
+      {
+        "nid": "433081268",
+        "title": "뭐라도 하나 성공했음됐다. ",
+        "likes": 24
+      },
+      {
+        "nid": "433081377",
+        "title": "발사 영상",
+        "likes": 22
+      },
+      {
+        "nid": "433081352",
+        "title": "발사는 성공적 결과 발표 기다리는 중",
+        "likes": 21
+      },
+      {
+        "nid": "433081304",
+        "title": "발사는 성공인것같고",
+        "likes": 21
+      },
+      {
+        "nid": "433081295",
+        "title": "발사.......?",
+        "likes": 20
+      },
+      {
+        "nid": "433081879",
+        "title": "발사성공뉴스",
+        "likes": 17
+      },
+      {
+        "nid": "433081165",
+        "title": "세빛 2차 발사 실시간 라이브 입니다.",
+        "likes": 17
+      },
+      {
+        "nid": "433081296",
+        "title": "믿기지않네요 정말 성공했나요",
+        "likes": 15
+      },
+      {
+        "nid": "433082306",
+        "title": "이노스페이스",
+        "likes": 14
+      },
+      {
+        "nid": "433081846",
+        "title": "성공!! 축하합니다.",
+        "likes": 14
+      },
+      {
+        "nid": "433083324",
+        "title": "추카합니다 🎉🎉",
+        "likes": 13
+      },
+      {
+        "nid": "433082352",
+        "title": "축하합니다~ 👏👏👏",
+        "likes": 11
+      },
+      {
+        "nid": "433081466",
+        "title": "그래 뭐라도 하나",
+        "likes": 10
+      },
+      {
+        "nid": "433082070",
+        "title": "주가가 너무많은 낙폭이있어 2연상가능할까요!",
+        "likes": 9
+      },
+      {
+        "nid": "433081731",
+        "title": "오늘 쩜상가나",
+        "likes": 9
+      },
+      {
+        "nid": "433082222",
+        "title": "네이버에도 이노스페이스 로켓 발사  성공했다고 메인에 뉴스 떴네요~!^^  ",
+        "likes": 8
+      },
+      {
+        "nid": "433087917",
+        "title": "이걸 지금 판다고?ㅋ 그것도 오늘?",
+        "likes": 7
+      },
+      {
+        "nid": "433088169",
+        "title": "성공 퍼담아라",
+        "likes": 6
+      },
+      {
+        "nid": "433086530",
+        "title": "와 드디어-50%",
+        "likes": 6
+      },
+      {
+        "nid": "433083735",
+        "title": "국내 유일 민간 우주발사체기입",
+        "likes": 6
+      },
+      {
+        "nid": "433083006",
+        "title": "앞으로의 계획",
+        "likes": 6
+      },
+      {
+        "nid": "433082808",
+        "title": "장 초반에 1만 쏜다.",
+        "likes": 6
+      },
+      {
+        "nid": "433087407",
+        "title": "공매견들 발악하네",
+        "likes": 5
+      },
+      {
+        "nid": "433087039",
+        "title": "10 연상하자",
+        "likes": 5
+      },
+      {
+        "nid": "433085960",
+        "title": "시험 성공",
+        "likes": 5
+      },
+      {
+        "nid": "433086722",
+        "title": "월화수목금 연속 상한가",
+        "likes": 4
+      }
+    ],
+    "price_history": [
+      {
+        "date": "20261026",
+        "close": 4775
+      },
+      {
+        "date": "20261027",
+        "close": 4940
+      },
+      {
+        "date": "20261028",
+        "close": 5130
+      },
+      {
+        "date": "20261029",
+        "close": 4965
+      },
+      {
+        "date": "20261030",
+        "close": 4920
+      },
+      {
+        "date": "20261102",
+        "close": 4910
+      },
+      {
+        "date": "20261103",
+        "close": 4695
+      },
+      {
+        "date": "20261104",
+        "close": 4710
+      },
+      {
+        "date": "20261105",
+        "close": 4410
+      },
+      {
+        "date": "20261106",
+        "close": 4390
+      },
+      {
+        "date": "20261109",
+        "close": 5000
+      },
+      {
+        "date": "20261110",
+        "close": 5570
+      },
+      {
+        "date": "20261111",
+        "close": 6120
+      },
+      {
+        "date": "20261112",
+        "close": 5940
+      },
+      {
+        "date": "20261113",
+        "close": 6250
+      },
+      {
+        "date": "20261116",
+        "close": 5930
+      },
+      {
+        "date": "20261117",
+        "close": 5680
+      },
+      {
+        "date": "20261118",
+        "close": 5680
+      },
+      {
+        "date": "20261119",
+        "close": 5800
+      },
+      {
+        "date": "20261120",
+        "close": 5450
+      },
+      {
+        "date": "20261123",
+        "close": 5490
+      },
+      {
+        "date": "20261124",
+        "close": 5210
+      },
+      {
+        "date": "20261125",
+        "close": 5280
+      },
+      {
+        "date": "20261126",
+        "close": 5820
+      },
+      {
+        "date": "20261127",
+        "close": 5570
+      }
+    ],
+    "amount_history": [
+      639787730,
+      1263701505,
+      1370124870,
+      912076200,
+      993105800,
+      3417315000,
+      2200885240,
+      2916027000,
+      1527102720,
+      1841512500,
+      1042150060,
+      1320287600,
+      1255138000,
+      634670800,
+      684351050,
+      1143407790,
+      1831716170,
+      767743680,
+      2201286960,
+      3442833710
+    ],
+    "tick_power": 66.89,
+    "bid_ask_ratio": 1.774247491638796,
+    "frgn_fake_ntby_qty": 31000,
+    "orgn_fake_ntby_qty": 0,
+    "sum_fake_ntby_qty": 31000,
+    "roe": 0.0,
+    "net_profit_rate": 0.0,
+    "debt_ratio": 999.0,
+    "current_ratio": 0.0,
+    "invest_opinion": "NotRated",
+    "target_price": 0,
+    "opinion_divergence": 0.0,
+    "consensus_buy_count": 0,
+    "consensus_avg_target": 0,
+    "consensus_summary": "",
+    "per": -2.11,
+    "pbr": 3.84,
+    "eps": -3216,
+    "bps": 1772,
+    "w52_hgpr": 26700,
+    "w52_lwpr": 4150,
+    "mkt_cap": 2457,
+    "keywords": [
+      "시험발사",
+      "우주발사체",
+      "공매도"
     ]
   }
 ]

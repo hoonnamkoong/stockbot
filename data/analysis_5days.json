@@ -3,11 +3,11 @@
     "code": "005930",
     "name": "삼성전자",
     "market": "KOSPI",
-    "price": 184600,
+    "price": 184150,
     "recent_posts_count": 800,
-    "unique_posters": 480,
-    "fact_score": 0.2,
-    "total_likes": 1412,
+    "unique_posters": 475,
+    "fact_score": 0.1,
+    "total_likes": 1423,
     "foreign_rate": 45.91,
     "foreign_change": 0.07,
     "inst_net_buy": 495416,
@@ -16,16 +16,16 @@
     "day_high": 186900,
     "day_low": 181200,
     "prev_foreign_rate": 45.84,
-    "posts_summary": "대선 관련 정치적 발언과 함께 20만원 돌파 및 25만원 전망이 제시되었으나, 외인·기관의 매도세 확인. 자사주 매입 동참 촉구.",
-    "sentiment": "1",
+    "posts_summary": "지지율 관련 정치적 언급과 함께 주가 상승 및 하락에 대한 상반된 전망 혼재. 자사주 매입 촉구 및 외국인, 연기금, 투신, 기관 매도세 언급.",
+    "sentiment": "0",
     "top_keywords": [],
     "consecutive_days": 15,
     "status": "활성",
-    "change_rate": "+3.07%",
+    "change_rate": "+2.82%",
     "signal": null,
-    "current_price": 184600,
-    "volume": 6766738,
-    "amount": 1248233538000,
+    "current_price": 184150,
+    "volume": 7016700,
+    "amount": 1294313907150,
     "posts": [
       {
         "nid": "433085039",
@@ -83,11 +83,6 @@
         "likes": 8
       },
       {
-        "nid": "433083498",
-        "title": "■반드시 이러케 된다",
-        "likes": 8
-      },
-      {
         "nid": "433094719",
         "title": "풀매수 해라",
         "likes": 7
@@ -128,6 +123,21 @@
         "likes": 7
       },
       {
+        "nid": "433099122",
+        "title": "삼성전자 공개 인수 부탁합니다 영업이익 최고 입니다 개인 투자자가 돕겠습니다 !!!!!!!!!!!!",
+        "likes": 6
+      },
+      {
+        "nid": "433098822",
+        "title": "이재용 회장님, sk 하이닉스 최태원 회장님이 안 보이세요 !! 800만주주들이 피눈물을 철철 흘리고 있습니다 !!!!!!!!!!",
+        "likes": 6
+      },
+      {
+        "nid": "433098582",
+        "title": "내일 마이너스 7% 예고",
+        "likes": 6
+      },
+      {
         "nid": "433097161",
         "title": "다 개미들만 고가에 또 물리는군 ㅋ",
         "likes": 6
@@ -165,16 +175,6 @@
       {
         "nid": "433092603",
         "title": "이상한 글들에 속아 털리지 마세요..",
-        "likes": 6
-      },
-      {
-        "nid": "433092431",
-        "title": "이주완이는 금속공학과 출신이면",
-        "likes": 6
-      },
-      {
-        "nid": "433090796",
-        "title": "공포에 169000부터",
         "likes": 6
       }
     ],
@@ -302,11 +302,11 @@
       2395337413000,
       2592205272500
     ],
-    "tick_power": 114.46,
-    "bid_ask_ratio": 0.7004917299955298,
-    "frgn_fake_ntby_qty": 750000,
-    "orgn_fake_ntby_qty": -90000,
-    "sum_fake_ntby_qty": 660000,
+    "tick_power": 112.19,
+    "bid_ask_ratio": 1.5186481755756025,
+    "frgn_fake_ntby_qty": 1143000,
+    "orgn_fake_ntby_qty": -17000,
+    "sum_fake_ntby_qty": 1126000,
     "roe": 0.0,
     "net_profit_rate": 0.0,
     "debt_ratio": 999.0,
@@ -317,24 +317,24 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 28.12,
+    "per": 28.05,
     "pbr": 2.88,
     "eps": 6564,
     "bps": 63997,
     "w52_hgpr": 374500,
     "w52_lwpr": 99900,
-    "mkt_cap": 10792230,
+    "mkt_cap": 10765922,
     "keywords": [
-      "정치",
-      "자사주",
-      "전망"
+      "숏커버링",
+      "주주환원",
+      "자사주 매입"
     ],
     "sparkline_price": [
-      186000,
       184700,
       183900,
       184500,
-      184600
+      184600,
+      184150
     ],
     "sparkline_posts": [
       800,
@@ -350,11 +350,11 @@
     "code": "000660",
     "name": "SK하이닉스",
     "market": "KOSPI",
-    "price": 1182000,
+    "price": 1181000,
     "recent_posts_count": 800,
-    "unique_posters": 461,
-    "fact_score": 0.4,
-    "total_likes": 1621,
+    "unique_posters": 460,
+    "fact_score": 0.5,
+    "total_likes": 1667,
     "foreign_rate": 49.29,
     "foreign_change": 0.06,
     "inst_net_buy": -240971,
@@ -363,21 +363,26 @@
     "day_high": 1201000,
     "day_low": 1153000,
     "prev_foreign_rate": 49.23,
-    "posts_summary": "70만주 자사주 매입 발표와 함께 120~150 돌파 및 300만원까지의 장기 전망 제시. 반도체 생산 감소 뉴스 언급.",
-    "sentiment": "3",
+    "posts_summary": "외국인 순매수세와 70만주 자사주 매입에 대한 기대감으로 주가 상승 전망. 250 이하로는 매도하지 않겠다는 의지 표명.",
+    "sentiment": "8",
     "top_keywords": [],
     "consecutive_days": 15,
     "status": "활성",
-    "change_rate": "+6.49%",
+    "change_rate": "+6.40%",
     "signal": null,
-    "current_price": 1182000,
-    "volume": 1878929,
-    "amount": 2221983565000,
+    "current_price": 1181000,
+    "volume": 1944098,
+    "amount": 2298919673000,
     "posts": [
       {
         "nid": "433093854",
         "title": "니미",
         "likes": 12
+      },
+      {
+        "nid": "433099511",
+        "title": "외인.... 계속사네..",
+        "likes": 11
       },
       {
         "nid": "433095023",
@@ -402,11 +407,6 @@
       {
         "nid": "433090417",
         "title": "기타 법인 자사주 매수 기록 아직 없는데",
-        "likes": 11
-      },
-      {
-        "nid": "433084887",
-        "title": "(속보) 내일 커다란 악재가 기다리고 있다",
         "likes": 11
       },
       {
@@ -445,6 +445,11 @@
         "likes": 10
       },
       {
+        "nid": "433099605",
+        "title": "오를때",
+        "likes": 9
+      },
+      {
         "nid": "433093208",
         "title": "내년6월까지 300간다",
         "likes": 9
@@ -470,6 +475,11 @@
         "likes": 9
       },
       {
+        "nid": "433099254",
+        "title": "악재 끝났음 이번주 200갑니다",
+        "likes": 8
+      },
+      {
         "nid": "433094233",
         "title": "안티가 많으니 훈훈하다 ㅋㅋㅋㅋ 발광할거야 오늘 ㅋㅋㅋㅋㅋ",
         "likes": 8
@@ -480,9 +490,14 @@
         "likes": 8
       },
       {
-        "nid": "433084903",
-        "title": "[속보] 반도체 생산 확 꺾였다…5개월만 최대폭 감소",
-        "likes": 8
+        "nid": "433099584",
+        "title": "120 저항 빡세네",
+        "likes": 7
+      },
+      {
+        "nid": "433099455",
+        "title": "내년까지 보면 갖고가셔",
+        "likes": 7
       },
       {
         "nid": "433095183",
@@ -507,21 +522,6 @@
       {
         "nid": "433093187",
         "title": "오늘 13프로 갑니다",
-        "likes": 7
-      },
-      {
-        "nid": "433092753",
-        "title": "원웨이 상방으로180복구는 가능한자리들 나온다",
-        "likes": 7
-      },
-      {
-        "nid": "433092592",
-        "title": "오늘 ",
-        "likes": 7
-      },
-      {
-        "nid": "433091731",
-        "title": "오늘도 개미님들 탈탈",
         "likes": 7
       }
     ],
@@ -649,11 +649,11 @@
       3723509615000,
       3371082858000
     ],
-    "tick_power": 113.33,
-    "bid_ask_ratio": 0.3321179581697251,
-    "frgn_fake_ntby_qty": 253000,
-    "orgn_fake_ntby_qty": -77000,
-    "sum_fake_ntby_qty": 176000,
+    "tick_power": 111.79,
+    "bid_ask_ratio": 0.6599416381565707,
+    "frgn_fake_ntby_qty": 413000,
+    "orgn_fake_ntby_qty": -108000,
+    "sum_fake_ntby_qty": 305000,
     "roe": 0.0,
     "net_profit_rate": 0.0,
     "debt_ratio": 999.0,
@@ -664,24 +664,24 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 20.05,
+    "per": 20.03,
     "pbr": 6.88,
     "eps": 58955,
     "bps": 171751,
     "w52_hgpr": 2987000,
     "w52_lwpr": 525000,
-    "mkt_cap": 8354365,
+    "mkt_cap": 8347297,
     "keywords": [
-      "자사주",
-      "전망",
-      "반도체"
+      "자사주 매입",
+      "외국인 순매수",
+      "초우량주"
     ],
     "sparkline_price": [
-      1191000,
       1176000,
       1173000,
       1180000,
-      1182000
+      1182000,
+      1181000
     ],
     "sparkline_posts": [
       800,
@@ -697,11 +697,11 @@
     "code": "034020",
     "name": "두산에너빌리티",
     "market": "KOSPI",
-    "price": 45900,
-    "recent_posts_count": 91,
-    "unique_posters": 61,
+    "price": 46100,
+    "recent_posts_count": 95,
+    "unique_posters": 65,
     "fact_score": 0.3,
-    "total_likes": 454,
+    "total_likes": 452,
     "foreign_rate": 22.4,
     "foreign_change": 0.09,
     "inst_net_buy": 24477,
@@ -715,11 +715,11 @@
     "top_keywords": [],
     "consecutive_days": 15,
     "status": "활성",
-    "change_rate": "+4.56%",
+    "change_rate": "+5.01%",
     "signal": null,
-    "current_price": 45900,
-    "volume": 908005,
-    "amount": 41659023650,
+    "current_price": 46100,
+    "volume": 932931,
+    "amount": 42804328725,
     "posts": [
       {
         "nid": "433081505",
@@ -797,6 +797,11 @@
         "likes": 9
       },
       {
+        "nid": "433097292",
+        "title": "한달 후 5만원대 가격은 앞으로 못본다",
+        "likes": 8
+      },
+      {
         "nid": "433089895",
         "title": "숏 스퀴즈 들어온거  같네...",
         "likes": 8
@@ -815,11 +820,6 @@
         "nid": "433083777",
         "title": "강심장들빼거개미들다털렸다 상가즈아!!!",
         "likes": 8
-      },
-      {
-        "nid": "433097292",
-        "title": "한달 후 5만원대 가격은 앞으로 못본다",
-        "likes": 7
       },
       {
         "nid": "433093032",
@@ -996,11 +996,11 @@
       64275402800,
       91017593100
     ],
-    "tick_power": 113.06,
-    "bid_ask_ratio": 0.3863557350306207,
-    "frgn_fake_ntby_qty": -380000,
+    "tick_power": 114.74,
+    "bid_ask_ratio": 0.8259310023038114,
+    "frgn_fake_ntby_qty": -403000,
     "orgn_fake_ntby_qty": -13000,
-    "sum_fake_ntby_qty": -393000,
+    "sum_fake_ntby_qty": -416000,
     "roe": 0.0,
     "net_profit_rate": 0.0,
     "debt_ratio": 999.0,
@@ -1011,44 +1011,383 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 347.73,
-    "pbr": 3.78,
+    "per": 349.24,
+    "pbr": 3.79,
     "eps": 132,
     "bps": 12156,
     "w52_hgpr": 139200,
     "w52_lwpr": 38400,
-    "mkt_cap": 294018,
+    "mkt_cap": 295299,
     "keywords": [
       "원전",
       "공매도",
       "숏커버링"
     ],
     "sparkline_price": [
-      46150,
       46000,
       45750,
       45950,
-      45900
+      45900,
+      46100
     ],
     "sparkline_posts": [
-      84,
       86,
       87,
       89,
-      91
+      91,
+      95
     ],
-    "avg_posts": 87.4,
-    "total_posts": 437
+    "avg_posts": 89.6,
+    "total_posts": 448
+  },
+  {
+    "code": "060720",
+    "name": "KH바텍",
+    "market": "KOSDAQ",
+    "price": 16910,
+    "recent_posts_count": 81,
+    "unique_posters": 54,
+    "fact_score": 0.5,
+    "total_likes": 170,
+    "foreign_rate": 8.73,
+    "foreign_change": 0.04,
+    "inst_net_buy": -18255,
+    "prev_close": 13840,
+    "open_price": 15620,
+    "day_high": 17600,
+    "day_low": 14950,
+    "prev_foreign_rate": 8.69,
+    "posts_summary": "삼성 로봇 및 휴머노이드 관련 뉴스로 인한 KH바텍의 급등. 폴더블폰 힌지 기술 및 로봇 손 초소형 감속기 개발 완료 언급. 7배 목표 제시 및 5만 원 목표 설정.",
+    "sentiment": "5",
+    "top_keywords": [],
+    "consecutive_days": 1,
+    "status": "활성",
+    "change_rate": "+22.18%",
+    "signal": null,
+    "current_price": 16910,
+    "volume": 6971761,
+    "amount": 114723275880,
+    "posts": [
+      {
+        "nid": "433085812",
+        "title": "바텍 상이네",
+        "likes": 9
+      },
+      {
+        "nid": "433092401",
+        "title": "후딱",
+        "likes": 7
+      },
+      {
+        "nid": "433088656",
+        "title": "오늘 15층 이상 상승해서 주의떠도",
+        "likes": 7
+      },
+      {
+        "nid": "433091707",
+        "title": "곧 잠그겟네",
+        "likes": 6
+      },
+      {
+        "nid": "433089749",
+        "title": "상한가",
+        "likes": 6
+      },
+      {
+        "nid": "433081831",
+        "title": "오늘  쩜상가나요",
+        "likes": 6
+      },
+      {
+        "nid": "433091481",
+        "title": "삼성로봇 뉴스로 로봇주들 오르는건데",
+        "likes": 5
+      },
+      {
+        "nid": "433090854",
+        "title": "휴머노이드 관절 대장은 얘 아닌가?",
+        "likes": 5
+      },
+      {
+        "nid": "433089423",
+        "title": "누르고 가는거야 ",
+        "likes": 5
+      },
+      {
+        "nid": "433085141",
+        "title": "삼성로봇에 힌지기술 들어간다는데",
+        "likes": 5
+      },
+      {
+        "nid": "433096876",
+        "title": "삼성이 구미에 로봇조립공장을 만든다는 말있으면 무조건 이지.",
+        "likes": 4
+      },
+      {
+        "nid": "433093515",
+        "title": "쫄면 지는겨..",
+        "likes": 4
+      },
+      {
+        "nid": "433093378",
+        "title": "11/25일 거래량 9백만주 넘으면",
+        "likes": 4
+      },
+      {
+        "nid": "433091020",
+        "title": "12시가 되면은",
+        "likes": 4
+      },
+      {
+        "nid": "433089589",
+        "title": "폴더블폰 힌지 기술이 핵심이면 kh바텍이지 ㅋㅋ",
+        "likes": 4
+      },
+      {
+        "nid": "433089326",
+        "title": "= 삼성 휴머노이드 공급망 대장주==KH바텍==로봇손 초소형 감속기 개발완료 + 로봇 관절힌지== 7배 목표(=에스피지 시총2조",
+        "likes": 4
+      },
+      {
+        "nid": "433089259",
+        "title": "힌지 손가락 볼때가지 고고씽이다",
+        "likes": 4
+      },
+      {
+        "nid": "433088101",
+        "title": "샘숭이다 샘숭 이거먹고 나가긋냐.",
+        "likes": 4
+      },
+      {
+        "nid": "433083733",
+        "title": "오늘 로봇 섹터 강세장에",
+        "likes": 4
+      },
+      {
+        "nid": "433093765",
+        "title": "뜸, 그만 들이고~~~~",
+        "likes": 3
+      },
+      {
+        "nid": "433093184",
+        "title": "KB증권은",
+        "likes": 3
+      },
+      {
+        "nid": "433092165",
+        "title": "삼전 로봇 핵심 기술은 폴더블폰 힌지라고 기사나왔다 아침에 ㅋㅋ",
+        "likes": 3
+      },
+      {
+        "nid": "433091349",
+        "title": "머선일이고~",
+        "likes": 3
+      },
+      {
+        "nid": "433091222",
+        "title": "후려치기 후 급등세",
+        "likes": 3
+      },
+      {
+        "nid": "433091127",
+        "title": "레인보우+바텍 ",
+        "likes": 3
+      },
+      {
+        "nid": "433091122",
+        "title": "KH바텍, 힌지 넘어 '휴머노이드 로봇' 넘본다 … 정밀 감속기 시장 전격 진출",
+        "likes": 3
+      },
+      {
+        "nid": "433091088",
+        "title": "5만은 갈듯",
+        "likes": 3
+      },
+      {
+        "nid": "433090319",
+        "title": "삼성바텍 텐버거",
+        "likes": 3
+      },
+      {
+        "nid": "433084793",
+        "title": "헐  머니에서 김도형이도 추천 해버리네 ",
+        "likes": 3
+      },
+      {
+        "nid": "433083330",
+        "title": "오늘도 로봇주  초초 강세장 이네요 ",
+        "likes": 3
+      }
+    ],
+    "price_history": [
+      {
+        "date": "20261026",
+        "close": 10710
+      },
+      {
+        "date": "20261027",
+        "close": 11480
+      },
+      {
+        "date": "20261028",
+        "close": 12030
+      },
+      {
+        "date": "20261029",
+        "close": 11260
+      },
+      {
+        "date": "20261030",
+        "close": 10710
+      },
+      {
+        "date": "20261102",
+        "close": 10850
+      },
+      {
+        "date": "20261103",
+        "close": 10490
+      },
+      {
+        "date": "20261104",
+        "close": 10530
+      },
+      {
+        "date": "20261105",
+        "close": 10100
+      },
+      {
+        "date": "20261106",
+        "close": 9710
+      },
+      {
+        "date": "20261109",
+        "close": 9590
+      },
+      {
+        "date": "20261110",
+        "close": 10180
+      },
+      {
+        "date": "20261111",
+        "close": 10650
+      },
+      {
+        "date": "20261112",
+        "close": 10530
+      },
+      {
+        "date": "20261113",
+        "close": 10440
+      },
+      {
+        "date": "20261116",
+        "close": 9920
+      },
+      {
+        "date": "20261117",
+        "close": 10030
+      },
+      {
+        "date": "20261118",
+        "close": 10100
+      },
+      {
+        "date": "20261119",
+        "close": 10080
+      },
+      {
+        "date": "20261120",
+        "close": 9590
+      },
+      {
+        "date": "20261123",
+        "close": 9480
+      },
+      {
+        "date": "20261124",
+        "close": 12190
+      },
+      {
+        "date": "20261125",
+        "close": 12970
+      },
+      {
+        "date": "20261126",
+        "close": 13750
+      },
+      {
+        "date": "20261127",
+        "close": 13900
+      }
+    ],
+    "amount_history": [
+      1559828550,
+      889782780,
+      1077524370,
+      859712000,
+      1115756680,
+      705833590,
+      1555371660,
+      784510950,
+      353850120,
+      811355040,
+      559577280,
+      818959530,
+      891345200,
+      441010080,
+      766413620,
+      745308120,
+      41748068200,
+      118823552550,
+      30548581250,
+      41426906700
+    ],
+    "tick_power": 100.24,
+    "bid_ask_ratio": 2.4971418673133554,
+    "frgn_fake_ntby_qty": -42000,
+    "orgn_fake_ntby_qty": -1000,
+    "sum_fake_ntby_qty": -43000,
+    "roe": 0.0,
+    "net_profit_rate": 0.0,
+    "debt_ratio": 999.0,
+    "current_ratio": 0.0,
+    "invest_opinion": "NotRated",
+    "target_price": 0,
+    "opinion_divergence": 0.0,
+    "consensus_buy_count": 0,
+    "consensus_avg_target": 0,
+    "consensus_summary": "",
+    "per": 19.64,
+    "pbr": 1.35,
+    "eps": 861,
+    "bps": 12563,
+    "w52_hgpr": 19960,
+    "w52_lwpr": 8250,
+    "mkt_cap": 4004,
+    "keywords": [
+      "휴머노이드 로봇",
+      "힌지 기술",
+      "정밀 감속기"
+    ],
+    "sparkline_price": [
+      16910
+    ],
+    "sparkline_posts": [
+      81
+    ],
+    "avg_posts": 81.0,
+    "total_posts": 81
   },
   {
     "code": "462350",
     "name": "이노스페이스",
     "market": "KOSDAQ",
-    "price": 6410,
+    "price": 6490,
     "recent_posts_count": 96,
     "unique_posters": 62,
     "fact_score": 0.7,
-    "total_likes": 672,
+    "total_likes": 673,
     "foreign_rate": 1.3,
     "foreign_change": -0.04,
     "inst_net_buy": 2077,
@@ -1062,11 +1401,11 @@
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "활성",
-    "change_rate": "+15.08%",
+    "change_rate": "+16.52%",
     "signal": null,
-    "current_price": 6410,
-    "volume": 2918193,
-    "amount": 19920213765,
+    "current_price": 6490,
+    "volume": 2997401,
+    "amount": 20432834825,
     "posts": [
       {
         "nid": "433081271",
@@ -1343,11 +1682,11 @@
       2201286960,
       3442833710
     ],
-    "tick_power": 60.29,
-    "bid_ask_ratio": 0.15096622306510152,
-    "frgn_fake_ntby_qty": 111000,
+    "tick_power": 60.76,
+    "bid_ask_ratio": 0.46067511628899416,
+    "frgn_fake_ntby_qty": 10000,
     "orgn_fake_ntby_qty": -49000,
-    "sum_fake_ntby_qty": 62000,
+    "sum_fake_ntby_qty": -39000,
     "roe": 0.0,
     "net_profit_rate": 0.0,
     "debt_ratio": 999.0,
@@ -1358,33 +1697,33 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": -1.99,
-    "pbr": 3.62,
+    "per": -2.02,
+    "pbr": 3.66,
     "eps": -3216,
     "bps": 1772,
     "w52_hgpr": 26700,
     "w52_lwpr": 4150,
-    "mkt_cap": 2316,
+    "mkt_cap": 2345,
     "keywords": [
       "발사 성공",
       "뉴스",
       "공매도"
     ],
     "sparkline_price": [
-      6560,
       6400,
       6370,
       6370,
-      6410
+      6410,
+      6490
     ],
     "sparkline_posts": [
-      91,
       95,
+      96,
       96,
       96,
       96
     ],
-    "avg_posts": 94.8,
-    "total_posts": 474
+    "avg_posts": 95.8,
+    "total_posts": 479
   }
 ]

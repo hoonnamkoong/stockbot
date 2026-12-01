@@ -1,7 +1,7 @@
 {
   "initial_cash": 100000,
-  "cash": 6562.432800000014,
-  "invested": 93506.74720000001,
+  "cash": 5594.113800000014,
+  "invested": 93429.32357931035,
   "portfolio": {
     "COP": {
       "name": "ConocoPhillips Common Stock",
@@ -107,14 +107,6 @@
       "peak_price": 658.52,
       "is_scaled_out": false
     },
-    "JCI": {
-      "name": "Johnson Controls International plc Ordinary Share",
-      "quantity": 10,
-      "avg_price": 157.875,
-      "entry_date": "2026-10-06",
-      "peak_price": 160.34,
-      "is_scaled_out": false
-    },
     "ABNB": {
       "name": "Airbnb, Inc. Class A Common Stock",
       "quantity": 10,
@@ -129,14 +121,6 @@
       "avg_price": 294.9,
       "entry_date": "2026-10-06",
       "peak_price": 311.995,
-      "is_scaled_out": false
-    },
-    "SNPS": {
-      "name": "Synopsys, Inc. Common Stock",
-      "quantity": 3,
-      "avg_price": 493.675,
-      "entry_date": "2026-10-06",
-      "peak_price": 511.765,
       "is_scaled_out": false
     },
     "CRM": {
@@ -154,14 +138,6 @@
       "entry_date": "2026-10-06",
       "peak_price": 481.805,
       "is_scaled_out": true
-    },
-    "DHR": {
-      "name": "Danaher Corporation Common Stock",
-      "quantity": 9,
-      "avg_price": 225.745,
-      "entry_date": "2026-10-06",
-      "peak_price": 235.57,
-      "is_scaled_out": false
     },
     "SCHW": {
       "name": "Charles Schwab Corporation (The) Common Stock",
@@ -197,11 +173,11 @@
     },
     "INTC": {
       "name": "Intel Corporation Common Stock",
-      "quantity": 58,
+      "quantity": 46,
       "avg_price": 95.29655172413794,
       "entry_date": "2026-10-06",
       "peak_price": 116.94,
-      "is_scaled_out": false
+      "is_scaled_out": true
     },
     "UNH": {
       "name": "UnitedHealth Group Incorporated Common Stock (DE)",
@@ -248,7 +224,7 @@
       "quantity": 21,
       "avg_price": 103.44,
       "entry_date": "2026-10-06",
-      "peak_price": 128.62,
+      "peak_price": 128.8,
       "is_scaled_out": false
     },
     "AVGO": {
@@ -269,8 +245,8 @@
     },
     "WMB": {
       "name": "Williams Companies, Inc. (The) Common Stock",
-      "quantity": 22,
-      "avg_price": 70.595,
+      "quantity": 30,
+      "avg_price": 70.15366666666665,
       "entry_date": "2026-10-06",
       "peak_price": 75.02,
       "is_scaled_out": false
@@ -315,12 +291,36 @@
       "peak_price": 171.145,
       "is_scaled_out": false
     },
-    "INTU": {
-      "name": "Intuit Inc. Common Stock",
-      "quantity": 4,
-      "avg_price": 347.97,
-      "entry_date": "2026-11-04",
-      "peak_price": 358.55,
+    "COF": {
+      "name": "Capital One Financial Corporation Common Stock",
+      "quantity": 9,
+      "avg_price": 186.385,
+      "entry_date": "2026-12-01",
+      "peak_price": 186.385,
+      "is_scaled_out": false
+    },
+    "GEV": {
+      "name": "GE Vernova Inc. Common Stock",
+      "quantity": 2,
+      "avg_price": 794.515,
+      "entry_date": "2026-12-01",
+      "peak_price": 794.515,
+      "is_scaled_out": false
+    },
+    "AMT": {
+      "name": "American Tower Corporation (REIT) Common Stock",
+      "quantity": 8,
+      "avg_price": 185.275,
+      "entry_date": "2026-12-01",
+      "peak_price": 185.275,
+      "is_scaled_out": false
+    },
+    "ANET": {
+      "name": "Arista Networks, Inc. Common Stock",
+      "quantity": 12,
+      "avg_price": 187.44,
+      "entry_date": "2026-12-01",
+      "peak_price": 187.44,
       "is_scaled_out": false
     }
   },
@@ -345,69 +345,133 @@
     {
       "date": "2026-11-04",
       "is_win": true
+    },
+    {
+      "date": "2026-12-01",
+      "is_win": false
+    },
+    {
+      "date": "2026-12-01",
+      "is_win": false
+    },
+    {
+      "date": "2026-12-01",
+      "is_win": true
+    },
+    {
+      "date": "2026-12-01",
+      "is_win": false
+    },
+    {
+      "date": "2026-12-01",
+      "is_win": false
     }
   ],
   "cooldown_codes": {},
-  "rebalance_month": "202611",
+  "rebalance_month": "202612",
   "raw_stats": {
-    "cash": 6562.432800000014,
-    "total_asset": 92255.09280000001,
-    "profit_rate": -7.744907199999987,
+    "cash": 5594.113800000014,
+    "total_asset": 93100.08179999999,
+    "profit_rate": -6.899918200000014,
     "holdings_count": 40,
-    "win_rate": 75.0,
-    "profit_factor": 1.1841402871937226,
-    "mdd": 8.426882243912221,
-    "turnover": 1.0510659000000002,
-    "frequency": 0.875,
+    "win_rate": 44.44444444444444,
+    "profit_factor": 0.33172588533102465,
+    "mdd": 7.588139635226707,
+    "turnover": 1.1923726000000001,
+    "frequency": 1.0350877192982457,
     "total_fees": 92.73559999999999,
     "current_prices": {
-      "ADI": 351.45,
-      "V": 429.71,
-      "WDC": 321.44,
-      "SNPS": 427.14,
-      "SHOP": 136.79,
-      "INTC": 59.165,
-      "INTU": 270.65,
-      "BKNG": 149.835,
-      "NEM": 105.93,
-      "CRM": 194.51,
-      "DELL": 327.98,
-      "TJX": 138.99,
-      "PLTR": 168.5,
-      "DIS": 128.28,
-      "MRNA": 243.875,
-      "TMUS": 169.03,
-      "VLO": 339.72,
-      "MPC": 370.94,
-      "JCI": 139.745,
-      "SCHW": 93.93,
-      "UNH": 354.68,
-      "SNOW": 291.69,
-      "DHR": 229.025,
-      "STX": 564.25,
-      "WMB": 67.78,
-      "CB": 377.575,
-      "TXN": 284.5,
-      "BAC": 48.675,
-      "PSX": 246.39,
-      "SPGI": 461.59,
-      "AVGO": 324.51,
-      "HCA": 490.44,
-      "ABNB": 177.95,
-      "FTNT": 144.33,
-      "LMT": 609.3,
-      "MCD": 278.56,
-      "COP": 138.84,
-      "MDT": 94.92,
-      "ABBV": 291.22,
-      "AMD": 427.36
+      "WFC": 81.39,
+      "MAR": 420.93,
+      "COP": 141.5,
+      "JCI": 142.115,
+      "MPC": 386.37,
+      "CME": 316.36,
+      "GEV": 794.515,
+      "SCHW": 94.705,
+      "MCO": 485.77,
+      "DIS": 128.8,
+      "ABNB": 179.355,
+      "BKNG": 149.03,
+      "SNPS": 430.04,
+      "AMT": 185.275,
+      "HCA": 489.09,
+      "FTNT": 143.659,
+      "CAT": 585.5,
+      "CB": 377.88,
+      "MMM": 187.72,
+      "MRNA": 242.97,
+      "EQIX": 1004.615,
+      "SNOW": 294.39,
+      "INTC": 59.708,
+      "MCD": 275.45,
+      "CRWD": 234.38,
+      "KLAC": 149.555,
+      "CVS": 82.545,
+      "INTU": 270.11,
+      "CVX": 215.43,
+      "GLW": 111.69,
+      "WM": 244.295,
+      "CSX": 51.31,
+      "LMT": 610.98,
+      "MSFT": 482.7,
+      "VLO": 353.555,
+      "BAC": 49.21,
+      "SPGI": 466.2,
+      "SHW": 358.41,
+      "ORCL": 111.29,
+      "TJX": 137.815,
+      "COF": 186.385,
+      "EMR": 164.23,
+      "AMD": 435.6,
+      "STX": 571.155,
+      "MDT": 95.0,
+      "ADBE": 224.8,
+      "MDLZ": 67.06,
+      "NFLX": 61.18,
+      "SHOP": 137.16,
+      "UBER": 65.48,
+      "PM": 183.75,
+      "GE": 333.17,
+      "AAPL": 348.71,
+      "PSX": 254.23,
+      "BA": 170.67,
+      "SBUX": 109.5,
+      "CRM": 193.045,
+      "DELL": 337.215,
+      "SPCX": 139.8,
+      "ACN": 235.975,
+      "AXP": 317.875,
+      "NEM": 106.63,
+      "LRCX": 201.495,
+      "V": 428.94,
+      "APP": 413.96,
+      "TMUS": 168.4,
+      "MRK": 143.37,
+      "WMB": 68.94,
+      "ABBV": 291.735,
+      "SNDK": 88.39,
+      "MA": 667.42,
+      "ADI": 359.0,
+      "TXN": 290.89,
+      "UNH": 355.11,
+      "PLTR": 173.26,
+      "DHR": 230.33,
+      "AVGO": 333.515,
+      "NVDA": 157.19,
+      "CSCO": 99.71,
+      "WDC": 328.63,
+      "ANET": 187.44,
+      "CMCSA": 25.47,
+      "MU": 700.19,
+      "REGN": 980.0
     }
   },
   "normalized_stats": {
-    "승률": 75.0,
-    "수익팩터": 23.68280574387445,
-    "MDD": 74.71935326826333,
-    "거래빈도": 4.375,
-    "자본회전율": 2.1021318000000004
+    "승률": 44.44444444444444,
+    "수익팩터": 6.634517706620493,
+    "MDD": 77.23558109431988,
+    "거래빈도": 5.175438596491229,
+    "자본회전율": 2.3847452000000002
   }
 }

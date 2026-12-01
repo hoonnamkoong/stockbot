@@ -8,6 +8,7 @@ KIS 종목분석 7종이 2026-11-11 16:00에 막혀(FHKST66430300 → 404) 심3�
 쓰던 것과 같다: TTM = 최근분기누적 + (직전연간 − 직전년도 같은분기 누적).
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -608,3 +609,54 @@ def test_tried만_있는_항목은_값을_지어내지_않는다(tmp_path):
     assert (applied, total) == (0, 1)
     assert 'per_ttm' not in cands[0] and 'pbr_ttm' not in cands[0]
     assert 'eps_growth_yoy' not in cands[0]
+
+
+# --- EOD 복원 배선 ----------------------------------------------------------
+#
+# 수집이 성공하고 db-data에 캐시가 올라가도, 그걸 **읽는 워크플로가 내려받지
+# 않으면** 심 입력은 비어 있다. 2026-12-01 EOD 로그가 `DART 재무 0/289종목`을
+# 찍은 이유가 그것이다 — db-data에는 캐시가 298KB로 있었다.
+#
+# 장중 경로(trading.yml)는 db_data_sparse의 `/data/*`로 받으므로 멀쩡했고,
+# eod_data.yml만 **손으로 적은 목록**이라 이 파일이 끼지 못했다. 같은 파일의
+# 심11 상태가 2026-09-21에 똑같이 당했고(그 주석이 아직 거기 있다),
+# 심9-1 매매기록은 2026-09-16에 당했다. "배포 목록과 복원 목록이 갈리면"의
+# 아홉 번째 자리다.
+
+def _eod_yml() -> str:
+    path = os.path.join(os.path.dirname(__file__), '..',
+                        '.github', 'workflows', 'eod_data.yml')
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
+
+def _eod_restore_block(wf: str) -> str:
+    """상태 복원 스텝(db-data clone → cp) 본문."""
+    m = re.search(r'Run EOD simulators.+?(?=\n      - name: )', wf, re.S)
+    assert m, '상태 복원 스텝을 못 찾았다 — 워크플로 구조가 바뀌었다'
+    return m.group(0)
+
+
+def test_eod가_dart_캐시를_복원한다():
+    """심이 읽는 파일은 심을 돌리는 워크플로가 내려받아야 한다."""
+    block = _eod_restore_block(_eod_yml())
+    assert 'state_repo/data/dart_fundamentals.json' in block, (
+        'eod_data.yml이 DART 재무 캐시를 복원하지 않는다 — '
+        '심11의 EPS 성장률이 전량 결손이 되고 추세 통과분이 전부 no_eps로 죽는다')
+    assert 'state_repo/data/dart_corp_codes.json' in block
+
+
+def test_eod는_dart_캐시를_배포하지_않는다():
+    """writer는 dart_fundamentals.yml 하나여야 한다.
+
+    여기서 올리면 런 시작 시점 사본이 그 워크플로가 방금 채운 분기 갱신을
+    되돌린다 — scraper.yml이 같은 이유로 배제 목록에 넣어 둔 것과 같다.
+    복원과 배포를 한 번에 추가하는 실수를 막는 가드다.
+    """
+    wf = _eod_yml()
+    deploy = re.findall(r'Deploy [^\n]*\n(?:.+?)(?=\n      - name: |\Z)', wf, re.S)
+    assert deploy, '배포 스텝을 못 찾았다 — 워크플로 구조가 바뀌었다'
+    for blk in deploy:
+        assert 'dart_fundamentals.json' not in blk, (
+            'eod_data.yml이 DART 캐시를 배포한다 — 분기 갱신을 되돌린다')
+        assert 'dart_corp_codes.json' not in blk

@@ -424,6 +424,7 @@ class TradeEngineWorker(BaseWorker):
     def _run_simulators(self, candidates: list[dict], only_sim_id: str | None = None,
                         allow_price_fallback: bool = True,
                         universe_override: list[dict] | None = None,
+                        price_override: dict | None = None,
                         exclude_sim_id: str | None = None,
                         exclude_sim_ids: set[str] | None = None,
                         include_only_sim_ids: set[str] | None = None) -> None:
@@ -454,6 +455,13 @@ class TradeEngineWorker(BaseWorker):
           파리티가 문제다: 두 조회는 수십 초 차이라 서로 다른 '당일 등락률 상위
           30'을 볼 수 있고, 그러면 실전과 그 페이퍼 쌍둥이가 다른 유니버스로
           판단한다.
+        price_override: 프로그램 매매가 방금 본 현재가 맵을 그대로 쓴다
+          (universe_override와 함께). 유니버스보다 더 엄격한 이유는 트레일링
+          고점이 running max라 **경로 의존적**이기 때문이다 — 두 경로가 가격을
+          따로 조회하면 표본 격자가 어긋난 만큼 고점이 영구히 갈리고, 한 번 놓친
+          스파이크는 복구되지 않는다. 2026-12-01 실측: 페이퍼 get_price_quote와
+          실전 잔고조회 prpr이 갈려 같은 종목 청산이 4시간 벌어졌다. 같은 공식이
+          아니라 같은 숫자를 봐야 한다. 조회 중복도 함께 없어진다.
         exclude_sim_ids: exclude_sim_id의 복수형(2026-08-19). trading.yml이 60초
           루프로 이제 버즈 불필요 심 전체를 돌리므로, scraper.yml은 그 전체
           집합을 자기 10분 스윕에서 빼야 한다 — 하나만 빼던 시절과 이유는 같다
@@ -605,6 +613,14 @@ class TradeEngineWorker(BaseWorker):
                     else:
                         sim_candidates = candidates
                         sim_prices = current_prices
+
+                    # 프로그램 경로가 이번 사이클에 이미 받은 현재가를 그대로 쓴다.
+                    # 중복 조회를 없애는 것보다 **같은 숫자를 본다**는 쪽이 중요하다
+                    # (위 price_override 설명). 이 맵에 없는 종목은 아래 블라인드
+                    # 보강이 그대로 처리한다 — 페이퍼만 들고 있는 종목이 그 경우다.
+                    if price_override:
+                        sim_prices = {**sim_prices,
+                                      **{c: float(px) for c, px in price_override.items() if px}}
 
                     # 네이버 폴백을 끈 경로(lite)에서는 보유 종목이 그날 자체 유니버스
                     # (등락률·수급 상위 30)에서 밀려나면 현재가가 비어 있을 수 있다.

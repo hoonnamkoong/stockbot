@@ -118,7 +118,8 @@ def test_trade_only_cycle_sets_the_cycle_on_its_own():
     ctx = _Ctx(cycle_id=777)
     with mock.patch.object(trading_cycle, 'TradeEngineWorker'), \
          mock.patch.object(trading_cycle, 'read_regime', return_value=('BULL', 60.0)), \
-         mock.patch.object(trading_cycle, 'trade_if_buzz_free', return_value=(None, None)):
+         mock.patch.object(trading_cycle, 'trade_if_buzz_free',
+                           return_value=(None, None, None)):
         trading_cycle.run_trade_only_cycle(ctx, mock.MagicMock())
 
     assert sim_diag._cycle_id == 777

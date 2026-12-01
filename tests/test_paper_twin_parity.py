@@ -43,18 +43,21 @@ def _call(program_result):
 
 def test_no_paper_sync_when_the_real_path_was_gated_off():
     """None = 심을 돌리지 못했다(예산·원장·잔고·락). 페이퍼도 돌면 안 된다."""
-    assert _call(None) == (None, None)
+    assert _call(None) == (None, None, None)
 
 
-def test_paper_syncs_with_the_universe_the_real_path_used():
+def test_paper_syncs_with_the_universe_and_prices_the_real_path_used():
     universe = [{'code': '005930', 'price': 70000}]
-    assert _call(universe) == ('sim4_bull_daytrading', universe)
+    prices = {'005930': 70000.0}
+    # 가격 맵까지 넘겨야 한다 — 페이퍼가 따로 조회하면 표본 격자가 어긋나고,
+    # 트레일링 고점은 running max라 그 차이가 영구히 남는다(2026-12-01).
+    assert _call((universe, prices)) == ('sim4_bull_daytrading', universe, prices)
 
 
 def test_empty_universe_still_counts_as_a_real_run():
     """빈 리스트는 '못 돌았다'가 아니라 '돌았는데 후보가 없었다'이다 —
     그 사이클의 보유 종목 관리(손절·익절)는 실제로 일어났다."""
-    assert _call([]) == ('sim4_bull_daytrading', [])
+    assert _call(([], {})) == ('sim4_bull_daytrading', [], {})
 
 
 def test_the_selected_sim_is_looked_up_exactly_once():
@@ -73,7 +76,7 @@ def test_the_selected_sim_is_looked_up_exactly_once():
                                   RuntimeError('GitHub 조회 실패')])
     with mock.patch.object(trading_cycle, 'peek_selected_sim', peek), \
          mock.patch.object(trading_cycle, 'sim_needs_buzz', return_value=False), \
-         mock.patch.object(trading_cycle, 'run_program_trading', return_value=[]):
+         mock.patch.object(trading_cycle, 'run_program_trading', return_value=([], {})):
         assert trading_cycle.trade_if_buzz_free(ctx, mock.MagicMock(), 'BULL') == \
-            ('sim4_bull_daytrading', [])
+            ('sim4_bull_daytrading', [], {})
     assert peek.call_count == 1, f'선택 심을 {peek.call_count}번 조회했다'

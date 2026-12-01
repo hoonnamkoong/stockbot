@@ -105,13 +105,16 @@ def test_program_trading_returns_the_universe_it_actually_used(monkeypatch):
                     return_value=['sim4_bull_daytrading']), \
          mock.patch('src.strategy.registry.get_simulator_by_id', return_value=sim), \
          mock.patch.object(pt, '_make_adapter', return_value=[]):
-        used = pt.run_program_trading(
+        used, prices = pt.run_program_trading(
             [], is_market_hours=True, now_kst=datetime(2026, 8, 10, 10, 30),
             log=lambda *a: None, log_error=lambda *a: None,
             enrich=lambda stocks: [dict(s, enriched=True) for s in stocks])
 
     assert sim.calls == 1, "프로그램 경로가 유니버스를 정확히 한 번 조회해야 한다"
     assert used == [{'code': '001', 'price': 1000, 'enriched': True}]
+    # 현재가 맵도 같이 돌려준다 — 페이퍼 쌍둥이가 **같은 숫자**를 봐야 트레일링
+    # 고점이 갈리지 않는다(2026-12-01 4시간 청산 지연).
+    assert prices == {'001': 1000.0}
 
 
 def test_program_trading_returns_none_when_it_did_not_trade(monkeypatch):

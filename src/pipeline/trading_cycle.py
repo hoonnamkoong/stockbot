@@ -65,10 +65,11 @@ def selected_sim_and_buzz(ctx: PipelineContext,
 
 
 def trade_if_buzz_free(ctx: PipelineContext, trade_worker,
-                       regime: str | None) -> tuple[str | None, list | None]:
+                       regime: str | None) -> tuple[str | None, list | None, dict | None]:
     """선택 심이 버즈를 안 쓰면 매매를 낸다. 쓰면 아무것도 하지 않는다(scraper 소관).
 
-    반환: (매매한 심 id, 그 매매가 쓴 후보 목록). 매매를 안 했으면 (None, None).
+    반환: (매매한 심 id, 그 매매가 쓴 후보 목록, 그 매매가 본 현재가 맵).
+    매매를 안 했으면 (None, None, None).
 
     sim_id를 돌려주는 이유: 호출부가 페이퍼 쌍둥이를 갱신할 때 config를 다시
     조회하면 안 된다 — 매매 실행 중(수초~수십초) selected_sim이 바뀌면 방금
@@ -77,6 +78,11 @@ def trade_if_buzz_free(ctx: PipelineContext, trade_worker,
     후보 목록도 같은 이유다. 페이퍼가 get_universe()를 다시 부르면 수십 초 뒤의
     라이브 랭킹이라 다른 종목 집합이 나올 수 있고, 그러면 실전과 페이퍼 쌍둥이가
     서로 다른 입력으로 판단한다.
+
+    현재가 맵도 같은 이유이고, 후보보다 더 엄격하다. 트레일링 고점은 running
+    max라 경로 의존적이어서, 두 경로가 가격을 따로 조회하면 표본 격자가 어긋난
+    만큼 고점이 **영구히** 갈린다(2026-12-01: 같은 종목 청산이 4시간 갈렸다).
+    같은 공식이 아니라 같은 숫자를 봐야 한다.
     """
     # 조회는 **한 번뿐이다.** 여기서 다시 부르면 (1) 그 호출은 감싸이지 않아
     # GitHub 조회 실패가 run_trade_loop까지 튀어 런이 죽고(if: success()인 배포
@@ -85,19 +91,22 @@ def trade_if_buzz_free(ctx: PipelineContext, trade_worker,
     # 갈린다. id를 함께 돌려받는 이유가 위 docstring에 있다.
     selected, needs = selected_sim_and_buzz(ctx, regime)
     if needs is None:
-        return None, None
+        return None, None, None
     if needs:
         ctx.log(f"[Program] 버즈 필요 심(국면={regime}) — scraper.yml 소관, 여기서는 매매하지 않음")
-        return None, None
+        return None, None, None
 
     ctx.log(f"[Program] '{selected}' 버즈 불필요(국면={regime}) — 매매 실행")
     try:
-        used_candidates = run_program_trading(
+        result = run_program_trading(
             [], is_market_hours=ctx.is_market_hours(), now_kst=ctx.now_kst,
             log=trade_worker.log, log_error=trade_worker.log_error,
             enrich=trade_worker._enrich_universe,
+            # 보유 종목 현재가를 페이퍼와 **같은 함수**로 받는다. 받은 맵은
+            # 아래에서 페이퍼 쌍둥이에게 그대로 넘어간다(조회는 한 번뿐).
+            fetch_prices=trade_worker._fetch_kis_prices,
         )
-        if used_candidates is None:
+        if result is None:
             # 게이트에 막혀 심을 **돌리지 못했다**(예산·원장·잔고·락). 여기서
             # sim_id를 돌려주면 호출부가 "매매했다"로 읽고 페이퍼 쌍둥이를 돌리는데,
             # 넘길 유니버스가 없으니 페이퍼는 자기 유니버스를 새로 만들어 독자
@@ -105,11 +114,12 @@ def trade_if_buzz_free(ctx: PipelineContext, trade_worker,
             # 빈 리스트([])는 다르다: 돌았고 후보가 없었을 뿐이라 보유 종목
             # 관리는 실제로 일어났다.
             ctx.log("[Program] 게이트에 막혀 실행되지 않음 — 페이퍼 동기화도 생략")
-            return None, None
-        return selected, used_candidates
+            return None, None, None
+        used_candidates, used_prices = result
+        return selected, used_candidates, used_prices
     except Exception as e:
         ctx.log(f"[경고] 프로그램 매매 실패 — 다음 사이클에 재시도: {e}")
-        return None, None
+        return None, None, None
 
 
 def run_trade_only_cycle(ctx: PipelineContext, storage: StorageManager) -> tuple[str | None, set[str]]:
@@ -135,7 +145,8 @@ def run_trade_only_cycle(ctx: PipelineContext, storage: StorageManager) -> tuple
     trade_worker = TradeEngineWorker(ctx, storage)
 
     with ctx.stage("매매"):
-        traded_sim_id, used_candidates = trade_if_buzz_free(ctx, trade_worker, regime)
+        traded_sim_id, used_candidates, used_prices = trade_if_buzz_free(
+            ctx, trade_worker, regime)
 
     # 실전이 돈 심의 페이퍼 쌍둥이만 같은 주기로 갱신한다. 실전만 60초로 옮기고
     # 페이퍼를 10분에 두면 대시보드의 페이퍼 성과가 실제 계좌와 갈라져서,
@@ -145,7 +156,8 @@ def run_trade_only_cycle(ctx: PipelineContext, storage: StorageManager) -> tuple
             try:
                 trade_worker._run_simulators(
                     [], only_sim_id=traded_sim_id, allow_price_fallback=False,
-                    universe_override=used_candidates)
+                    universe_override=used_candidates,
+                    price_override=used_prices)
             except Exception as e:
                 ctx.log(f"[경고] 선택 심 페이퍼 동기화 실패(매매는 완료됨): {e}")
 

@@ -45,7 +45,8 @@ def _run(traded, buzz_free_ids, worker=None):
     with mock.patch.object(trading_cycle, 'TradeEngineWorker', return_value=worker), \
          mock.patch.object(trading_cycle, 'read_regime', return_value=('BULL', 60.0)), \
          mock.patch.object(trading_cycle, 'trade_if_buzz_free',
-                           return_value=(traded, [{'code': '005930'}] if traded else None)), \
+                           return_value=(traded, [{'code': '005930'}] if traded else None,
+                                         {'005930': 70000.0} if traded else None)), \
          mock.patch.object(trading_cycle, 'list_buzz_free_sim_ids',
                            return_value=buzz_free_ids):
         result = trading_cycle.run_trade_only_cycle(ctx, mock.MagicMock())

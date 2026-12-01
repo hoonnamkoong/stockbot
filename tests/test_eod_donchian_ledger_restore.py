@@ -21,6 +21,8 @@ data/ 전체를 복원하기 때문이다. EOD 배치만 파일을 골라 복원
 import os
 import re
 
+from tests.eod_restore_scope import assert_restores, restores
+
 WF = os.path.join(os.path.dirname(__file__), '..', '.github', 'workflows', 'eod_data.yml')
 
 
@@ -44,10 +46,9 @@ def _deploy_block(wf):
 
 def test_the_donchian_ledger_is_restored_before_the_sim_runs():
     """복원하지 않으면 심이 백지 CSV에 쓰고, 배포가 그걸로 db-data를 덮는다."""
-    restore = _restore_block(_wf())
-    assert 'trade_history_sim_donchian.csv' in restore, (
-        '심9-1 매매기록을 복원하지 않는다 — 거래가 난 런마다 db-data의 누적 이력이 '
-        '그 런의 거래만 남기고 초기화된다')
+    assert_restores('trade_history_sim_donchian.csv',
+                    '거래가 난 런마다 db-data의 누적 이력이 그 런의 거래만 '
+                    '남기고 초기화된다')
 
 
 def test_every_accumulating_file_the_deploy_writes_is_also_restored():
@@ -63,7 +64,9 @@ def test_every_accumulating_file_the_deploy_writes_is_also_restored():
     accumulating = sorted(set(re.findall(r'trade_history_\w+\.csv', deploy)))
     assert accumulating, '배포 스텝에서 매매기록 CSV를 하나도 못 찾았다 — 추출이 깨졌다'
 
-    missing = [f for f in accumulating if f not in restore]
+    # 복원은 2026-12-02부터 sparse 범위다 — 리터럴 cp를 찾지 않고 범위에 드는지
+    # 묻는다. 이 불변식(배포 ⊆ 복원)은 기제와 무관하게 그대로 유지된다.
+    missing = [f for f in accumulating if not restores(f)]
     assert not missing, (
         f'{missing}는 배포되는데 복원되지 않는다 — 러너의 백지 사본이 db-data의 '
         f'누적 이력을 덮는다')

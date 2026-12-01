@@ -143,65 +143,65 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           mkdir -p data
-          if git clone --branch db-data --depth 1 \
-              https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git state_repo 2>/dev/null; then
-            cp state_repo/data/sim_donchian_state.json data/ 2>/dev/null \
-              && echo "[EOD] 심9-1 상태 복원" || echo "[EOD] 기존 상태 없음(최초 실행)"
-            # 심11 감시 목록이 찍을 "다음 개장일"은 이 달력으로 정한다. 없으면
-            # 주말 근사로 떨어져 연휴 직전 배치가 휴장일을 찍는다(그 감시 목록은
-            # 아무도 못 읽는다). 원본은 db-data이고 이미 clone했으니 한 줄이면 된다.
-            cp state_repo/data/market_calendar.json data/ 2>/dev/null \
-              && echo "[EOD] 휴장일 달력 복원" || echo "[EOD] 달력 없음 — 주말 근사로 진행"
-            # 매매기록은 **append**라 복원이 빠지면 잘린다. 배포 스텝은 이 CSV를
-            # db-data에 덮어쓰는데, 러너의 사본은 매 런 백지에서 시작한다 —
-            # 거래가 난 런마다 누적 이력이 그 런의 거래만 남기고 초기화됐다
-            # (2026-09-16 실측: 상태의 daily_trades 8건 vs CSV 데이터 2행).
-            # 상태 JSON은 심이 통째로 다시 쓰므로 복원만으로 충분하지만 이건 다르다.
-            cp state_repo/data/trade_history_sim_donchian.csv data/ 2>/dev/null \
-              && echo "[EOD] 심9-1 매매기록 복원" || echo "[EOD] 기존 매매기록 없음(최초 실행)"
-            # 심11 보유 종목(읽기 전용 — writer는 trading.yml이고 여기서 배포하지 않는다)과
-            # 직전 감시 목록. 둘 다 조회 순서를 정한다: 보유 → 직전 목록 → 나머지.
-            # 상태가 없으면 보유를 몰라 50일선 이탈 청산 지표가 안 실린다 — 09-15에
-            # 넣은 그 경로가 이 복원이 없어 운영에서 한 번도 돌지 않았다(2026-09-21 확인).
-            cp state_repo/data/sim_minervini_state.json data/ 2>/dev/null \
-              && echo "[EOD] 심11 상태 복원" || echo "[EOD] 심11 상태 없음"
-            cp state_repo/data/sim11_watchlist.json data/ 2>/dev/null \
-              && echo "[EOD] 직전 심11 감시 목록 복원" || echo "[EOD] 직전 심11 감시 목록 없음"
-            # DART 재무 캐시. 심11의 EPS·매출 성장률과 심3의 TTM 밸류가 여기서
-            # 온다(KIS 종목분석 7종은 2026-11-11에 폐지됐다). **복원만 한다** —
-            # writer는 dart_fundamentals.yml 하나여야 하고, 여기서 배포하면 런
-            # 시작 시점 사본이 그쪽이 방금 채운 분기 갱신을 되돌린다
-            # (scraper.yml도 같은 이유로 배제 목록에 넣어 뒀다).
-            #
-            # 이 복원이 빠져 있었다. 수집·배달은 정상이고(db-data에 캐시 298KB가
-            # 있다) 장중 경로는 db_data_sparse의 `/data/*`로 받는데, EOD만 손으로
-            # 적은 목록이라 이 파일이 끼지 못했다. 그래서 EOD 러너의 data/는 빈
-            # 상태였고 2026-12-01 로그가 `DART 재무 0/289종목`을 찍었다 — 심11은
-            # 추세 템플릿 통과분을 전부 no_eps로 버렸다. 바로 위 심11 상태 복원과
-            # 같은 함정이다(2026-09-21에도 같은 자리에서 한 번 당했다).
-            cp state_repo/data/dart_fundamentals.json data/ 2>/dev/null \
-              && echo "[EOD] DART 재무 캐시 복원" || echo "[EOD] DART 재무 캐시 없음 — 성장률 결손(알림 발화)"
-            cp state_repo/data/dart_corp_codes.json data/ 2>/dev/null \
-              && echo "[EOD] DART 기업코드 복원" || echo "[EOD] DART 기업코드 없음"
-            # 심17(패닉바닥) 상태. 지표가 여기 실려 왕복한다 — 별도 캐시 파일을
-            # 두면 동기화 목록(매니페스트 파생)에 없어 복원되지 않고, 그러면
-            # FRED가 죽은 날 '어제 값' 폴백이 영영 동작하지 않는다.
-            cp state_repo/data/sim_panicfloor_state.json data/ 2>/dev/null \
-              && echo "[EOD] 심17 상태 복원" || echo "[EOD] 심17 상태 없음(최초 실행)"
-            # 심18 앵커는 **한 번 잡으면 24개월 유지**다. 복원이 빠지면
-            # 매 런 앵커를 다시 찾아 단계가 초기화된다 — 경과 개월이
-            # 이 심의 전부다.
-            cp state_repo/data/sim_meltup_state.json data/ 2>/dev/null \
-              && echo "[EOD] 심18 상태 복원" || echo "[EOD] 심18 상태 없음(최초 실행)"
-            cp state_repo/data/sim_semiboom_state.json data/ 2>/dev/null \
-              && echo "[EOD] 심19 상태 복원" || echo "[EOD] 심19 상태 없음(최초 실행)"
-            # 런 시작 시점의 리셋 표지. 배포 때 최신본과 비교해 그 사이 리셋이
-            # 들어왔으면 심9-1 상태를 올리지 않는다(scripts/reset_epoch_guard.py).
-            cp state_repo/data/sim_reset_epoch.json data/ 2>/dev/null || true
-            rm -rf state_repo
+          # 복원 범위는 scripts/db_data_sparse.py **하나가** 정한다.
+          #
+          # 여기는 손으로 적은 목록이었고, 그 목록에 끼지 못해 세 번 터졌다:
+          #   · 심9-1 매매기록 (2026-09-16) — append 파일이 매 런 잘려 8건이 2행
+          #   · 심11 상태     (2026-09-21) — 09-15에 넣은 청산 경로가 운영에서
+          #                                  한 번도 돌지 않았다
+          #   · DART 재무 캐시 (2026-12-01) — 성장률 0/289로 추세 통과분 전량이
+          #                                  no_eps (db-data에는 298KB가 있었다)
+          # 새 상태 파일이 생길 때마다 같은 자리가 다시 열리므로 목록 자체를 없앤다.
+          # 장중 경로(trading.yml)는 처음부터 이 방식이라 같은 사고가 없었다.
+          #
+          # 기제도 trading.yml과 같다(blob 필터 + sparse). 여기는 full depth-1
+          # clone이었으므로 그쪽 실측 절감이 그대로 온다(713MB/42초 → 74MB/8초).
+          #
+          # `--stdin`인 이유: 패턴에 `*`가 들어 인자로 넘기면 셸이 글롭으로 먹는다.
+          # 패턴을 파일로 받고 **비었는지 검사한 뒤** 넘긴다 — 파이프로 바로 물리면
+          # bash -e가 파이프라인의 마지막 명령만 보므로 생성이 실패해도 git은 빈
+          # 목록을 받아 성공한다. 그러면 data/가 통째로 비고, 조회 실패가 "값 없음"
+          # 으로 번역되는 바로 그 모양이 된다.
+          PAT="${RUNNER_TEMP:-.}/sparse_patterns_eod.txt"
+          ok=1
+          python3 scripts/db_data_sparse.py > "$PAT" || ok=0
+          [ -s "$PAT" ] || ok=0
+          # URL은 변수에 담아 토큰이 로그에 찍히지 않게 한다.
+          REPO_URL="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if [ "$ok" = 1 ]; then
+            rm -rf _db_fetch
+            git clone --depth 1 --filter=blob:none --sparse --branch db-data \
+              "$REPO_URL" _db_fetch || ok=0
+          fi
+          if [ "$ok" = 1 ]; then
+            git -C _db_fetch sparse-checkout set --no-cone --stdin < "$PAT" || ok=0
+          fi
+          if [ "$ok" = 1 ]; then
+            cp -a _db_fetch/data/. data/ || ok=0
+            rm -rf _db_fetch
+          fi
+          # 하한 검사. clone·sparse·cp가 각자 성공해도 결과가 빌 수 있다(범위가 빈
+          # 경우, 부분 복사). 심 상태가 **하나도** 없으면 복원이 아니라 백지다 —
+          # 그 상태로 EOD 심을 돌리면 보유를 잊고 중복 진입하거나 청산을 건너뛴다.
+          # 개수 대신 "심 상태가 있는가"로 재는 이유는 파일 수가 배제 목록에 따라
+          # 변하지만 이 조건은 변하지 않기 때문이다.
+          if [ "$ok" = 1 ]; then
+            n=$(find data -maxdepth 1 -name 'sim_*_state.json' | wc -l)
+            if [ "$n" -gt 0 ]; then
+              echo "[EOD] db-data 복원 — 심 상태 ${n}개"
+            else
+              echo "[EOD] 심 상태 0개 — 복원이 비었다"
+              ok=0
+            fi
+          fi
+          # 복원 실패는 **심만** 건너뛴다(trading.yml처럼 hard exit 하지 않는다).
+          # 이 잡은 종가·OHLCV CSV 배포도 같이 하는데, 끊으면 2026-08-05 사고
+          # (심9-1이 매일 매수하고도 db-data에 한 번도 반영 못 함)를 복원이 실패한
+          # 날마다 재현한다. 실패는 맨 끝에서 낸다(sims_ok).
+          if [ "$ok" = 1 ]; then
             PYTHONPATH=. python scripts/run_eod_sims.py || { echo "[EOD] 실행 실패 — CSV 배포는 계속하고 런은 맨 끝에서 실패시킨다"; echo "sims_ok=0" >> "$GITHUB_OUTPUT"; }
           else
-            echo "[EOD] db-data clone 실패 — 심 실행 건너뜀(백지 상태 매매 방지)"
+            echo "[EOD] db-data 복원 실패 — 심 실행 건너뜀(백지 상태 매매 방지)"
             echo "sims_ok=0" >> "$GITHUB_OUTPUT"
           fi
 

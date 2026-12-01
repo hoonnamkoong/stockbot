@@ -27,9 +27,16 @@ def _eod_sim_step_script():
 
 
 def test_calendar_is_restored_before_eod_sims_run():
+    """달력을 안 받으면 다음 개장일 판정이 주말 근사로 떨어진다.
+
+    2026-12-02에 복원이 sparse 범위로 바뀌어 리터럴 파일명이 스텝에서 사라졌다 —
+    범위에 드는지로 묻는다(tests/eod_restore_scope.py).
+    """
+    from tests.eod_restore_scope import assert_restores
     script = _eod_sim_step_script()
     calendar_file = os.path.basename(market_calendar.CALENDAR_PATH)
-    assert calendar_file in script, (
-        f'{calendar_file}을 러너로 안 받아온다 — 다음 개장일 판정이 주말 근사로 떨어진다')
-    assert script.index(calendar_file) < script.index('run_eod_sims.py'), (
-        '달력 복원이 심 실행보다 뒤에 있다')
+    assert_restores(calendar_file,
+                    '다음 개장일 판정이 주말 근사로 떨어진다')
+    # 복원은 심 실행보다 **앞**이어야 한다. 같은 스텝 안의 순서를 본다.
+    assert script.index('cp -a _db_fetch/data/. data/') < script.index('run_eod_sims.py'), (
+        '복원이 심 실행보다 뒤에 있다')

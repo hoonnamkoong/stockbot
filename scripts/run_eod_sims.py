@@ -642,9 +642,12 @@ def main() -> int:
     # `_report_sim11_fetch`의 알림과 겹치지 않는다: 그쪽은 심11의 조회 결손
     # (예산 소진·실패율·유량제한)이고 이쪽은 엔드포인트 사망이다. 2026-11-11
     # 종목분석 7종 차단은 그쪽 세 조건 전부를 비껴갔다.
-    # ⚠ eod_data.yml은 alert_dedup.json을 배포하지 않으므로 이 쿨다운은 런 사이에
-    #   남지 않는다 — EOD는 하루 1회라 "하루 한 번 울린다"가 되고, 13일 침묵보다
-    #   낫다. 기존 심11 알림도 같은 조건이다.
+    # ⚠ 쿨다운은 **읽기만** 런 사이에 이어진다. 2026-12-02에 복원이 sparse 범위로
+    #   바뀌어 alert_dedup.json이 러너에 내려오므로(다른 워크플로가 쓴 기록),
+    #   장중에 같은 키가 이미 울렸으면 여기서는 억제된다 — 그게 쿨다운의 의도다.
+    #   다만 eod_data.yml은 이 파일을 **배포하지 않으므로**(writer는 trading.yml)
+    #   EOD 자신의 발송은 기록되지 않는다. EOD 전용 키(dart_apply_zero 등)는
+    #   따라서 하루 한 번 울린다 — 13일 침묵보다 낫다.
     try:
         from src import alerts as _alerts
         from src.core import clock as _clock

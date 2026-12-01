@@ -406,10 +406,10 @@ EOD_ROUNDTRIP = [
 
 @pytest.mark.parametrize('name', EOD_ROUNDTRIP)
 def test_eod_restores_and_deploys_the_same_state_files(name):
+    from tests.eod_restore_scope import assert_restores
     eod = _text('eod_data.yml')
-    assert f'cp state_repo/data/{name} data/' in eod, (
-        f'{name}이 eod_data.yml 복원 블록에 없다. 백지에서 시작하면 '
-        f'누적 파일은 잘리고 상태 파일은 어제를 잊는다.')
+    assert_restores(name, '백지에서 시작하면 누적 파일은 잘리고 '
+                          '상태 파일은 어제를 잊는다')
     deploy = eod.split('Deploy CSV to db-data', 1)[1]
     assert name in deploy, (
         f'{name}이 eod_data.yml 배포 목록에 없다. 갱신한 값이 db-data에 '

@@ -167,6 +167,22 @@ jobs:
               && echo "[EOD] 심11 상태 복원" || echo "[EOD] 심11 상태 없음"
             cp state_repo/data/sim11_watchlist.json data/ 2>/dev/null \
               && echo "[EOD] 직전 심11 감시 목록 복원" || echo "[EOD] 직전 심11 감시 목록 없음"
+            # DART 재무 캐시. 심11의 EPS·매출 성장률과 심3의 TTM 밸류가 여기서
+            # 온다(KIS 종목분석 7종은 2026-11-11에 폐지됐다). **복원만 한다** —
+            # writer는 dart_fundamentals.yml 하나여야 하고, 여기서 배포하면 런
+            # 시작 시점 사본이 그쪽이 방금 채운 분기 갱신을 되돌린다
+            # (scraper.yml도 같은 이유로 배제 목록에 넣어 뒀다).
+            #
+            # 이 복원이 빠져 있었다. 수집·배달은 정상이고(db-data에 캐시 298KB가
+            # 있다) 장중 경로는 db_data_sparse의 `/data/*`로 받는데, EOD만 손으로
+            # 적은 목록이라 이 파일이 끼지 못했다. 그래서 EOD 러너의 data/는 빈
+            # 상태였고 2026-12-01 로그가 `DART 재무 0/289종목`을 찍었다 — 심11은
+            # 추세 템플릿 통과분을 전부 no_eps로 버렸다. 바로 위 심11 상태 복원과
+            # 같은 함정이다(2026-09-21에도 같은 자리에서 한 번 당했다).
+            cp state_repo/data/dart_fundamentals.json data/ 2>/dev/null \
+              && echo "[EOD] DART 재무 캐시 복원" || echo "[EOD] DART 재무 캐시 없음 — 성장률 결손(알림 발화)"
+            cp state_repo/data/dart_corp_codes.json data/ 2>/dev/null \
+              && echo "[EOD] DART 기업코드 복원" || echo "[EOD] DART 기업코드 없음"
             # 심17(패닉바닥) 상태. 지표가 여기 실려 왕복한다 — 별도 캐시 파일을
             # 두면 동기화 목록(매니페스트 파생)에 없어 복원되지 않고, 그러면
             # FRED가 죽은 날 '어제 값' 폴백이 영영 동작하지 않는다.

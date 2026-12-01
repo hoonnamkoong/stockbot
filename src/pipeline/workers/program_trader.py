@@ -1048,11 +1048,17 @@ def _stale_pending_alert_text(code: str, entry: dict, streak: int) -> str:
 
 
 def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: datetime,
-                        log=print, log_error=print, enrich=None) -> list[dict] | None:
+                        log=print, log_error=print, enrich=None,
+                        fetch_prices=None) -> tuple[list[dict], dict] | None:
     """프로그램 매매 1회 실행. 모든 게이트 통과 시에만 실주문.
 
-    반환: 이번 실행이 심에게 실제로 넘긴 후보 목록(심 전용 유니버스를 적용·보강한
-    최종본). 게이트에 막혀 심을 돌리지 못했으면 None.
+    반환: (이번 실행이 심에게 실제로 넘긴 후보 목록, 심이 본 현재가 맵).
+    후보는 심 전용 유니버스를 적용·보강한 최종본이다. 게이트에 막혀 심을 돌리지
+    못했으면 None.
+
+    fetch_prices: 보유 종목이 그날 유니버스에서 밀려나 후보 가격이 없을 때 쓰는
+    현재가 보강 콜백(코드 목록 → {코드: 가격}). 페이퍼 경로의 블라인드 보강과
+    **같은 함수**를 받는다 — 아래 현재가 맵 주석에 그 이유가 있다.
 
     왜 돌려주는가: 오프틱 사이클에서 페이퍼 쌍둥이가 같은 유니버스를 써야 한다.
     페이퍼 쪽이 get_universe()를 다시 부르면 수십 초 뒤의 라이브 랭킹이라 다른
@@ -1297,6 +1303,30 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
             px = s.get('price', s.get('current_price', 0))
             if code and px:
                 current_prices[code] = float(px)
+
+        # 보유 종목이 그날 유니버스(등락률·수급 상위 30)에서 밀려나면 후보 가격이
+        # 없다. 그 종목만 KIS 단건 시세로 보강한다 — 페이퍼 경로의 블라인드 보강
+        # (_run_simulators)과 **같은 엔드포인트·같은 함수**다.
+        #
+        # 왜 같아야 하나: 트레일링 고점은 running max라 **경로 의존적**이다. 두
+        # 경로가 같은 수학을 쓰고 같은 주기로 돌아도 가격을 다른 순간에 다른
+        # 엔드포인트로 표본하면 고점이 영구히 갈린다 — 한 번 놓친 스파이크는
+        # 복구되지 않는다. 2026-12-01 실측: 페이퍼는 get_price_quote, 실전은
+        # 잔고조회 prpr을 써서 같은 종목 청산이 약 4시간 갈렸다. 평단과 사이클
+        # 커버리지는 측정으로 동일함을 확인했고 남은 차이가 이 피드였다.
+        #
+        # 여기서 받은 맵을 호출부가 페이퍼 쌍둥이에게 넘겨 재사용하므로, 조회는
+        # 종목당 사이클당 한 번뿐이다(순 비용 ≈ 0).
+        if fetch_prices:
+            blind = [c for c in positions if not current_prices.get(c)]
+            if blind:
+                try:
+                    for c, px in (fetch_prices(blind) or {}).items():
+                        if px:
+                            current_prices[c] = float(px)
+                except Exception as e:
+                    log_error(f'[Program] 보유 종목 현재가 보강 실패: {e}')
+
         for c, p in positions.items():
             # real_holdings는 사이클 앞에서 찍은 잔고 스냅샷이고, positions는 그 뒤
             # settle_pending_orders가 갱신한 값이다. 그 사이에 체결된 매수는
@@ -1304,9 +1334,14 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
             # 이 블록이 try 안이라 손절을 포함한 사이클 전체가 죽는다.
             cp = float((real_holdings.get(c) or {}).get('current_price') or 0)
             if cp > 0:
+                # 보강이 실패했거나 fetch_prices가 없을 때의 폴백. 0을 현재가로
+                # 넘기면 심이 -100%로 읽고 허위 손절을 내므로 값은 있어야 한다.
                 current_prices.setdefault(c, cp)
-                if cp > p.get('peak_price', 0):
-                    p['peak_price'] = cp  # 트레일링용 고점 갱신
+            # 고점은 **심이 실제로 보는 그 한 값**으로만 올린다. 잔고조회 가격으로
+            # 따로 올리면 페이퍼가 본 적 없는 스트림이 원장 고점에 섞인다.
+            px = float(current_prices.get(c) or 0)
+            if px > p.get('peak_price', 0):
+                p['peak_price'] = px  # 트레일링용 고점 갱신
 
         # 7-b. [턴 회계] config가 연 턴을 원장에 반영. 표시 전용 — 실패해도 매매는 계속한다.
         turn = ledger.get('turn') or {}
@@ -1380,7 +1415,7 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
                          log_error=log_error)
         # 주문은 없었어도 정산 결과(realized_pnl·pending 정리)가 이 기록에 실려 있다.
         _save_ledger_or_alert(ledger, ledger_sha, [], log, log_error)
-        return sim_candidates
+        return sim_candidates, current_prices
 
     # 10. 안전 필터 + 집행
     from src.trade_executor import place_order_via_vercel, append_order_history
@@ -1537,7 +1572,7 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
         # Actions 로그에만 남는다 — 사람에게 직접 보낸다. 반복 억제는 걸지
         # 않는다: 체결 건마다 확인해야 할 사고다.
         alerts.send_alert(f'프로그램 매매 원장 락 상실\n\n{msg}', log)
-        return sim_candidates
+        return sim_candidates, current_prices
     if current_sha:
         ledger_sha = current_sha
     _save_ledger_or_alert(ledger, ledger_sha, placed, log, log_error)
@@ -1547,7 +1582,7 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
     # 체크리스트가 보는 체결률이 실제 체결 실패를 가린 채 항상 건강해 보인다.
     log(f'[Program] 완료: 매도체결 {sell_filled}건, 매수주문접수 {buy_placed}건 '
         f'(전체 {executed}/{len(orders)}건 처리, sim={sim_id})')
-    return sim_candidates
+    return sim_candidates, current_prices
 
 
 # 매수 판단가 대비 허용 괴리(%). 초과하면 그 진입은 포기한다.

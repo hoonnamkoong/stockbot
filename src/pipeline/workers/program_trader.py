@@ -556,6 +556,36 @@ def _merge_strategy_flags(positions: dict, snapshot_portfolio: dict, failed_code
                 p[k] = v
 
 
+def _finalize_ledger(ledger: dict, positions: dict, snapshot: dict, sim_id: str,
+                     turn: dict | None, now_kst, failed_codes=frozenset(),
+                     log_error=print) -> None:
+    """심 실행 뒤 원장을 마감한다. **주문이 있었는지와 무관하게 이 함수만 쓴다.**
+
+    2026-12-01까지 마감이 두 벌로 복제돼 있었고, 플래그 머지는 주문이 **있는**
+    쪽에만 붙어 있었다. 만석이거나 예수금이 없으면 주문이 안 나가므로 심이 올린
+    `peak_price`가 매 사이클 버려졌고, 그러면 원장의 고점이 진입가에 동결된다.
+    동결되면 트레일링 조건이 논리적으로 닫힌다 — 발동에 `수익률 ≥ +5%`와
+    `고점 대비 −5%`가 동시에 필요한데 고점=평단이면 "평단보다 5% 위"와 "평단보다
+    5% 아래"를 같이 요구한다. 그래서 `sim4_bull`·`sim_psych`는 실전에서 수익
+    종목을 파는 경로가 **아예 없었다**(페이퍼는 같은 종목을 +13.29%에 팔았다).
+
+    교훈은 "머지를 한 줄 더 부른다"가 아니라 **마감 경로가 하나여야 한다**는
+    것이다. 복제된 저장 지점은 둘 중 하나에만 단계가 붙는 사고를 반복한다.
+    """
+    _merge_strategy_flags(positions, snapshot['portfolio'], set(failed_codes))
+    ledger['positions'] = positions
+    ledger['cooldown_codes'] = snapshot.get('cooldown_codes', {})
+    ledger['last_run'] = now_kst.isoformat()
+    stamp_fee_rates(ledger)
+    ledger['sim'] = sim_id
+    try:
+        if turn:
+            prune_basis(turn, positions)
+    except Exception as e:
+        log_error(f'[Program] 턴 기준가 정리 실패(무시): {e}')
+    ledger['turn'] = turn
+
+
 def peek_selected_sim(log=print) -> str | None:
     """프로그램 매매가 켜져 있고 유효하면 선택된 심 id, 아니면 None.
 
@@ -1338,12 +1368,9 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
 
     if not orders:
         log(f'[Program] {sim_id}: 주문 없음')
-        ledger['positions'] = positions
-        ledger['cooldown_codes'] = snapshot.get('cooldown_codes', {})
-        ledger['last_run'] = now_kst.isoformat()
-        stamp_fee_rates(ledger)
-        ledger['sim'] = sim_id
-        ledger['turn'] = turn
+        # 주문이 없어도 심은 고점·전략 플래그를 올렸다. 마감은 한 경로로만 한다.
+        _finalize_ledger(ledger, positions, snapshot, sim_id, turn, now_kst,
+                         log_error=log_error)
         # 주문은 없었어도 정산 결과(realized_pnl·pending 정리)가 이 기록에 실려 있다.
         _save_ledger_or_alert(ledger, ledger_sha, [], log, log_error)
         return sim_candidates
@@ -1485,19 +1512,9 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
                 now_kst)
             log_error(f'[Program] 주문 집행 실패 {code}: {e}')
 
-    # 11. 전략 플래그 머지(체결 성공 종목만) + 원장 저장 + 락 해제
-    _merge_strategy_flags(positions, snapshot['portfolio'], failed_codes)
-    ledger['positions'] = positions
-    ledger['cooldown_codes'] = snapshot.get('cooldown_codes', {})
-    ledger['last_run'] = now_kst.isoformat()
-    stamp_fee_rates(ledger)
-    ledger['sim'] = sim_id
-    try:
-        if turn:
-            prune_basis(turn, positions)
-    except Exception as e:
-        log_error(f'[Program] 턴 기준가 정리 실패(무시): {e}')
-    ledger['turn'] = turn
+    # 11. 원장 마감(플래그 머지는 체결 성공 종목만) + 저장 + 락 해제
+    _finalize_ledger(ledger, positions, snapshot, sim_id, turn, now_kst,
+                     failed_codes=failed_codes, log_error=log_error)
 
     # 좀비 방어: 기록 직전에 락이 아직 내 것인지 확인한다. 리스가 만료될 만큼 오래
     # 걸린 런은 그 사이 다른 런이 락을 회수해 같은 주문을 냈을 수 있다. 조용히

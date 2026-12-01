@@ -1,26 +1,24 @@
 # -*- coding: utf-8 -*-
 """실전 선택 심 전수 — 청산 주문 시퀀스가 페이퍼와 글자 단위로 같다.
 
-2026-12-01. "심 선택 = 실전 정확히 동일 동작"은 프로그램 매매의 1번 원칙인데,
-그걸 **끝까지 돌려서** 확인하는 테스트가 없었다. 심별 파리티 테스트는 결정 함수의
-수학만 재현하므로 한 사이클 안에서만 본다. 이번 버그는 사이클 **사이**에서 났다.
+"심 선택 = 실전 정확히 동일 동작"은 프로그램 매매의 1번 원칙인데, 그걸 **끝까지
+돌려서** 확인하는 테스트가 없었다. 심별 파리티 테스트는 결정 함수의 수학만
+재현하므로 한 사이클 안에서만 본다. 실전은 매 런이 새 clone·새 프로세스이므로
+사이클 **사이**에서 갈릴 수 있다.
 
-실전은 매 런이 새 clone·새 프로세스다. 심 상태가 다음 런까지 남는 길은 원장에
-되돌려 쓰는 것뿐인데, 그 머지가 원장 마감 경로 두 벌 중 주문이 있는 쪽에만
-붙어 있었다. 만석·예수금 부족이면 주문이 안 나가므로 `peak_price`가 매 사이클
-버려지고, 고점이 진입가에 동결되면 트레일링 조건이 논리적으로 닫힌다.
+2026-12-01 실측이 그 사례다. 같은 종목·같은 전략인데 페이퍼가 트레일링으로
+청산한 뒤 실전 경로는 **약 4시간 늦게** 같은 트레일링으로 청산했다. 그 사이의
+런 124개 전수에서 주문은 그 한 건뿐이었다. 원인은 고점을
+만드는 **가격 피드가 둘**이라는 것이다 — 페이퍼는 후보 목록의 현재가로
+`update_peak_prices`를, 실전 원장은 KIS 잔고조회 `prpr`로
+`program_trader.py:1297`을 쓴다. 이 테스트는 그 부류를 잡으려고 있다.
 
-이 하네스를 수정 전 코드에 대면 이렇게 갈라진다(실측):
-
-    심          페이퍼               수정 전 실전
-    sim4_bull   트레일링 익절 +13.5%  아무것도 안 팜
-    sim_psych   트레일링 익절 +13.5%  동적 손절가 이탈 −12.3%  ← 25.8%p 차이
-    나머지 4개  (동일)               (동일)
-
-즉 고점 동결은 "안 파는" 것으로 끝나지 않는다. 익절이 손절로 바뀐다.
-
-가드가 특정 키 이름(`peak_price`)을 쓰지 않는 것이 핵심이다 — 새 심이 실전
-화이트리스트에 올라가거나 심이 새 상태를 쓰기 시작해도 이 테스트는 계속 유효하다.
+⚠ **이 하네스의 함정.** 처음 쓸 때 운영 경로가 스냅샷 앞에서 하는 일
+(`program_trader.py:1297-1302`의 원장 고점 직접 갱신)을 빼먹었다. 그러자
+"수정 전 실전은 아무것도 안 판다"가 초록으로 나왔고, 나는 그걸 근거로 "실전
+트레일링은 구조적으로 발동 불가"라고 보고했다. **틀린 보고였다** — 실전
+경로는 같은 날 실제로 청산했다. 손으로 조립한 스냅샷은 운영 단계를 빠뜨리기 쉽다.
+`_program_exits`가 그 단계를 포함하는지 항상 확인할 것.
 
 진입은 여기서 보지 않는다(심별 테스트 소관). 교차 런 상태만 노린다.
 
@@ -39,7 +37,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from src.pipeline.workers.program_trader import _finalize_ledger, _make_adapter
 from src.strategy.registry import get_simulator_by_id, get_tradeable_simulator_ids
 
-CODE = '006110'
+CODE = '999999'
 BUDGET = 2_900_000
 AVG = 42200.0
 # 올라갔다 꺾이는 궤적. 50,500 고점 뒤 47,900은 -5.15%라 트레일링(-5%)에 걸리고,
@@ -108,12 +106,8 @@ def _paper_exits(sim_id, tmpdir):
     return out
 
 
-def _program_exits(sim_id, tmpdir, finalize=_finalize_ledger):
-    """실전 경로 — 상태가 원장으로 왕복한다. 매 스텝이 새 런이다.
-
-    `finalize`를 갈아끼울 수 있게 둔 것은 수정 전 메커니즘을 재현해 이 가드가
-    실제로 무언가를 지키는지 보이기 위함이다(아래 재현 테스트).
-    """
+def _program_exits(sim_id, tmpdir):
+    """실전 경로 — 상태가 원장으로 왕복한다. 매 스텝이 새 런이다."""
     ledger = {'positions': {CODE: _position()}, 'turn': {}}
     out = []
     for step, price in enumerate(TRAJECTORY):
@@ -126,6 +120,13 @@ def _program_exits(sim_id, tmpdir, finalize=_finalize_ledger):
             'total_fees': 0, 'history': [BUDGET], 'daily_trades': [],
             'peak_nav': BUDGET, 'cooldown_codes': {}, 'exec_path': 'program',
         }
+        # 운영 경로가 스냅샷 **앞에서** 하는 일: 원장 positions의 고점을 잔고조회
+        # 현재가로 직접 올린다(program_trader.py:1297-1302). 하네스가 이 단계를
+        # 빼먹은 탓에 2026-12-01에 "수정 전 실전은 안 판다"는 거짓 초록이 나왔다.
+        for _p in positions.values():
+            if price > _p.get('peak_price', 0):
+                _p['peak_price'] = price
+        snapshot['portfolio'] = {c: dict(p) for c, p in positions.items()}
         orders = _make_adapter(sim, snapshot, TODAY, {}, set())
         sim.run([], current_prices={CODE: price})
         for o in orders:
@@ -136,7 +137,7 @@ def _program_exits(sim_id, tmpdir, finalize=_finalize_ledger):
                     p['quantity'] -= o['qty']
                     if p['quantity'] <= 0:
                         del positions[o['code']]
-        finalize(ledger, positions, snapshot, sim_id, {}, NOW)
+        _finalize_ledger(ledger, positions, snapshot, sim_id, {}, NOW)
     return out
 
 
@@ -169,31 +170,6 @@ def test_the_trailing_path_is_actually_exercised(sim_id):
         exits = _program_exits(sim_id, d)
     assert any('트레일링' in reason for _, _, reason in exits), (
         f'{sim_id}: 트레일링으로 청산하지 않았다 — 가드가 공허해졌다: {exits}')
-
-
-@pytest.mark.parametrize('sim_id', TRAILING_SIMS)
-def test_dropping_the_merge_reproduces_the_original_bug(sim_id):
-    """수정 전 마감(원장에 positions만 대입)을 그대로 끼우면 트레일링이 죽는다.
-
-    이 테스트가 통과하는 동안에만 위 파리티 테스트가 증거력을 갖는다. 어느 날
-    이게 실패하면(= 머지를 빼도 트레일링이 걸리면) 고점이 다른 경로로 살아남는다는
-    뜻이므로 가드 전체를 다시 설계해야 한다.
-
-    실측된 피해는 "안 파는" 것으로 끝나지 않는다 — sim_psych는 페이퍼의 트레일링
-    익절 +13.5%가 동적 손절가 이탈 −12.3%로 바뀐다.
-    """
-    def _prefix_finalize(ledger, positions, snapshot, sid, turn, now, **kw):
-        ledger['positions'] = positions     # 2026-12-01 이전 '주문 없음' 경로 전체
-
-    with tempfile.TemporaryDirectory() as d1, tempfile.TemporaryDirectory() as d2:
-        paper = _paper_exits(sim_id, d1)
-        broken = _program_exits(sim_id, d2, finalize=_prefix_finalize)
-
-    assert any('트레일링' in r for _, _, r in paper), (
-        f'{sim_id}: 페이퍼가 트레일링으로 팔지 않으면 재현이 성립하지 않는다: {paper}')
-    assert not any('트레일링' in r for _, _, r in broken), (
-        f'{sim_id}: 머지를 빼도 트레일링이 걸렸다 — 고점이 다른 경로로 살아남는다: {broken}')
-    assert broken != paper, f'{sim_id}: 머지를 빼도 결과가 같다 — 재현 실패'
 
 
 def test_the_whitelist_is_the_parametrize_source():

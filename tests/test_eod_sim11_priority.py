@@ -71,6 +71,9 @@ def test_missing_previous_watchlist_is_empty(tmp_path):
 
 # ── 워크플로 배선 ──────────────────────────────────────────────────
 
+from tests.eod_restore_scope import assert_restores
+
+
 def _restore_block():
     with open(WF, encoding='utf-8') as f:
         m = re.search(r'Run EOD simulators.+?(?=\n      - name: )', f.read(), re.S)
@@ -79,10 +82,10 @@ def _restore_block():
 
 
 def test_sim11_state_is_restored_before_the_batch():
-    assert 'state_repo/data/sim_minervini_state.json' in _restore_block(), (
-        '심11 상태를 복원하지 않는다 — 보유 종목을 몰라 50일선 이탈 청산 지표가 안 실린다')
+    assert_restores('sim_minervini_state.json',
+                    '보유 종목을 몰라 50일선 이탈 청산 지표가 안 실린다')
 
 
 def test_previous_sim11_watchlist_is_restored_before_the_batch():
-    assert 'state_repo/data/sim11_watchlist.json' in _restore_block(), (
-        '직전 심11 감시 목록을 복원하지 않는다 — 우선 조회 순서를 만들 수 없다')
+    assert_restores('sim11_watchlist.json',
+                    '우선 조회 순서를 만들 수 없다')

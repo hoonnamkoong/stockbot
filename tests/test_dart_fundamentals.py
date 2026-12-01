@@ -630,20 +630,18 @@ def _eod_yml() -> str:
         return f.read()
 
 
-def _eod_restore_block(wf: str) -> str:
-    """상태 복원 스텝(db-data clone → cp) 본문."""
-    m = re.search(r'Run EOD simulators.+?(?=\n      - name: )', wf, re.S)
-    assert m, '상태 복원 스텝을 못 찾았다 — 워크플로 구조가 바뀌었다'
-    return m.group(0)
-
-
 def test_eod가_dart_캐시를_복원한다():
-    """심이 읽는 파일은 심을 돌리는 워크플로가 내려받아야 한다."""
-    block = _eod_restore_block(_eod_yml())
-    assert 'state_repo/data/dart_fundamentals.json' in block, (
-        'eod_data.yml이 DART 재무 캐시를 복원하지 않는다 — '
-        '심11의 EPS 성장률이 전량 결손이 되고 추세 통과분이 전부 no_eps로 죽는다')
-    assert 'state_repo/data/dart_corp_codes.json' in block
+    """심이 읽는 파일은 심을 돌리는 워크플로가 내려받아야 한다.
+
+    2026-12-01에는 복원이 손으로 적은 cp 목록이어서 이 파일이 끼지 못했고
+    (`DART 재무 0/289종목`), 12-02에 sparse 범위로 바뀌었다. 그래서 리터럴
+    cp를 찾지 않고 **범위에 드는지**로 묻는다(tests/eod_restore_scope.py).
+    """
+    from tests.eod_restore_scope import assert_restores
+    assert_restores('dart_fundamentals.json',
+                    '심11의 EPS 성장률이 전량 결손이 되고 추세 통과분이 '
+                    '전부 no_eps로 죽는다')
+    assert_restores('dart_corp_codes.json', '종목코드 → corp_code 매핑이 없다')
 
 
 def test_eod는_dart_캐시를_배포하지_않는다():

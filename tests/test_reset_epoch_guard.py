@@ -88,8 +88,13 @@ def test_KR_심_writer가_모두_cp_전에_가드를_부른다(wf, clone_dir):
 
 
 def test_eod는_런_시작_마커를_받아둔다():
-    """eod_data는 data/ 전체가 아니라 파일을 골라 받는다 — 마커도 받아야 비교가 된다."""
-    assert f'state_repo/data/{MARKER}' in _source('eod_data.yml')
+    """배포 때 최신 마커와 비교하려면 런 시작 시점 마커가 러너에 있어야 한다.
+
+    2026-12-02에 복원이 sparse 범위로 바뀌었다 — 마커를 리터럴 cp로 찾지 않고
+    "복원 범위에 드는가"로 묻는다(tests/eod_restore_scope.py).
+    """
+    from tests.eod_restore_scope import assert_restores
+    assert_restores(MARKER, '배포 때 리셋을 감지할 기준이 없어진다')
 
 
 def test_scraper는_마커를_올리지_않는다():

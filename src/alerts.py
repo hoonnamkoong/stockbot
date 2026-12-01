@@ -343,3 +343,49 @@ def notify_kis_refusals(attempt_counts, reject_counts, now, log=print) -> int:
         )
         fired += 1
     return fired
+
+
+# --- 대체 경로 결손 -----------------------------------------------------------
+#
+# 죽은 엔드포인트를 안 부르면 그 tr_id의 거부율 알림도 같이 사라진다. 그 자리를
+# 비워 두면 시끄럽지만 참인 신호를 **침묵**으로 바꾸는 것이다 — 심11의 성장률은
+# 여전히 전량 결손인데 아무도 모르게 된다. 2026-11-11 종목분석 차단이 13일
+# 조용했던 이유가 정확히 "계측은 있고 발화가 없었다"였다.
+#
+# 그래서 분모를 가진 같은 꼴의 기제를 대체 경로에도 둔다: 후보 N개에 붙이려
+# 했는데 **한 건도** 못 붙였으면 캐시가 비었거나 채움 파이프라인이 죽은 것이다.
+# 일부 결손은 정상이라 세지 않는다(적자 종목은 PER을 일부러 비운다) — 0건만 본다.
+DART_APPLY_MIN_CANDIDATES = 20     # 이보다 적은 후보로는 0건을 사망이라 할 수 없다
+DART_APPLY_COOLDOWN_MIN = 360      # EOD는 하루 1~2회
+
+
+def notify_dart_apply_outage(applied: int, total: int, now, log=print,
+                             data_dir: str | None = None) -> bool:
+    """DART 재무가 후보에 **한 건도** 안 붙었으면 알린다. 발화했으면 True.
+
+    0과 '일부 결손'을 구분한다. 적자 종목은 PER을 일부러 비우므로 부분 결손은
+    정상 동작이다. 전량 0건은 다르다 — 캐시 파일이 없거나 비었다는 뜻이고,
+    그 상태에서 심11은 추세 템플릿을 통과한 종목을 전부 no_eps로 버린다.
+
+    후보가 적을 때는 침묵한다 — 분모가 작으면 0건이 사망인지 우연인지 모른다.
+    '모르면 지어내지 않는다'를 알림에도 적용한다.
+    """
+    if total < DART_APPLY_MIN_CANDIDATES or applied > 0:
+        return False
+    return send_alert_once(
+        'dart_apply_zero',
+        f"<b>DART 재무 적용 0건 — 후보 {total}개 전부</b>\n\n"
+        f"심11의 EPS·매출 성장률과 심3의 TTM 밸류가 이 캐시에서 온다.\n"
+        f"0건이면 <code>data/dart_fundamentals.json</code>이 없거나 비었다는 "
+        f"뜻이고, 그 상태로 심11은 추세 템플릿을 통과한 종목을 전부 "
+        f"<code>no_eps</code>로 버린다(fail-closed라 잘못 사지는 않지만 "
+        f"<b>거래가 멈춘다</b>).\n\n"
+        f"확인 순서: ① 캐시 파일이 db-data에 배포됐는지 ② 분기 수집 런이 "
+        f"성공했는지 ③ 보충 cron이 돌았는지.\n"
+        f"KIS 종목분석(FHKST66430300)은 2026-11-11에 폐지됐으므로 그쪽으로 "
+        f"되돌리는 것은 복구가 아니다.",
+        now=now,
+        cooldown_min=DART_APPLY_COOLDOWN_MIN,
+        data_dir=data_dir,
+        log=log,
+    )

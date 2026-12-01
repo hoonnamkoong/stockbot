@@ -83,7 +83,9 @@ def test_builds_candidate_with_all_fields():
     c = out[0]
     assert c['code'] == '005930' and c['name'] == '삼성전자'
     assert c['w52_hgpr'] == 600 and c['w52_lwpr'] == 300
-    assert c['eps_growth_yoy'] == 25.0 and c['revenue_growth_yoy'] == 20.0
+    # 성장률은 여기서 안 붙는다 — dart_fundamentals.apply가 수집 뒤 한 번에
+    # 붙인다. KIS 종목분석(FHKST66430300)은 2026-11-11에 폐지됐다.
+    assert 'eps_growth_yoy' not in c and 'revenue_growth_yoy' not in c
 
 
 def test_strips_todays_bar_from_daily_closes():
@@ -121,14 +123,27 @@ def test_one_failing_stock_does_not_stop_the_batch():
     assert [c['code'] for c in out] == ['005930']
 
 
-def test_missing_growth_fields_are_not_fabricated():
-    """실적 조회가 결손을 주면(빈 dict) 필드를 안 채운다 — 심11의 게이트가
-    None으로 읽어 진입을 막게 한다."""
+def test_the_dead_earnings_endpoint_is_never_called():
+    """폐지된 TR을 부르지 않는다 — 이게 이번 수정의 가드다.
+
+    KIS 종목분석 7종이 2026-11-11 16:00에 404가 됐는데 EOD가 종목마다 계속
+    때렸다. 290종목이면 290번 전부 거부라 거부율이 100%가 되고,
+    `notify_kis_refusals`가 **매일** `KIS 조회 거부 100% — FHKST66430300`을
+    울렸다. 알림은 참이었지만 낡았다 — 경로는 실제로 죽었고 성장률은 이미
+    DART로 옮겼으므로, 고칠 자리는 알림이 아니라 호출부였다.
+
+    부수 효과도 작지 않다: 종목당 호출 3개 → 2개이고, 그 사이의 `_pace()`
+    대기도 함께 사라진다(EOD 수집 예산).
+    """
     kis = _FakeKis(_hist(230, today=TODAY), growth={})
     out = candidates_from_kis_live([('005930', '삼성전자')], kis, pace_interval=0)
-    c = out[0]
-    assert 'eps_growth_yoy' not in c
-    assert 'revenue_growth_yoy' not in c
+
+    assert len(out) == 1
+    assert not [c for c in kis.calls if c[0] == 'growth'], (
+        f'폐지된 종목분석 TR을 호출했다: {kis.calls}')
+    # 성장률은 DART가 붙인다. 조회 실패를 0으로 지어내지도 않는다.
+    assert 'eps_growth_yoy' not in out[0]
+    assert 'revenue_growth_yoy' not in out[0]
 
 
 def test_zero_price_is_skipped():

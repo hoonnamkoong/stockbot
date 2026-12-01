@@ -215,8 +215,6 @@ def candidates_from_kis_live(pairs: list[tuple[str, str]], kis, log=print,
 
             _pace()
             quote = kis.get_price_quote(code) or {}
-            _pace()
-            growth = kis.get_earnings_growth(code) or {}
 
             price = today_bar['close'] if today_bar else quote.get('price', 0)
             amount = today_bar['amount'] if today_bar else quote.get('amount', 0)
@@ -228,10 +226,13 @@ def candidates_from_kis_live(pairs: list[tuple[str, str]], kis, log=print,
                 'daily_closes': closes_before_today,
                 'w52_hgpr': quote.get('w52_hgpr', 0), 'w52_lwpr': quote.get('w52_lwpr', 0),
             }
-            if 'eps_growth_yoy' in growth:
-                cand['eps_growth_yoy'] = growth['eps_growth_yoy']
-            if 'revenue_growth_yoy' in growth:
-                cand['revenue_growth_yoy'] = growth['revenue_growth_yoy']
+            # 성장률(eps_growth_yoy·revenue_growth_yoy)은 여기서 붙이지 않는다.
+            # KIS 종목분석(FHKST66430300)이 2026-11-11 16:00에 404가 됐고, 그걸
+            # 계속 부르는 동안 EOD가 종목마다 한 번씩 때려 거부율 100%를 만들었다
+            # — `KIS 조회 거부 100%` 알림이 매일 울린 이유다. 알림은 참이었지만
+            # 낡았다(경로는 실제로 죽었고, 성장률은 이미 DART로 옮겼다). 죽은 줄
+            # 아는 경로를 부르지 않는 것이 고칠 자리다. 아래 dart_fundamentals가
+            # 수집 후 한 번에 붙인다.
             return cand
         except Exception as e:
             log(f'[EOD][Sim11] {code} 조회 실패: {e}')
@@ -252,6 +253,17 @@ def candidates_from_kis_live(pairs: list[tuple[str, str]], kis, log=print,
         from src.data import dart_fundamentals
         applied, total = dart_fundamentals.apply(out)
         log(f'[EOD][Sim11] DART 재무 {applied}/{total}종목')
+        # 전량 0건은 캐시가 없거나 비었다는 뜻이다. 죽은 KIS 경로를 안 부르게
+        # 되면서 그쪽 거부율 알림이 사라졌으므로, 결손을 보이게 하는 발화는
+        # 여기 있어야 한다 — 없으면 노이즈를 침묵으로 바꾼 것이 된다.
+        try:
+            from src import alerts as _al
+            from src.core import clock as _ck
+            import datetime as _dtm
+            _al.notify_dart_apply_outage(applied, total,
+                                         now=_dtm.datetime.now(_ck.KST), log=log)
+        except Exception as ae:
+            log(f'[EOD][Sim11] DART 결손 알림 실패(무시): {ae}')
     except Exception as e:
         log(f'[EOD][Sim11] DART 재무 적용 실패(성장률 없는 종목은 no_eps로 거른다): {e}')
     remaining = sum(1 for r in results if r is skipped)

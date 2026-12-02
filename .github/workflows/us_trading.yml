@@ -99,7 +99,13 @@ jobs:
           DEPLOY_LIST="${RUNNER_TEMP:-.}/us_deploy_list.txt"
           python3 scripts/us_db_data_files.py --deploy > "$DEPLOY_LIST"
           [ -s "$DEPLOY_LIST" ] || { echo "[Deploy] 배포 목록 생성 실패"; exit 1; }
-          sed 's|^|/|' "$DEPLOY_LIST" > "${DEPLOY_LIST}.pat"
+
+          # 받을 **범위**는 덮을 **목록**보다 넓다 — 리셋 표지는 원격본을 읽어야
+          # 하고(아래 가드) 올리지는 않는다. 범위에서 빠지면 clone에 그 파일이
+          # 없어 가드가 원격 None·로컬 값에서 터진다(매 런 rc=4).
+          python3 scripts/us_db_data_files.py --deploy-scope \
+            | sed 's|^|/|' > "${DEPLOY_LIST}.pat"
+          [ -s "${DEPLOY_LIST}.pat" ] || { echo "[Deploy] 배포 범위 생성 실패"; exit 1; }
 
           # 재시도가 rebase가 아니라 **다시 clone**인 이유: db-data는 6,707커밋이라
           # `fetch --unshallow` + rebase가 실측 142초다(2026-08-26). 이 스텝이 하는
@@ -114,6 +120,14 @@ jobs:
             git -C db_data_repo sparse-checkout set --no-cone --stdin \
               < "${DEPLOY_LIST}.pat" || return 4
             mkdir -p db_data_repo/data
+            # 이 런이 도는 사이 대시보드 리셋이 들어왔으면 리셋된 심 파일은 올리지
+            # 않는다. 2026-09-17 국내에서 터진 모양이고(리셋을 2분 뒤 배포가
+            # 되돌려 14개 심 중 10개가 되돌아갔다) 미국에는 12-02까지 이 보호가
+            # 없었다. 마커가 국내와 다른 파일이라 이름을 넘긴다.
+            # cp 루프보다 **앞**이어야 한다 — 가드는 로컬 파일을 지우고, 뒤의
+            # 루프가 없는 파일을 "미생성"으로 건너뛴다.
+            python3 scripts/reset_epoch_guard.py db_data_repo/data data \
+              us_sim_reset_epoch.json || return 4
             copied=0; absent=0
             while IFS= read -r p; do
               [ -n "$p" ] || continue

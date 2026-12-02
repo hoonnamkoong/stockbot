@@ -342,7 +342,7 @@ flowchart TD
 
 | 경로 | writer | 판정 |
 |---|---|---|
-| `sim_us{1..4}*_state.json` · `trade_history_sim_us*.csv` | `us_trading.yml:100` 배포 + `reset-us/route.ts:26-27` | ✅ **위반 가능 · 가드 없음 (최우선)** |
+| `sim_us{1..4}*_state.json` · `trade_history_sim_us*.csv` | `us_trading.yml` 배포 + `reset-us/route.ts` | ✅ 위반 가능 → **2026-12-02 가드 배선됨** |
 | `data/reservations.json` | `trade/reservation/route.ts:82,149` + scraper 벌크(제외 없음) + `trade_executor.py:99` | ◐ 위반 가능 |
 | `data/portfolio_virtual.json` | `trade/order/route.ts:111-137` + scraper 벌크 | ✅ 위반 가능 |
 | `latest_stocks.json` · `status.json` | `record_writer.py:141,182,187` + `storage_manager.py:414-426` | ◐ 순차 중복, 뒤가 이김 |
@@ -350,19 +350,52 @@ flowchart TD
 | `market_calendar.json` | token_refresh + scraper | 의도(`SHARED_WRITERS`) |
 | 그 외 5건 | — | 배타적이거나 완화됨 |
 
-### ✅ 최우선 — 미국 심 리셋에 보호가 전무하다
+### ✅ 미국 심 리셋 보호 — 2026-12-02에 배선했다
 
-직접 확인했다:
+**발견 당시(무방비):**
 
 - 국내 `reset/route.ts:32-33` → 같은 커밋에 `sim_reset_epoch.json` 마커를 **쓴다**
-- `reset-us/route.ts` → 마커를 쓰는 줄이 **없다**
-- `grep -n reset_epoch_guard .github/workflows/*.yml` → `eod_data.yml:287` ·
-  `scraper.yml:180` · `trading.yml:362` **셋뿐.** `us_trading.yml`에 없다
+- `reset-us/route.ts` → 마커를 쓰는 줄이 **없었다**
+- `grep -n reset_epoch_guard .github/workflows/*.yml` → `eod_data.yml` ·
+  `scraper.yml` · `trading.yml` **셋뿐.** `us_trading.yml`에 없었다
 
 국내에는 2026-09-17 사고(14:04 리셋을 14:06 배포가 덮어 14개 심 중 10개가 되돌아감)
-이후 두 겹 보호가 들어갔다. **미국에는 양쪽 다 없다.** `us_trading`은 30분 주기이고
-리셋은 아무 때나 들어오므로 동시 창이 상시 열려 있다. 그리고 그 대상 파일
+이후 두 겹 보호가 들어갔는데 **미국에는 양쪽 다 없었다.** `us_trading`은 30분 주기이고
+리셋은 아무 때나 들어오므로 동시 창이 상시 열려 있었다. 그 대상 파일
 `trade_history_sim_us*.csv`는 **append × 비원자**다 — 가장 위험한 조합이 겹친다.
+
+**배선한 것.** 국내와 같은 두 겹이고, 표지는 **별도 파일** `us_sim_reset_epoch.json`이다.
+공유하면 한 런 창에 국내·미국 리셋이 연달아 올 때 마커가 마지막 것만 기억해 앞 시장이
+보호를 잃는다.
+
+| 자리 | 무엇 |
+|---|---|
+| `us-sim-reset-targets.ts` | `US_RESET_EPOCH_FILE` + `buildResetEpoch` 재수출(구현 한 벌) |
+| `reset-us/route.ts` | 표지를 심 파일과 **같은 원자 커밋**에 싣는다 |
+| `reset_epoch_guard.py` | 마커 파일명을 3번째 인자로(기본값은 국내 — 하위호환) |
+| `us_db_data_files.py` | 복원 O · 배포 X · `--deploy-scope` O |
+| `us_trading.yml` | sparse 범위에 표지, **cp 루프 앞**에 가드 호출 |
+
+✅ **국내와 달리 배선할 자리가 한 곳**이다. US 심의 state·csv를 쓰는 워크플로는
+`us_trading.yml`뿐이고 `us_eod_watchlist.yml`은 감시목록·유니버스만 올린다 —
+리셋 대상이 state+csv라 그 워크플로는 리셋을 되돌릴 수 없다.
+
+⚠ 배선 과정에서 **가드 하나만 부르면 더 나빠진다**는 것이 드러났다. 세 목록에 들어가는
+방식이 서로 달라야 한다:
+
+- **복원에 없으면** 로컬이 항상 `None`이라, 리셋이 한 번 있고 나면 **매 런**이 불일치로
+  판정해 US 심 상태를 영구히 버린다
+- **배포에 있으면** 런 시작 시점 사본이 최신 표지를 덮어 다음 런의 비교 기준이 되돌아간다
+- **배포 범위에 없으면** clone에 그 파일이 없고 `guard()`가 원격 `None`·로컬 값에서
+  `remote.get('files')`로 터진다 → 매 런 `rc=4`
+
+국내는 이걸 `db_data_sparse.py`의 `_DEPLOY_READS`로 이미 해결해 뒀고, 그 테스트
+(`test_db_data_sparse.py:168`)의 docstring이 세 번째 고장을 정확히 적어 두고 있었다.
+
+⚠ 남은 결속 위험: 표지 이름이 **TS와 파이썬 두 곳**에 산다. 한쪽만 바꾸면 리셋은 표지를
+쓰고 가드는 다른 파일을 본다 — 오류 없이 보호만 사라진다. 애초에 이 공백이 생긴 이유가
+**리셋 라우트가 표지를 실제로 쓰는지 검사하는 테스트가 0개**였던 것이다.
+`test_reset_epoch_guard.py`가 이제 두 상수를 묶고, 라우트 검사는 **국내·미국 둘 다** 본다.
 
 > 조사 메모: 이 건을 확인할 때 내 첫 `grep "sim_reset_epoch"`가 **거짓 음성**을 냈다.
 > 코드가 `RESET_EPOCH_FILE` 상수를 쓰기 때문이다. 이 레포에 이미 적혀 있던 함정이고,
@@ -577,7 +610,7 @@ db-data의 심 state·csv 전체를 덮어쓴다.
 
 ## 8. 알려진 결손 — 조사에서 새로 나온 것
 
-### ✅ 8-1. 미국 심 리셋 lost-update 무방비 — §4-2
+### ✅ 8-1. 미국 심 리셋 lost-update — §4-2 (2026-12-02 배선 완료)
 
 ### ✅ 8-2. 죽은 dispatch·죽은 경로
 
@@ -716,13 +749,15 @@ API로 옮기면 매 조회가 네트워크와 PAT에 얽히고, 반대로 write
 
 ## 다음에 볼 곳 (우선순위)
 
-1. ✅ **미국 심 리셋에 epoch 가드 배선** — §4-2. 확인됐고 무방비이며 append×비원자가 겹친다
-2. ⚠ **2026-12-01 원장 vs db-data `peak_price` 대조** — 읽기만으로 원인 확정 가능
-3. ⚠ **`_enrich_universe:732-955` 읽기** — 피드 지도 완성
-4. ⚠ **C3 경로에 `fetch_prices` 전달 여부 판단** — 파리티 미적용 유일한 실주문 경로
-5. ⚠ **`data/reservations.json` 확인 후 C4 처분** — UI는 죽었다 하고 코드는 살아 있다
-6. ✅ **`weekly_report`** — 복원 스텝 추가 또는 폐기 판정
-7. ◐ **`scraper.yml` 전체 트리 복원 → sparse 전환** — 예산 붕괴의 원형이 미수정
+1. ⚠ **2026-12-01 원장 vs db-data `peak_price` 대조** — 읽기만으로 원인 확정 가능
+2. ⚠ **`_enrich_universe:732-955` 읽기** — 피드 지도 완성
+3. ⚠ **C3 경로에 `fetch_prices` 전달 여부 판단** — 파리티 미적용 유일한 실주문 경로
+4. ⚠ **`data/reservations.json` 확인 후 C4 처분** — UI는 죽었다 하고 코드는 살아 있다
+5. ✅ **`weekly_report`** — 복원 스텝 추가 또는 폐기 판정
+6. ◐ **`scraper.yml` 전체 트리 복원 → sparse 전환** — 예산 붕괴의 원형이 미수정
+7. ⚠ **페이퍼 장부 writer/reader 경로 불일치** — §8-7. 고치는 길이 둘이라 판정 필요
+
+**닫힌 것:** 미국 심 리셋 epoch 가드 배선(2026-12-02) · 지어낸 300만원(§8-7)
 
 ---
 

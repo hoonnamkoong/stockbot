@@ -399,20 +399,34 @@ export async function getVirtualPortfolio(): Promise<PortfolioData> {
         const data = await fs.readFile(getVirtualPath(), 'utf-8');
         const json = JSON.parse(data);
         
+        // 깨진 파일에 기본값을 씌우지 않는다. `json.cash ?? 3000000`이었을 때는
+        // cash가 없는 파일도 "현금 300만"으로 초록이 됐다 — 초기자본과 같은 값이라
+        // 조회 실패가 "쉬는 중"과 구별되지 않았다.
+        if (typeof json.cash !== 'number' || !Number.isFinite(json.cash)) {
+            throw new Error('cash 필드가 숫자가 아니다');
+        }
+
         const holdingsMap = json.holdings || {};
         const totalInvestment = Object.values(holdingsMap).reduce((sum: number, h: any) => sum + (h.qty * h.avg_price), 0);
-        
+
         return {
-            deposit: json.cash ?? 3000000,
-            cash: json.cash ?? 3000000,
-            total_asset: (json.cash ?? 3000000) + totalInvestment,
+            deposit: json.cash,
+            cash: json.cash,
+            total_asset: json.cash + totalInvestment,
             holdings: holdingsMap,
             trade_log: json.trade_log || [],
             sync_status: 'ok',
             last_cached: new Date().toISOString()
         };
-    } catch (e) {
-        return { deposit: 3000000, cash: 3000000, total_asset: 3000000, holdings: {}, trade_log: [], sync_status: 'ok' };
+    } catch (e: any) {
+        // 실패에 금액을 지어내지 않는다. 위 getRealPortfolio와 같은 모양으로
+        // 돌려준다 — 값은 0이고 `sync_status: 'error'`가 "측정 불가"를 말한다.
+        console.error('[KIS-API] getVirtualPortfolio 실패:', e?.message);
+        return {
+            deposit: 0, cash: 0, total_asset: 0, holdings: {}, trade_log: [],
+            error: `페이퍼 포트폴리오를 읽지 못했다: ${e?.message}`,
+            sync_status: 'error'
+        };
     }
 }
 

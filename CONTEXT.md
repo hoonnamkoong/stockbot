@@ -439,10 +439,10 @@ flowchart TD
 패키지 `__init__.py` 7개(암묵 실행) / 워크플로·매니페스트가 문자열로 부르는
 진입점 44개 / **어느 경로로도 안 닿는 28개**.
 
-◐ 28개 대부분은 `tmp_*`·`test_kis*`·`debug_*` 일회성 스크립트지만 큰 것 셋이 있다 —
-`scripts/scraper_legacy_v49.py`(868줄) · `src/research_scraper.py`(289줄) ·
-`src/trade/gemini_trade.py`(252줄). 추적되는 죽은 백업 4개도 별도로 있다
-(`src/trade_executor.py.bak_20260402` 등).
+◐ 28개 대부분은 `tmp_*`·`test_kis*`·`debug_*` 일회성 스크립트지만 큰 것 둘이 있다 —
+`scripts/scraper_legacy_v49.py`(868줄) · `src/research_scraper.py`(289줄). 추적되는
+죽은 백업 4개도 별도로 있다(`src/trade_executor.py.bak_20260402` 등).
+세 번째였던 `src/trade/gemini_trade.py`(252줄)는 2026-12-02에 삭제했다(§8-7).
 
 ### 5-1. 심 등록 구조
 
@@ -467,8 +467,8 @@ flowchart TD
 - **시크릿 자체검사**: `/api/auth`·`/api/cron`·`/api/trade/ai/trigger`·`/api/trade/order`
 - **세션**: 나머지 전부. 실주문·예약 POST·프로그램 ON은 **세션+`TRADE_PIN`**(10분 잠금)
 
-◐ **라우트 자체 인증 없이 미들웨어 단일 방어인 것 11개** —
-`portfolio/[type]` virtual 분기 · `portfolio/gemini` · `simulation/libero-history` ·
+◐ **라우트 자체 인증 없이 미들웨어 단일 방어인 것 10개** —
+`portfolio/[type]` virtual 분기 · `simulation/libero-history` ·
 `stats-us` · `stocks/list` · `stocks/refresh` · `trade/history-us` · `trade/order-status` ·
 `trade/schedule` · `trade/state` · `version`. 현재는 매처가 전부 잡고
 `route-access.test:112`가 배선을 검사하므로 안전하나, 미들웨어가 깨지면 곧바로 노출된다.
@@ -530,8 +530,6 @@ db-data의 심 state·csv 전체를 덮어쓴다.
 - `/api/trade/ai/trigger`가 dispatch하는 `sentinel_v.yml`이 **main에 없다**(두 에이전트 확인)
 - `src/app/api/stocks/refresh/route.ts:23,33`이 **레포 루트의** `update_stock_master.py`를
   `execFile`하는데 그 위치에 파일이 없다(`scripts/` 아래에만 있음) — 두 에이전트 확인
-- `src/trade/gemini_trade.py:116-124,224-232`가 `POST /api/trade`를 부르지만 **그 라우트가 없다**.
-  이 모듈을 import하는 곳도 없다
 - ✅ `program_trader.py:1901-1907` `_apply_order_to_positions`의 **buy 분기가 도달 불가**.
   직접 확인: 호출부는 `:1514` 하나뿐이고 그 자리는 `accrue_realized_pnl`·`record_sell`·
   `register_pending(... 'sell' ...)`에 둘러싸인 매도 분기다
@@ -570,6 +568,35 @@ db-data의 심 state·csv 전체를 덮어쓴다.
   Vercel TZ 미확인
 - `vercel.json`의 월간 cron `/api/stocks/refresh`는 통과 목록에 없어 미들웨어가 401로
   막을 가능성이 크다 — 실동작 미확인
+
+### ✅ 8-7. 페이퍼 장부는 쓰는 파일과 읽는 파일이 다르다
+
+지어낸 300만원을 고치려고 그 함수를 여는 과정에서 나왔다(2026-12-02). 같은 파일을
+쓰고 읽는다고 적혀 있지만 **사실은 두 개다.**
+
+| | 경로 |
+|---|---|
+| writer | `order/route.ts:111,137` → GitHub API로 **db-data 브랜치**의 `data/portfolio_virtual.json` |
+| reader | `kis-api.ts:32` → `process.cwd()/data/portfolio_virtual.json` = **배포 스냅샷(main)** |
+
+main 쪽 그 파일의 `last_update`는 **2026-04-04**다. 살아 있는 값은 db-data에 쌓이고
+배포 스냅샷은 그때 이후 갱신되지 않는다 — `.gitignore` 때문이 아니라 **order route가
+db-data에만 push**하기 때문이다. 그래서 지어낸 값만 제거하면 "시끄러운 거짓"이
+"조용한 거짓"으로 바뀔 뿐이다. 성공 경로도 8개월 전 값을 돌려준다.
+
+⚠ **고치지 않았다.** 고치는 방법이 한 가지가 아니기 때문이다 — 읽기를 db-data GitHub
+API로 옮기면 매 조회가 네트워크와 PAT에 얽히고, 반대로 writer를 main으로 바꾸면 매
+페이퍼 주문이 배포를 트리거한다. 돈 경로라 사람 판정이 필요하다.
+
+✅ 단 **지금 이 값을 보는 화면은 없다.** `/api/portfolio/virtual`을 fetch하는 곳이 레포
+전역 0건이다(표현 4개로 교차 확인: `portfolio/virtual` · `fetch(` · 보간 문자열 ·
+`vercel.json` rewrites). 그래서 긴급도가 낮고, 동시에 **소비처가 생기기 전에 고칠
+마지막 기회**다.
+
+같은 조사에서 같이 나왔고 **처리된** 것: `portfolio/gemini` 라우트와
+`src/trade/gemini_trade.py`는 대상 파일 `data/gemini_portfolio.json`이 main·db-data
+어느 쪽에도 없어 **항상** 폴백으로 떨어져 300만을 반환하고 있었다(2026-04-03 이후
+방치, 소비처 0건). 삭제했다.
 
 ---
 

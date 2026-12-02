@@ -16,7 +16,7 @@
       "quantity": 34,
       "avg_price": 110.12,
       "entry_date": "2026-11-12",
-      "peak_price": 111.685,
+      "peak_price": 112.24,
       "is_scaled_out": false
     },
     "GKOS": {
@@ -24,7 +24,7 @@
       "quantity": 14,
       "avg_price": 247.76,
       "entry_date": "2026-11-23",
-      "peak_price": 269.235,
+      "peak_price": 270.395,
       "is_scaled_out": false
     },
     "OMC": {
@@ -40,7 +40,7 @@
       "quantity": 19,
       "avg_price": 183.26,
       "entry_date": "2026-11-25",
-      "peak_price": 190.405,
+      "peak_price": 190.408,
       "is_scaled_out": false
     }
   },
@@ -115,35 +115,36 @@
   },
   "raw_stats": {
     "cash": 1117.8219999999937,
-    "total_asset": 19423.52699999999,
-    "profit_rate": -2.8823650000000454,
+    "total_asset": 19606.238999999994,
+    "profit_rate": -1.9688050000000294,
     "holdings_count": 5,
     "win_rate": 25.0,
     "profit_factor": 0.4712170724903354,
-    "mdd": 16.54365536090102,
+    "mdd": 15.758603519301948,
     "turnover": 5.407508,
     "frequency": 0.29591836734693877,
     "total_fees": 7.344450000000001,
     "current_prices": {
-      "FROG": 113.13,
-      "AAPL": 350.965,
-      "KDP": 34.395,
-      "COP": 139.87,
-      "U": 53.62,
-      "OMC": 91.55,
-      "EXPD": 203.69,
-      "LYV": 189.345,
-      "NDAQ": 111.215,
-      "TRGP": 300.885,
-      "CPAY": 448.795,
-      "GKOS": 265.51,
-      "RGA": 272.9
+      "CPAY": 451.735,
+      "RGA": 276.075,
+      "LYV": 190.408,
+      "ANET": 195.725,
+      "AAPL": 351.23,
+      "NDAQ": 112.24,
+      "OMC": 92.0,
+      "CHYM": 34.51,
+      "CBOE": 363.47,
+      "GKOS": 270.395,
+      "KDP": 34.66,
+      "TRGP": 303.99,
+      "FROG": 112.44,
+      "U": 53.4
     }
   },
   "normalized_stats": {
     "승률": 25.0,
     "수익팩터": 9.424341449806708,
-    "MDD": 50.36903391729694,
+    "MDD": 52.72418944209416,
     "거래빈도": 1.4795918367346939,
     "자본회전율": 10.815016
   }

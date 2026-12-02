@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-02 09:50:33",
+  "last_run": "2026-12-02 10:00:34",
   "current_regime": "BULL",
-  "instant_regime": null,
+  "instant_regime": "BULL",
   "regime_confidence": null,
-  "bull_score": 50.2,
+  "bull_score": 49.9,
   "metrics": {
     "breadth_score": 65.0,
-    "momentum_score": 0.87,
+    "momentum_score": 0.7,
     "trend_strength": 20.7,
     "foreign_score": null,
     "volatility_score": null
@@ -26,8 +26,8 @@
     "SIDEWAYS",
     "SIDEWAYS",
     "SIDEWAYS",
-    "SIDEWAYS",
-    "BEAR"
+    "BEAR",
+    "BULL"
   ],
   "recommended_sims": [
     "sim4_bull",
@@ -922,6 +922,10 @@
       {
         "t": "09:00",
         "breadth": 62.0
+      },
+      {
+        "t": "10:00",
+        "breadth": 65.0
       }
     ],
     "predictions": [
@@ -931,7 +935,7 @@
         "type": "h1",
         "model": "naive",
         "value": 62.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "09:00",
@@ -940,19 +944,26 @@
         "model": "naive",
         "value": 62.0,
         "scored": false
+      },
+      {
+        "made_at": "10:00",
+        "target": "11:00",
+        "type": "h1",
+        "model": "naive",
+        "value": 65.0,
+        "scored": false
+      },
+      {
+        "made_at": "10:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "naive",
+        "value": 65.0,
+        "scored": false
       }
     ]
   },
   "intraday_score_log": [
-    {
-      "date": "2026-07-31",
-      "type": "eod",
-      "made_at": "15:00",
-      "target": "EOD",
-      "pred": 86.5,
-      "actual": 85.0,
-      "gap": 1.5
-    },
     {
       "date": "2026-08-03",
       "type": "h1",
@@ -12851,6 +12862,16 @@
       "pred": 68.0,
       "actual": 62.0,
       "gap": 6.0
+    },
+    {
+      "date": "2026-12-02",
+      "type": "h1",
+      "made_at": "09:00",
+      "model": "naive",
+      "target": "10:00",
+      "pred": 62.0,
+      "actual": 65.0,
+      "gap": -3.0
     }
   ],
   "regime6_state": {
@@ -12869,22 +12890,32 @@
         "ret1": 0.00991554264492731
       }
     },
-    "today": null
+    "today": {
+      "date": "2026-12-02",
+      "source": "live",
+      "metrics": {
+        "D": 0.9747474747474749,
+        "ab20": 73.73737373737374,
+        "ret10": 0.07278301269063547,
+        "vol10": 3.375955790053199,
+        "ret1": 0.017338304762422537
+      }
+    }
   },
   "regime6": "BULL",
   "regime6_level": 1,
-  "regime6_candidate": null,
-  "regime6_candidate_days": 0,
+  "regime6_candidate": "STRONG_BULL",
+  "regime6_candidate_days": 1,
   "regime6_confirmed_since": "2026-12-01",
-  "regime6_status": "hold_pre10",
+  "regime6_status": "ok",
   "regime6_metrics": {
-    "D": 0.92,
-    "ab20": 71.0,
-    "ret10": 6.43,
-    "vol10": 3.36,
-    "raw_level": null,
-    "source": "prev_confirmed:2026-12-01",
-    "judged_at": "2026-12-02 09:50:33",
-    "reason": "before 10:00: previous confirmed kept"
+    "D": 0.9747,
+    "ab20": 73.7,
+    "ret10": 7.28,
+    "vol10": 3.376,
+    "raw_level": 2,
+    "source": "live",
+    "judged_at": "2026-12-02 10:00:34",
+    "reason": null
   }
 }

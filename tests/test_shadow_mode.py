@@ -102,6 +102,11 @@ _KNOWN = {
     'src/trade_executor.py': True,          # 신규 주문 — Vercel 경유
     'src/trade/order_cancel.py': True,      # 미체결 취소 — KIS 직접
     'src/pipeline/workers/program_trader.py': False,  # 독스트링 언급뿐(위 둘을 호출한다)
+    # 주문을 내지 않는다 — PR 게이트가 쓰는 **경로 목록**이라 그 문자열을 담는다.
+    # 이 가드와 묻는 것이 다르다: 여기는 "모든 주문 경로가 is_shadow를 보는가",
+    # 저기는 "이 PR이 돈 경로를 건드렸는가"다. 둘을 합치지 않는 이유는 범위가
+    # 다르기 때문이다(여기는 파이썬 주문·취소 3개, 저기는 TS까지 20개).
+    'scripts/money_paths.py': False,
 }
 
 

@@ -24,8 +24,34 @@ jobs:
     permissions:
       contents: read
     steps:
+      # 기본 얕은 클론(depth 1)을 그대로 쓴다. `fetch-depth: 0`으로 전체 이력을
+      # 받았더니 이 잡이 **6~8초 → 1분 8초**가 됐다(2026-12-02 실측). 필요한 것은
+      # 이력이 아니라 **두 커밋의 트리**뿐이라 아래에서 그 둘만 받는다.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: 배포 후 검증 지점 확인
+
+      - name: 변경 파일 목록
+        id: files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # base.sha가 로컬에 있어야 `git diff`가 된다. 얕은 클론에는 없으므로
+          # **그 두 커밋만** 깊이 1로 받는다(GitHub는 SHA 지정 fetch를 허용한다).
+          # 여기서 실패하면 멈춘다 — 목록이 비면 돈 경로 검사가 **조용히 전부
+          # 통과**하고, 그러면 게이트가 있는데 없는 것과 같다.
+          git fetch --no-tags --depth=1 origin "$BASE" "$HEAD" || {
+            echo "[PR] base·head 커밋을 받지 못했다 — 돈 경로 검사를 할 수 없다"; exit 1; }
+          # 세 점이 아니라 두 점이다 — 병합 기준점이 아니라 "이 PR이 실제로 바꾼 것"을
+          # 묻는다. base에 새 커밋이 들어왔다고 이 PR이 돈 경로를 건드린 게 되면 안 된다.
+          # (두 점은 공통 조상을 찾지 않으므로 얕은 사본으로도 성립한다.)
+          git diff --name-only "$BASE" "$HEAD" > "${RUNNER_TEMP}/pr_files.txt" || {
+            echo "[PR] git diff 실패 — 돈 경로 검사를 할 수 없다"; exit 1; }
+          echo "[PR] 변경 $(grep -c . "${RUNNER_TEMP}/pr_files.txt" || true)개"
+          cat "${RUNNER_TEMP}/pr_files.txt"
+
+      - name: 배포 후 검증 지점 · 돈 경로 확인
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: python3 scripts/check_pr_checklist.py
+        run: |
+          PR_FILES="$(cat "${RUNNER_TEMP}/pr_files.txt")" \
+            python3 scripts/check_pr_checklist.py

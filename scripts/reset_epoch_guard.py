@@ -17,7 +17,11 @@ db-data writer(trading·scraper·eod_data)는 런 시작에 db-data를 받아 �
 목록을 매니페스트에서 다시 도출하지 않는 이유: 리셋이 실제로 쓴 파일이 정확히
 보호 대상이고, 이 스크립트가 src 패키지(와 그 의존)를 import하지 않아도 된다.
 
-사용: python3 scripts/reset_epoch_guard.py <clone한 data 디렉터리> [로컬 data 디렉터리]
+마커가 국내·미국 두 개인 이유(2026-12-02): 공유하면 한 런 창에 두 리셋이 연달아
+올 때 마커가 **마지막 것만** 기억해 앞 시장이 보호를 잃는다. 국내는 기본값이고
+미국은 `us_sim_reset_epoch.json`을 인자로 넘긴다.
+
+사용: python3 scripts/reset_epoch_guard.py <clone한 data 디렉터리> [로컬 data 디렉터리] [마커 파일명]
 마커가 깨져 있으면 0이 아닌 코드로 끝난다 — 모르고 올리면 리셋이 또 사라진다.
 """
 import json
@@ -34,10 +38,10 @@ def _read(path: str):
         return json.load(f)
 
 
-def guard(remote_dir: str, local_dir: str = 'data') -> list:
+def guard(remote_dir: str, local_dir: str = 'data', marker: str = MARKER) -> list:
     """리셋이 끼어들었으면 로컬에서 지운 파일 목록을, 아니면 []를 돌려준다."""
-    remote = _read(os.path.join(remote_dir, MARKER))
-    local = _read(os.path.join(local_dir, MARKER))
+    remote = _read(os.path.join(remote_dir, marker))
+    local = _read(os.path.join(local_dir, marker))
     remote_id = remote.get('reset_id') if remote else None
     local_id = local.get('reset_id') if local else None
     if remote_id == local_id:
@@ -57,9 +61,11 @@ def guard(remote_dir: str, local_dir: str = 'data') -> list:
 
 def main(argv: list) -> int:
     if len(argv) < 2:
-        print('사용: reset_epoch_guard.py <remote data dir> [local data dir]')
+        print('사용: reset_epoch_guard.py <remote data dir> [local data dir] [marker]')
         return 2
-    dropped = guard(argv[1], argv[2] if len(argv) > 2 else 'data')
+    dropped = guard(argv[1],
+                    argv[2] if len(argv) > 2 else 'data',
+                    argv[3] if len(argv) > 3 else MARKER)
     if dropped:
         print(f'[리셋 가드] 런 도중 리셋이 들어왔다 — 리셋된 파일 {len(dropped)}개를 '
               f'이번 배포에서 뺀다: {", ".join(dropped)}')

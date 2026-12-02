@@ -10,8 +10,8 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-01 15:41:08",
-  "current_regime": "BEAR",
+  "last_run": "2026-12-02 09:00:41",
+  "current_regime": "BULL",
   "instant_regime": null,
   "regime_confidence": null,
   "bull_score": 51.7,
@@ -30,17 +30,13 @@
     "BEAR"
   ],
   "recommended_sims": [
-    "sim6_bear"
+    "sim4_bull",
+    "sim_psych",
+    "sim_risk"
   ],
   "sample_size": 100,
   "cooldown_codes": {},
   "daily_regime_log": [
-    {
-      "date": "2026-09-02",
-      "regime": "SIDEWAYS",
-      "bull_score": 21.9,
-      "breadth": 9.0
-    },
     {
       "date": "2026-09-03",
       "regime": "BEAR",
@@ -224,6 +220,13 @@
       "breadth": 86.0,
       "regime": "BEAR",
       "regime6": "STRONG_BEAR"
+    },
+    {
+      "date": "2026-12-02",
+      "bull_score": 51.7,
+      "breadth": 67.0,
+      "regime": "BULL",
+      "regime6": "BULL"
     }
   ],
   "calibration_log": [
@@ -12968,36 +12971,36 @@
   ],
   "regime6_state": {
     "base": {
-      "date": "2026-11-30",
-      "level": -2,
-      "candidate": 1,
-      "candidate_days": 1,
-      "confirmed_since": "2026-11-24",
-      "vol10": 3.507832344762899,
+      "date": "2026-12-01",
+      "level": 1,
+      "candidate": null,
+      "candidate_days": 0,
+      "confirmed_since": "2026-12-01",
+      "vol10": 3.3595744485056214,
       "metrics": {
-        "D": 0.5355507877388619,
-        "ab20": 64.0,
-        "ret10": 0.030666094528663423,
-        "vol10": 3.507832344762899,
-        "ret1": 0.04128969462576248
+        "D": 0.9199999999999999,
+        "ab20": 71.0,
+        "ret10": 0.0642532373207787,
+        "vol10": 3.3595744485056214,
+        "ret1": 0.00991554264492731
       }
     },
     "today": null
   },
-  "regime6": "STRONG_BEAR",
-  "regime6_level": -2,
-  "regime6_candidate": "BULL",
-  "regime6_candidate_days": 1,
-  "regime6_confirmed_since": "2026-11-24",
-  "regime6_status": "stale",
+  "regime6": "BULL",
+  "regime6_level": 1,
+  "regime6_candidate": null,
+  "regime6_candidate_days": 0,
+  "regime6_confirmed_since": "2026-12-01",
+  "regime6_status": "hold_pre10",
   "regime6_metrics": {
-    "D": 0.5356,
-    "ab20": 64.0,
-    "ret10": 3.07,
-    "vol10": 3.508,
+    "D": 0.92,
+    "ab20": 71.0,
+    "ret10": 6.43,
+    "vol10": 3.36,
     "raw_level": null,
-    "source": "prev_confirmed:2026-11-30",
-    "judged_at": "2026-12-01 15:41:08",
-    "reason": "csv last row(2026-11-30) is not previous close (63/100 match)"
+    "source": "prev_confirmed:2026-12-01",
+    "judged_at": "2026-12-02 09:00:41",
+    "reason": "before 10:00: previous confirmed kept"
   }
 }

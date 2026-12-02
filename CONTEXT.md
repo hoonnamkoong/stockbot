@@ -295,7 +295,7 @@ flowchart TD
     end
     subgraph Strat["심 실행"]
         Reg["strategy/registry.py:41<br/>importlib 동적 로드"]
-        Mani["strategy_manifest.yaml<br/>국내 19 + 미국 4"]
+        Mani["strategy_manifest.yaml<br/>국내 17 + 미국 4"]
         Base["simulators/base_simulator.py"]
     end
     subgraph Local["런 로컬 data/"]
@@ -441,7 +441,7 @@ flowchart TD
 ### 5-1. 심 등록 구조
 
 ✅ **`registry.py`가 유일한 심 로더다.** `:41`의 `importlib.import_module`이 매니페스트
-(`strategy_manifest.yaml` 19건 + `us_strategy_manifest.yaml` 4건)의 `module:`을 동적
+(`strategy_manifest.yaml` 17건 + `us_strategy_manifest.yaml` 4건)의 `module:`을 동적
 로드한다. 새 심을 추가해도 `registry.py`는 바뀌지 않는다. 매니페스트의 나열 순서가
 곧 실행 순서이고, `sim0_libero`(국면 판단, 매매 없음)가 항상 맨 앞이다 — 뒤 심들이
 그 사이클의 국면 파일을 읽는다.

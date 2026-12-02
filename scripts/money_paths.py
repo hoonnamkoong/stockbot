@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""돈 경로 파일 목록 — 변경이 사용자 확인 없이 병합되면 안 되는 자리.
+
+프로젝트 규칙의 **절대 금지** 항목이다: "돈 경로(실주문 API · program_trader ·
+원장 · 사이징, 페이퍼↔실전 동일 동작) 변경을 사용자 확인 없이 병합하지 않는다."
+
+2026-12-02까지 그 규칙을 **강제하는 장치가 하나도 없었다.** `main`에 브랜치 보호가
+없고(`404 Branch not protected`) rulesets가 `[]`이고 `CODEOWNERS`가 없었다.
+`check_pr_checklist.py`는 PR 본문만 보고 **변경 경로를 보지 않았다** — 즉 돈 경로를
+고치는 PR과 오타를 고치는 PR이 게이트에서 같은 모양이었다.
+
+이 목록은 그 둘을 가른다. 기계가 읽는 유일한 정본이고, 규칙이 사람의 기억에만
+있으면 세션이 바뀔 때마다 새로 깨진다.
+
+**stdlib만 쓴다.** `pr_checklist.yml`에는 `pip install` 스텝이 없다 — PyYAML을 쓰면
+게이트가 조용히 죽는다(그러면 돈 경로 검사가 없는 것과 같다).
+
+목록을 넓히는 기준: **그 파일이 틀리면 실제 돈이 잘못 움직이거나, 움직인 기록이
+틀리게 남는가.** 심 전략 파라미터는 여기 넣지 않는다 — 사람 판정 범위이긴 하지만
+페이퍼에서 먼저 드러나고, 전부 넣으면 목록이 "거의 모든 파일"이 되어 게이트가
+의미를 잃는다.
+"""
+import fnmatch
+
+# fnmatch 패턴이다. `*`는 `/`도 먹으므로 `src/trade/*.py`가 하위 디렉터리까지
+# 잡는다 — 이 레포에는 `src/trade/` 아래 디렉터리가 없어 문제가 안 되고, 넓은
+# 쪽으로 틀리는 것이 돈 경로에서는 맞는 비대칭이다.
+MONEY_PATHS = (
+    # ── 실주문이 실제로 나가는 자리 ──
+    'src/app/api/trade/order/route.ts',       # 유일한 주문 문(TS). 신규 주문 전부가 여기
+    'src/app/api/trade/program/route.ts',     # 프로그램 매매 ON/OFF
+    'src/app/api/trade/reservation/route.ts', # 예약 주문 — 원장 락을 거치지 않는 경로
+    'src/lib/kis-api.ts',                     # buildOrderRequest · placeRealOrder · 잔고
+    'src/trade/order_cancel.py',              # 취소만 파이썬이 KIS를 직접 부른다(비대칭)
+    'src/trade/auth.py',                      # 주문 토큰
+    'src/trade/balance.py',                   # 실잔고 — 사이징의 분모
+    # ── 결정과 원장 ──
+    'src/pipeline/workers/program_trader.py', # 심 선택=실전 동일 동작 · 원장 · 사이징
+    'src/trade/pending.py',                   # 미체결 추적 · realized_pnl 정정
+    'src/trade/realized_pnl.py',              # 누적 손익 — 사이징 원금에 들어간다
+    'src/trade/executions.py',                # 체결 조회
+    'src/trade/fees.py',                       # 수수료·세금 — 손익의 부호를 바꾼다
+    'src/trade/holding_history.py',           # 보유 이력
+    # ── 페이퍼↔실전 동일 동작의 공유 규칙 ──
+    'src/lib/sim-reset-targets.ts',
+    'src/lib/us-sim-reset-targets.ts',
+    'src/app/api/simulation/reset/route.ts',
+    'src/app/api/simulation/reset-us/route.ts',
+    # ── 게이트 자신 ──
+    # 게이트를 무력화하는 변경이 게이트를 통과하면 안 된다.
+    'scripts/money_paths.py',
+    'scripts/check_pr_checklist.py',
+    '.github/workflows/pr_checklist.yml',
+)
+
+
+def touched(changed) -> list:
+    """변경 파일 목록에서 돈 경로에 해당하는 것만 돌려준다(정렬된 중복 없는 목록)."""
+    hit = set()
+    for path in changed:
+        p = path.strip().replace('\\', '/')
+        if not p:
+            continue
+        for pat in MONEY_PATHS:
+            if fnmatch.fnmatch(p, pat):
+                hit.add(p)
+                break
+    return sorted(hit)

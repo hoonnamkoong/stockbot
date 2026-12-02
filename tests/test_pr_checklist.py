@@ -54,3 +54,80 @@ def test_이유를_적으면_빠져나갈_수_있다():
 
 def test_이유_없는_빠져나가기는_막는다():
     assert check('검증 지점 없음:\n') is not None
+
+
+# ── 돈 경로를 보는 게이트 ─────────────────────────────────────────────
+# 프로젝트 규칙의 절대 금지 항목 — "돈 경로 변경을 사용자 확인 없이 병합하지
+# 않는다" — 을 **강제하는 장치가 2026-12-02까지 하나도 없었다.** main에 브랜치
+# 보호가 없고 rulesets가 [], CODEOWNERS도 없었다. 그리고 이 게이트는 PR 본문만
+# 보고 **변경 경로를 보지 않았다**: 돈 경로를 고치는 PR과 오타 PR이 같은 모양이었다.
+import os
+
+from scripts.check_pr_checklist import check_money_paths, MONEY_ACK
+from scripts.money_paths import MONEY_PATHS, touched
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+
+
+def test_목록이_비면_게이트가_아무것도_안_지킨다():
+    assert len(MONEY_PATHS) >= 10, '목록이 줄어들었다 — 게이트가 비어 간다'
+
+
+def test_목록의_모든_항목이_실재한다():
+    """이름이 바뀌면 그 항목은 **조용히** 아무것도 안 잡는다. 글롭이 아닌 항목은
+    파일로 확인할 수 있고, 확인할 수 있으면 확인한다."""
+    missing = [p for p in MONEY_PATHS
+               if '*' not in p and not os.path.exists(os.path.join(ROOT, p))]
+    assert not missing, f'목록에 있는데 실재하지 않는다(이름이 바뀌었나): {missing}'
+
+
+def test_게이트_자신이_목록에_있다():
+    """게이트를 무력화하는 변경이 게이트를 통과하면 안 된다."""
+    for p in ('scripts/money_paths.py', 'scripts/check_pr_checklist.py',
+              '.github/workflows/pr_checklist.yml'):
+        assert p in MONEY_PATHS, f'{p}가 자기 자신을 지키지 않는다'
+
+
+def test_돈_경로를_건드리면_확인_줄을_요구한다():
+    changed = ['src/pipeline/workers/program_trader.py', 'README.md']
+    assert touched(changed) == ['src/pipeline/workers/program_trader.py']
+    problem = check_money_paths(changed, '## 무엇을 왜\n설명')
+    assert problem and 'program_trader' in problem, (
+        '돈 경로가 바뀌었는데 통과시켰다 — 무엇이 걸렸는지도 알려줘야 한다')
+
+
+def test_확인_줄에_이유가_있으면_통과():
+    body = f'## 무엇을 왜\n설명\n\n{MONEY_ACK} 사이징 분모를 실잔고로 바꿨다. 사장님 판정 받음'
+    assert check_money_paths(['src/trade/balance.py'], body) is None
+
+
+def test_확인_줄만_있고_이유가_없으면_막는다():
+    assert check_money_paths(['src/trade/balance.py'], f'{MONEY_ACK}\n') is not None
+
+
+def test_돈_경로가_아니면_확인_줄이_필요없다():
+    assert check_money_paths(['README.md', 'docs/x.md'], '## 무엇을 왜\n오타') is None
+
+
+def test_역슬래시_경로도_잡는다():
+    """윈도우에서 목록을 만들면 `git diff`가 아니라 셸이 경로를 줄 수 있다."""
+    assert touched([r'src\trade\pending.py']) == ['src/trade/pending.py']
+
+
+def test_워크플로가_변경_목록을_실제로_넘긴다():
+    """스크립트가 목록을 받을 준비만 되고 워크플로가 안 넘기면, 게이트는 **항상
+    빈 목록**을 보고 전부 통과시킨다 — 있는데 없는 것과 같다."""
+    import yaml
+    with open(os.path.join(ROOT, '.github', 'workflows', 'pr_checklist.yml'),
+              encoding='utf-8') as f:
+        doc = yaml.safe_load(f)
+    steps = [s for j in doc['jobs'].values() for s in j['steps']]
+    src = '\n'.join(s.get('run', '') for s in steps)
+    env = {k: str(v) for s in steps for k, v in (s.get('env') or {}).items()}
+    assert 'PR_FILES' in env or 'PR_FILES' in src, \
+        '변경 파일 목록을 스크립트에 넘기지 않는다'
+    assert 'git diff' in src, '변경 목록을 구하는 줄이 없다'
+    # base.sha를 받으려면 얕은 클론으로는 안 된다.
+    co = [s for s in steps if 'checkout' in str(s.get('uses', ''))]
+    assert co and str((co[0].get('with') or {}).get('fetch-depth')) == '0', (
+        'fetch-depth: 0이 아니면 base.sha가 없어 git diff가 실패한다')

@@ -127,7 +127,48 @@ def test_워크플로가_변경_목록을_실제로_넘긴다():
     assert 'PR_FILES' in env or 'PR_FILES' in src, \
         '변경 파일 목록을 스크립트에 넘기지 않는다'
     assert 'git diff' in src, '변경 목록을 구하는 줄이 없다'
-    # base.sha를 받으려면 얕은 클론으로는 안 된다.
+
+
+def test_diff_전에_base_커밋을_확보한다():
+    """`git diff "$BASE"`는 그 커밋이 로컬에 있어야 된다. 얕은 클론에는 없다.
+
+    확보하는 길이 둘이다 — `fetch-depth: 0`(전체 이력)이나 그 두 SHA만 받는
+    `git fetch --depth=1`. **전자는 이 잡을 6~8초에서 1분 8초로 만들었다**
+    (2026-12-02 실측). 그래서 어느 쪽인지는 묻지 않고 **둘 중 하나는 있는지**만
+    묻는다. 없으면 diff가 실패하고, 목록이 비면 돈 경로 검사가 조용히 전부 통과한다.
+    """
+    import yaml
+    with open(os.path.join(ROOT, '.github', 'workflows', 'pr_checklist.yml'),
+              encoding='utf-8') as f:
+        doc = yaml.safe_load(f)
+    steps = [s for j in doc['jobs'].values() for s in j['steps']]
+    src = '\n'.join(s.get('run', '') for s in steps)
+
     co = [s for s in steps if 'checkout' in str(s.get('uses', ''))]
-    assert co and str((co[0].get('with') or {}).get('fetch-depth')) == '0', (
-        'fetch-depth: 0이 아니면 base.sha가 없어 git diff가 실패한다')
+    full_history = bool(co) and str((co[0].get('with') or {}).get('fetch-depth')) == '0'
+
+    # fetch가 diff보다 앞이어야 한다. 뒤에 있으면 받기 전에 비교한다.
+    # 주석을 먼저 걷어낸다 — 설명 줄에도 `git diff`가 적혀 있어서 그대로 세면
+    # 순서 판정이 틀린다(이 테스트를 쓰면서 실제로 걸렸다).
+    lines = [ln for ln in src.split('\n') if not ln.lstrip().startswith('#')]
+    fetch_at = next((i for i, ln in enumerate(lines)
+                     if 'git fetch' in ln and '$BASE' in ln), None)
+    diff_at = next((i for i, ln in enumerate(lines) if 'git diff' in ln), None)
+    narrow = fetch_at is not None and diff_at is not None and fetch_at < diff_at
+
+    assert full_history or narrow, (
+        'base 커밋을 확보하는 줄이 없다 — `fetch-depth: 0`이거나 '
+        '`git diff` **앞에** `$BASE`를 받는 `git fetch`여야 한다')
+
+    if narrow:
+        # 좁게 받았으면 실패를 삼키면 안 된다. 받지 못한 채 diff로 가면 목록이
+        # 비고 게이트가 전부 통과한다.
+        #
+        # 단언을 **그 fetch 자신의 `||` 블록**에 묶는다. 처음엔 "뒤 한두 줄에
+        # `exit 1`이 있는가"로 썼는데, `|| true`로 바꿔도 **뒤따르는 `git diff`
+        # 블록의 `exit 1`을 보고 통과**했다(음성 검사에서 잡혔다). 거짓 초록이다.
+        assert '|| {' in lines[fetch_at], (
+            'fetch가 자기 실패를 처리하는 블록을 열지 않는다 — `|| true` 같은 '
+            'fail-open이면 받지 못해도 그냥 진행한다')
+        assert 'exit 1' in lines[fetch_at + 1], (
+            'fetch 실패 블록이 멈추지 않는다 — 받지 못하면 게이트가 조용히 열린다')

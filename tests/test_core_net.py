@@ -380,7 +380,7 @@ _NOT_YET = {
     # 하던 "실패는 예외로 올린다"를 net이 갖게 된 것이 조건이었다.
     'src/market_calendar.py', 'src/strategy/engine.py',
     'src/strategy/hybrid_advisor_sandbox.py', 'src/trade/auth.py',
-    'src/trade/balance.py', 'src/trade/executions.py', 'src/trade/gemini_trade.py',
+    'src/trade/balance.py', 'src/trade/executions.py',
     'src/trade/kis_data_provider.py', 'src/trade/order_cancel.py',
     'src/trade/realized_pnl.py', 'src/trade/secret_store.py',
     'src/pipeline/workers/program_trader.py',

@@ -41,7 +41,7 @@ interface Holding {
 }
 
 interface BalanceData {
-    deposit: number;
+    deposit?: number;   // 못 구하면 없다(0이 아니다) — kis-api.ts의 PortfolioData와 같은 규칙
     deposit_d2?: number;
     total_asset: number;
     holdings: Holding[];
@@ -317,6 +317,10 @@ function TradeContent() {
     function renderRealPortfolioSection() {
         // 숫자는 전부 lib이 만든다(테스트 있음). 여기는 배치만 한다.
         const { deposit, holdings, totalEval, totalPL, roiPct } = summarizeAccount(balance);
+        // 파이썬 `program_trader.py:1169`와 같은 판정(`isinstance(int) and > 0`).
+        // 0이나 결손이면 null → 머리값이 D+0으로 떨어진다.
+        const rawD2 = balance?.deposit_d2;
+        const d2Deposit = typeof rawD2 === 'number' && Number.isFinite(rawD2) && rawD2 > 0 ? rawD2 : null;
         const priceMap = buildPriceMap(balance?.holdings);
         const program = summarizeProgram({ positions: programPositions, prices: priceMap });
         const turn = summarizeTurn({
@@ -390,16 +394,20 @@ function TradeContent() {
                                     `isinstance(_d2, int) and _d2 > 0`으로 재고 아니면
                                     D+0으로 떨어진다. 여기서 `??`를 쓰면 D+2가 실제로 0일 때
                                     화면만 0원을 머리값에 올려 사이징 근거와 갈린다.
-                                    (2026-12-03: 이 자리에 `kis-api.ts:368`의
-                                    `parseInt(... || '0')`을 이유로 적었는데 그 줄은 PR #183이
-                                    없앴다. 지금 `optInt`는 결손에 `undefined`를 주므로
-                                    `??`도 폴백은 되지만, 판정을 맞추는 쪽이 정본이다.) */}
-                                {(Number(balance?.deposit_d2) > 0
-                                    ? Number(balance?.deposit_d2)
-                                    : Number(deposit) || 0).toLocaleString()} 원
-                                {Number(balance?.deposit_d2) > 0 && (
+
+                                    2026-12-04: **둘 다 없을 때 '0 원'을 찍던 것을 고쳤다.**
+                                    `deposit`이 `number | null`이 되어 조회 실패가 여기까지
+                                    올라온다. 세 갈래다 — D+2 있음 / D+0만 있음 / 측정 불가.
+                                    가운데를 0으로 접으면 '계좌를 비웠다'와 '못 물어봤다'가
+                                    같은 화면이 된다([[unknown-vs-zero-in-ui]]). */}
+                                {d2Deposit !== null
+                                    ? `${d2Deposit.toLocaleString()} 원`
+                                    : deposit !== null
+                                        ? `${deposit.toLocaleString()} 원`
+                                        : '측정 불가'}
+                                {d2Deposit !== null && (
                                     <Text span size="sm" c="dimmed" fw={400}>
-                                        {' '}(D+0 {(Number(deposit) || 0).toLocaleString()} 원)
+                                        {' '}(D+0 {deposit !== null ? `${deposit.toLocaleString()} 원` : '측정 불가'})
                                     </Text>
                                 )}
                             </Text>

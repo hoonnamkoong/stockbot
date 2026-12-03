@@ -170,3 +170,23 @@ test('OFF로 동결된 직전 턴도 수수료와 시작 시각을 그대로 쓴
   assert.equal(t.startedAt, '2026-08-03T10:00:00');
   assert.equal(t.isLive, false);
 });
+
+// ── 예수금 세 갈래 (2026-12-04) ──────────────────────────────────────
+// `?? 0`이 '필드 없음'과 '예수금 0원'을 한 값으로 합치고 있었다. 실패한 조회가
+// 화면에 "0 원"으로 찍혔다 — 이 레포의 절대 금지 항목이다.
+
+test('예수금을 못 구하면 null이다 — 0원이 아니다', () => {
+  assert.strictEqual(summarizeAccount({ holdings: [] }).deposit, null);
+  assert.strictEqual(summarizeAccount(null).deposit, null);
+  assert.strictEqual(summarizeAccount({ deposit: undefined, holdings: [] }).deposit, null);
+});
+
+test('예수금이 진짜 0원이면 0이다 — 계좌를 비운 상태는 측정된 사실이다', () => {
+  assert.strictEqual(summarizeAccount({ deposit: 0, holdings: [] }).deposit, 0);
+});
+
+test('숫자가 아닌 예수금은 null이다 — NaN을 금액으로 흘리지 않는다', () => {
+  assert.strictEqual(summarizeAccount({ deposit: NaN as any, holdings: [] }).deposit, null);
+  assert.strictEqual(summarizeAccount({ deposit: '  ' as any, holdings: [] }).deposit, null);
+  assert.strictEqual(summarizeAccount({ deposit: [] as any, holdings: [] }).deposit, null);
+});

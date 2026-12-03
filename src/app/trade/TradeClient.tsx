@@ -385,11 +385,15 @@ function TradeContent() {
                             <Text fw={700} size="lg">
                                 {/* D+2를 머리값으로 쓴다 — program_trader가 사이징에 쓰는 값과
                                     같아야 화면과 주문 근거가 어긋나지 않는다(:1169).
-                                    `?? deposit`이 아니라 `> 0`인 이유: kis-api.ts:368이
-                                    `parseInt(prvs_rcdl_excc_amt || '0')`이라 필드가 없으면
-                                    null이 아니라 **0**을 준다. `??`로 쓰면 폴백이 영원히
-                                    발동하지 않고 모의계좌·구버전 응답에서 예수금이 0원으로
-                                    찍힌다. program_trader:1169와 같은 판정으로 맞췄다. */}
+                                    `?? deposit`이 아니라 `> 0`인 이유는 **파이썬과 같은
+                                    판정이기 때문**이다: `program_trader.py:1169`가
+                                    `isinstance(_d2, int) and _d2 > 0`으로 재고 아니면
+                                    D+0으로 떨어진다. 여기서 `??`를 쓰면 D+2가 실제로 0일 때
+                                    화면만 0원을 머리값에 올려 사이징 근거와 갈린다.
+                                    (2026-12-03: 이 자리에 `kis-api.ts:368`의
+                                    `parseInt(... || '0')`을 이유로 적었는데 그 줄은 PR #183이
+                                    없앴다. 지금 `optInt`는 결손에 `undefined`를 주므로
+                                    `??`도 폴백은 되지만, 판정을 맞추는 쪽이 정본이다.) */}
                                 {(Number(balance?.deposit_d2) > 0
                                     ? Number(balance?.deposit_d2)
                                     : Number(deposit) || 0).toLocaleString()} 원

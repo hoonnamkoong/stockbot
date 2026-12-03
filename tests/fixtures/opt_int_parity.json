@@ -1,0 +1,30 @@
+{
+  "_why": "TS optInt(src/lib/kis-api.ts)와 파이썬 _opt_int(src/trade/balance.py)는 같은 KIS 필드를 읽으므로 결손 규칙이 같아야 한다. 입력 목록을 각 언어 테스트가 따로 적으면, 적은 사람이 고른 입력만 검사된다 — 2026-12-03에 그래서 공백 문자열과 배열이 양쪽 테스트의 사각에 있었다(TS가 ' '->0, []->0, [5]->5로 금액을 지어냈다). 그래서 표를 한 파일에 둔다. 한쪽 구현만 고치면 다른 쪽 테스트가 실패한다.",
+  "_expected_null_means": "결손(TS undefined / 파이썬 None)",
+  "_excluded": "Infinity는 제외한다 — 파이썬 int(float('inf'))가 OverflowError를 던지고 그건 except (TypeError, ValueError)에 안 걸려 전파된다. TS는 undefined다. 알고 남긴 유일한 차이이고 KIS가 보낼 값이 아니다.",
+  "cases": [
+    { "in": null,           "out": null,    "note": "필드 없음" },
+    { "in": "",             "out": null,    "note": "빈 문자열" },
+    { "in": " ",            "out": null,    "note": "공백 1칸 — Number(' ')는 0이다" },
+    { "in": "   ",          "out": null,    "note": "공백 여러 칸" },
+    { "in": "\t",           "out": null,    "note": "탭" },
+    { "in": "\n",           "out": null,    "note": "개행" },
+    { "in": [],             "out": null,    "note": "빈 배열 — Number([])는 0이다" },
+    { "in": [5],            "out": null,    "note": "한 원소 배열 — Number([5])는 5다" },
+    { "in": {},             "out": null,    "note": "객체" },
+    { "in": "abc",          "out": null,    "note": "숫자가 아닌 문자열" },
+    { "in": "없음",          "out": null,    "note": "한글" },
+    { "in": "NaN",          "out": null,    "note": "NaN 문자열" },
+    { "in": "0",            "out": 0,       "note": "0은 **값**이다 — 결손과 합치면 안 된다" },
+    { "in": 0,              "out": 0,       "note": "숫자 0" },
+    { "in": "123",          "out": 123,     "note": "정상" },
+    { "in": 123,            "out": 123,     "note": "정상(숫자형)" },
+    { "in": "2020888",      "out": 2020888, "note": "실제 D+2 예수금 실측값(2026-08-14)" },
+    { "in": "2020888.00",   "out": 2020888, "note": "KIS가 소수점을 붙여 보낼 때" },
+    { "in": "100.9",        "out": 100,     "note": "버림 — 올려서 없는 돈을 만들지 않는다" },
+    { "in": "-100.9",       "out": -100,    "note": "0 방향 절사" },
+    { "in": "1e3",          "out": 1000,    "note": "지수 표기" },
+    { "in": true,           "out": 1,       "note": "bool — 파이썬 float(True)=1.0" },
+    { "in": false,          "out": 0,       "note": "bool" }
+  ]
+}

@@ -89,7 +89,17 @@ export const isTokenValid = (cache: any): boolean => {
  * 함수는 게이트가 보는 자리에 있어야 한다.
  */
 export const optInt = (v: any): number | undefined => {
-    if (v === null || v === undefined || v === '') return undefined;
+    // 파이썬 `float(v)`가 받는 타입만 받는다 — 문자열·숫자·bool.
+    // 배열·객체·null은 파이썬에서 TypeError가 되어 None이므로 여기서도 undefined다.
+    // 이 줄이 없으면 `Number([])`는 **0**이고 `Number([5])`는 **5**다 — 결손이
+    // 금액으로 승격된다. (2026-12-03 대조에서 실측)
+    if (typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') {
+        return undefined;
+    }
+    // 공백만 든 문자열도 결손이다. `Number(' ')`는 **0**이라 `v === ''`만
+    // 검사하면 KIS가 공백을 보낼 때 예수금 0원을 지어낸다 — 이 함수가 존재하는
+    // 이유를 바로 그 입력에서 어기고 있었다(PR #183이 놓친 것).
+    if (typeof v === 'string' && v.trim() === '') return undefined;
     const n = Number(v);
     return Number.isFinite(n) ? Math.trunc(n) : undefined;
 };

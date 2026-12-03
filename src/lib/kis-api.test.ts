@@ -43,25 +43,37 @@ test('절사는 버림이다 — 올려서 없는 돈을 만들지 않는다', (
   assert.strictEqual(optInt('-100.9'), -100);  // Math.trunc는 0 방향이다
 });
 
-test('파이썬 _opt_int와 같은 판정을 한다', () => {
-  // src/trade/balance.py:12-19와 1:1로 대응한다. 한쪽을 고치면 다른 쪽도 고친다.
-  // 아래 7건은 파이썬에 실제로 물어 같은 값을 확인했다(2026-12-03).
-  // 유일한 차이: Infinity에서 파이썬은 OverflowError를 **던진다**
-  //   (int(float(inf))가 TypeError/ValueError가 아니다). TS는 undefined다.
-  //   KIS가 inf를 보낼 일은 없어 그대로 두지만, "완전 동일"은 아니다.
-  const cases: Array<[any, number | undefined]> = [
-    [null, undefined], [undefined, undefined], ['', undefined],
-    ['0', 0], ['123', 123], ['123.7', 123], ['abc', undefined],
-  ];
-  for (const [input, expected] of cases) {
-    assert.strictEqual(optInt(input), expected, `optInt(${JSON.stringify(input)})`);
+// 파이썬과의 대조는 **공유 픽스처**를 읽는다. 각 언어가 입력을 따로 적으면
+// 적은 사람이 고른 입력만 검사된다 — 2026-12-03에 정확히 그래서 `' '`(Number는 0)와
+// `[]`(0) · `[5]`(5)가 양쪽 테스트의 사각에 있었고, TS가 결손을 금액으로 승격시키고
+// 있었다. 이제 같은 표를 파이썬 쪽 tests/test_opt_int_parity.py도 읽으므로,
+// 한쪽 구현만 고치면 다른 쪽이 실패한다.
+const PARITY = JSON.parse(fs.readFileSync(
+  path.join(process.cwd(), 'tests', 'fixtures', 'opt_int_parity.json'), 'utf-8'));
+
+test('공유 픽스처의 표와 TS optInt가 일치한다', () => {
+  assert.ok(PARITY.cases.length >= 20, `표가 ${PARITY.cases.length}건뿐이다`);
+  for (const c of PARITY.cases) {
+    // 픽스처의 null은 '결손'이다. TS에서는 undefined다.
+    const want = c.out === null ? undefined : c.out;
+    assert.strictEqual(optInt(c.in), want,
+      `optInt(${JSON.stringify(c.in)}) — ${c.note}`);
   }
+});
+
+test('표가 결손과 값을 둘 다 담는다', () => {
+  // 한쪽만 든 표는 한 방향 회귀를 못 잡는다. 공백이 결손으로 가는 것과
+  // '0'이 값으로 남는 것은 **반대 방향**의 실패이고 둘 다 필요하다.
+  const missing = PARITY.cases.filter((c: any) => c.out === null);
+  const values = PARITY.cases.filter((c: any) => c.out !== null);
+  assert.ok(missing.length >= 10, `결손 케이스 ${missing.length}건`);
+  assert.ok(values.length >= 8, `값 케이스 ${values.length}건`);
 });
 
 // ── 호출부 가드 ───────────────────────────────────────────────────────
 //
-// 위 행동 테스트는 `optInt` 자체만 본다. 그래서 누가 :368을 다시
-// `parseInt(... || '0')`로 되돌려도 **전부 통과한다** — 음성 검사로 실제 확인했다.
+// 위 행동·대조 테스트는 optInt 자체만 본다. 그래서 누가 호출부를 다시
+// parseInt(... || '0')로 되돌려도 **전부 통과한다** — 음성 검사로 실제 확인했다.
 // 고치려던 자리가 바로 그 호출부라, 그 자리를 따로 고정한다.
 // 전례: public-surface.test.ts 등 6개가 같은 방식으로 소스를 읽는다.
 

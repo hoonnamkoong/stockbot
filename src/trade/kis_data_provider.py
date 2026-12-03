@@ -192,6 +192,11 @@ class KISDataProvider:
     # 출력은 사유당 한 번이지만 **횟수는 전부** 센다. 한 줄만 남아서는 "HTTP 500이
     # 몇 종목이었나"를 알 수 없었다(2026-09-18 심11 EOD). 배치가 끝에 읽어 요약한다.
     reject_counts: collections.Counter = collections.Counter()
+
+    # 일봉 조회 TR. 상수로 둔 이유는 거부 집계를 읽는 쪽(보유 이력 공급 알림)이
+    # 같은 문자열을 **두 번째로** 적게 되기 때문이다. 리터럴이 둘이면 한쪽이
+    # 바뀔 때 다른 쪽은 조용히 0건을 센다.
+    TR_DAILY_HISTORY = "FHKST03010100"
     # 거부의 **분모**. 거부 횟수만으로는 "엔드포인트가 죽었다"와 "종목 몇 개가
     # 결손이다"를 못 가른다 — 2026-11-11에 KIS가 종목분석 7종을 막았는데 거부가
     # 295건 찍히고도 13일을 몰랐다. 시도 대비 비율이 있으면 발화할 수 있다.
@@ -533,7 +538,7 @@ class KISDataProvider:
         for _ in range(3):   # 최대 3콜 ≈ 300거래일. days=250이면 3콜로 충분.
             body = self._get(
                 "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice",
-                "FHKST03010100",
+                self.TR_DAILY_HISTORY,
                 {"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code,
                  "FID_INPUT_DATE_1": "19000101", "FID_INPUT_DATE_2": end_date,
                  "FID_PERIOD_DIV_CODE": "D", "FID_ORG_ADJ_PRC": "0"},

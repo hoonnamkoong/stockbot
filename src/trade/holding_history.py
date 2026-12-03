@@ -40,6 +40,34 @@ def make_kis_provider():
 _alert_attempted = False
 
 
+def _reject_reason():
+    """공급 실패의 사유를 공급자의 거부 집계에서 꺼낸다. 기록이 없으면 ''.
+
+    2026-12-03 326030 공급 실패를 진단하는 데 런 로그를 뒤져야 했다. 알림은
+    "KIS가 이력을 주지 않아"라고만 말하고 실제 사유는 다른 줄
+    (`[KIS 거부] FHKST03010100 HTTP 500`)에 있었다 — 그 줄에는 종목코드도
+    '공급'도 '실패'도 없어서 틀린 표현으로 두 번 찾았다. 사람이 같은 길을 다시
+    걷지 않도록 알림이 사유를 들고 간다.
+
+    형식은 EOD 쪽 `_report_sim11_fetch`와 같게 둔다 — 같은 집계를 읽으니 같은
+    모양이어야 한다(reject_counts는 (tr_id, 거부코드) -> 횟수).
+
+    빈 문자열은 '사유 없음'이 아니라 **'기록 없음'**이다. 연결 차단기가 걸리면
+    `_get`이 네트워크에 나가지 않고 {}를 돌려주며 거부를 남기지 않는다 — 그 둘을
+    합치면 '측정 불가'를 '문제 없음'으로 읽게 된다.
+
+    값(종목코드·파라미터)은 싣지 않는다 — `_log_reject`와 같은 이유다(public 레포).
+    """
+    try:
+        from src.trade.kis_data_provider import KISDataProvider
+        tr = KISDataProvider.TR_DAILY_HISTORY
+        return ', '.join(f'{t} {code}x{n}'
+                         for (t, code), n in sorted(KISDataProvider.reject_counts.items())
+                         if t == tr and n)
+    except Exception:
+        return ''
+
+
 def _alert_supply_failed(codes, log):
     """(a) 공급 실패 — KIS가 이 보유 종목들의 일봉을 주지 않았다 — 만 알린다.
 
@@ -64,6 +92,7 @@ def _alert_supply_failed(codes, log):
             key='hist_missing',
             text=(f"보유 종목 {len(codes)}개({', '.join(codes)})의 일봉 공급 실패 — KIS가 "
                   f"이력을 주지 않아 적응형 청산이 고정 %로 퇴화합니다.\n"
+                  f"사유: {_reject_reason() or '기록 없음 — 연결 차단기면 네트워크에 나가지 않아 거부가 안 남는다'}\n"
                   f"참고: 공급은 됐지만 이력이 짧아 못 쓰는 경우는 이 알림과 별개이며 "
                   f"여기서 알리지 않습니다(심1·심4 로그 확인)."),
             now=clock.now(), cooldown_min=SUPPLY_ALERT_COOLDOWN_MIN, log=log)

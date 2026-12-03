@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
-import { getRealPortfolio, getVirtualPortfolio } from '@/lib/kis-api';
+import { getRealPortfolio } from '@/lib/kis-api';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -18,16 +18,6 @@ export async function GET(
             if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
             const portfolio = await getRealPortfolio();
-            return NextResponse.json(portfolio, {
-                status: 200,
-                headers: {
-                    'Cache-Control': 'no-store, max-age=0, must-revalidate',
-                    'Pragma': 'no-cache',
-                    'Expires': '0',
-                }
-            });
-        } else if (type === 'virtual') {
-            const portfolio = await getVirtualPortfolio();
             return NextResponse.json(portfolio, {
                 status: 200,
                 headers: {

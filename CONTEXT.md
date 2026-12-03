@@ -108,7 +108,7 @@ flowchart TD
     Trading -->|"trade_loop.py:156<br/>10분 격자"| Scraper["scraper.yml<br/>스크래핑 · LLM · 전 심"]
     Trading -->|"Wake 스텝<br/>전부 continue-on-error"| Wake["us_trading · eod_data<br/>us_eod_watchlist · premarket_data<br/>weekly_report · data_audit"]
 
-    KisTs["kis-api.ts:226<br/>토큰 오류 시"] -->|"repository_dispatch"| Token
+    KisTs["kis-api.ts:242<br/>토큰 오류 시"] -->|"repository_dispatch"| Token
     GhCron["GitHub cron<br/>10개 워크플로"] -.->|"고빈도 85~95% 드롭<br/>저빈도 4~18h 지연"| Wake
 
     style Tasker fill:#fde68a,stroke:#b45309,color:#000
@@ -166,7 +166,7 @@ flowchart TD
 ## 3. 돈 경로 — 주문은 어디서 나가는가
 
 ✅ **신규 주문은 TypeScript가 낸다. 파이썬은 KIS 신규 주문 TR을 직접 부르지 않는다.**
-근거: `order-cash`와 `TTTC0802U`/`TTTC0801U`가 TS에만 존재(`src/lib/kis-api.ts:446-449,503`).
+근거: `order-cash`와 `TTTC0802U`/`TTTC0801U`가 TS에만 존재(`src/lib/kis-api.ts:445-447,501`).
 파이썬의 `TTTC*`는 조회(8434R·8001R·8715R)와 **취소**(0803U)뿐. 두 에이전트가 독립으로 확인.
 
 ```mermaid
@@ -179,9 +179,9 @@ flowchart TD
     end
     subgraph Ts["TypeScript (Vercel)"]
         Route["/api/trade/order<br/>route.ts:65 인증"]
-        Place["route.ts:141<br/>placeRealOrder"]
-        Api["kis-api.ts:503<br/>order-cash"]
-        Odno["route.ts:178<br/>output.ODNO 추출"]
+        Place["route.ts:127<br/>placeRealOrder"]
+        Api["kis-api.ts:501<br/>order-cash"]
+        Odno["route.ts:163<br/>output.ODNO 추출"]
     end
     Browser["🧑 /trade 화면<br/>세션 + TRADE_PIN"]
     KIS["KIS"]
@@ -239,7 +239,7 @@ UI가 제거된 것(`TradeClient.tsx:558`)은 입구 하나가 닫힌 것일 뿐
 |---|---|---|
 | F1 | 후보 `price` 필드 | 유니버스 생성 (`_enrich_universe`) |
 | F2 | 네이버 `closePrice` | `trade_engine.py:1146` → `naver_api.py:270` |
-| F3 | KIS `inquire-price` FHKST01010100 | `kis_data_provider.py:770` |
+| F3 | KIS `inquire-price` FHKST01010100 | `kis_data_provider.py:775` (엔드포인트·TR `:795-796`) |
 | F4 | KIS **잔고 `prpr`** TTTC8434R | `trade/balance.py:29` |
 
 보유 종목이 유니버스 **밖**일 때:
@@ -300,7 +300,7 @@ flowchart TD
         Dart["collect_dart_fundamentals.py"]
     end
     subgraph Strat["심 실행"]
-        Reg["strategy/registry.py:41<br/>importlib 동적 로드"]
+        Reg["strategy/registry.py:41<br/>importlib — 국내 17건만<br/>(미국 4건은 us_registry.py:17)"]
         Mani["strategy_manifest.yaml<br/>국내 17 + 미국 4"]
         Base["simulators/base_simulator.py"]
     end
@@ -338,13 +338,13 @@ flowchart TD
 **파싱으로만** 도출하므로, Contents API로 db-data에 직접 쓰는 **Vercel 라우트를
 원리상 볼 수 없다.** TS writer가 5종 있다(§4-3).
 
-### 4-2. writer가 둘 이상인 경로 — 11건 중 실제 위반 가능 3건
+### 4-2. writer가 둘 이상인 경로 — 11건 중 실제 위반 가능 2건
 
 | 경로 | writer | 판정 |
 |---|---|---|
 | `sim_us{1..4}*_state.json` · `trade_history_sim_us*.csv` | `us_trading.yml` 배포 + `reset-us/route.ts` | ✅ 위반 가능 → **2026-12-02 가드 배선됨** |
-| `data/reservations.json` | `trade/reservation/route.ts:82,149` + scraper 벌크(제외 없음) + `trade_executor.py:99` | ◐ 위반 가능 |
-| `data/portfolio_virtual.json` | `trade/order/route.ts:111-137` + scraper 벌크 | ✅ 위반 가능 |
+| `data/reservations.json` | `trade/reservation/route.ts:82,149` + scraper 벌크(제외 없음) + `trade_executor.py:99` | ◐ 위반 가능. ⚠ **집행 엔진은 살아 있다** — `notifier.py:60-61`이 장중마다 `trade_executor.main()`을 부르고 `orchestrator.py:231`에 등록돼 있다. 지금 무동작인 이유는 파일이 `[]`인 것뿐이고(main·db-data 양쪽 확인), 그 경로는 원장 락·pending·`realized_pnl`을 거치지 않는다 |
+| ~~`data/portfolio_virtual.json`~~ | — | **2026-12-03 삭제(PR #180)** — 파일·writer 분기·reader 전부 없다 |
 | `latest_stocks.json` · `status.json` | `record_writer.py:141,182,187` + `storage_manager.py:414-426` | ◐ 순차 중복, 뒤가 이김 |
 | `alert_dedup.json` | trading · scraper · us_trading 셋 | 의도(키별 병합) |
 | `market_calendar.json` | token_refresh + scraper | 의도(`SHARED_WRITERS`) |
@@ -406,7 +406,7 @@ flowchart TD
 ◐ `program_trading.json`(TS 단독 writer, 파이썬은 읽기만 — `program_trader.py:120`) ·
 `history.json`(TS 쓰기 → 파이썬이 읽어 정산 `:1780`) · 리셋 시 db-data 심 state·csv +
 `sim_reset_epoch.json`(`reset/route.ts:34-40` 원자 커밋) · `reservations.json` ·
-`portfolio_virtual.json` · 잠금 파일 2종.
+잠금 파일 2종. (`portfolio_virtual.json`은 2026-12-03 삭제)
 
 ⚠ `history.json`은 읽기-수정-쓰기(sha) 방식이라 동시 주문이 겹치면 기록이 유실될 수
 있다(`order/route.ts:166`의 catch는 로그만 남긴다).
@@ -443,20 +443,20 @@ flowchart TD
 
 ## 5. 의존 핫스팟 — 여기를 고치면 멀리까지 간다
 
-◐ 피참조 상위(AST 기준). **`src.core.clock`을 바꾸면 45개 모듈이 영향받는다.**
+◐ 피참조 상위(AST 기준). **`src.core.clock`을 바꾸면 44개 모듈이 영향받는다.** (2026-12-03 재측정 — 전에 적힌 45는 `src/trade/gemini_trade.py`가 삭제되기 전 값이다, `48262c594`)
 
 | # | 모듈 | import하는 모듈 | LOC |
 |---|---|---|---|
-| 1 | `src.core.clock` | **45** | 106 |
+| 1 | `src.core.clock` | **44** | 106 |
 | 2 | `strategy.simulators.base_simulator` | **32** | 833 |
 | 3 | `src.alerts` | 17 | 391 |
 | 4 | `trade.kis_data_provider` | 15 | 1,116 |
-| 5 | `strategy.registry` | 13 | 288 |
+| 5 | `strategy.registry` | 11 | 288 |
 | 6 | `trade.auth` | 12 | 177 |
 | 7 | `core.net` | 11 | 232 |
 | 8 | `pipeline.context` | 11 | 213 |
 
-◐ 참조 그래프 수치(두 경로 대조):
+⚠ 참조 그래프 수치(두 경로 대조). **재현 도구가 레포에 커밋돼 있지 않다** — `scripts/`·`tests/`에 참조 그래프·고아를 세는 도구가 없어서(2026-12-03 확인) 아래 숫자를 다시 만들 공식 수단이 없다. 같은 날 독립 재도출에서 **모듈 183 · in-degree 0 = 79 · 순환 0 · 지연 포함 상호 쌍 2는 재현됐고**, 엣지는 **395(최상위 264 : 지연 131)**로 달랐고 "어디서도 안 닿음"은 **27**이 나왔다. 엣지와 미도달은 "닿음"의 정의가 문서에 없어 어느 쪽이 맞는지 판정할 수 없다 — 등급을 ◐에서 ⚠로 내린다.
 
 | | AST(A1) | 정규식(A2) | 해석 |
 |---|---|---|---|
@@ -479,11 +479,34 @@ flowchart TD
 
 ### 5-1. 심 등록 구조
 
-✅ **`registry.py`가 유일한 심 로더다.** `:41`의 `importlib.import_module`이 매니페스트
-(`strategy_manifest.yaml` 17건 + `us_strategy_manifest.yaml` 4건)의 `module:`을 동적
-로드한다. 새 심을 추가해도 `registry.py`는 바뀌지 않는다. 매니페스트의 나열 순서가
-곧 실행 순서이고, `sim0_libero`(국면 판단, 매매 없음)가 항상 맨 앞이다 — 뒤 심들이
-그 사이클의 국면 파일을 읽는다.
+✅ **심 로더는 둘이다.** `registry.py:41`의 `importlib.import_module`이 **국내**
+`strategy_manifest.yaml` 17건을 로드하고(`MANIFEST_PATH`가 국내 하나만 가리킨다),
+**미국** `us_strategy_manifest.yaml` 4건은 `us_registry.py:17`이 따로 올린다 —
+그 파일은 `registry`를 **import조차 하지 않는다**(머리말이 "완전히 분리돼 있다"고
+명시). 미국 심은 `scripts/us_trade_loop.py:72 → get_active_us_simulators()`로 들어온다.
+셋째 `importlib`인 `strategy_loader.py:28`은 심이 아니라 월별 전략이다.
+⚠ 2026-12-03 정정 — 전에 "`registry.py`가 유일한 로더이고 `:41`이 매니페스트 둘 다
+로드한다"고 적혀 있었다. 미국 4건은 그 줄을 지나가지 않는다.
+
+새 심을 추가해도 로더는 바뀌지 않는다. 매니페스트의 나열 순서가 곧 실행 순서다
+(`get_active_simulators`가 무정렬 순회, 소비자도 필터만 건다) — 단 **매매심에
+한해서**다.
+
+⚠ **`sim0_libero`가 먼저 도는 이유는 맨 앞에 적혀 있기 때문이 아니다.** sim0은
+`IS_ANALYZER=True`라 매매심 루프에서 **제외되고**(`trade_engine.py:494`), 별도
+Stage 0(`trade_engine.run_regime_stage`)이 `registry.get_analyzer_simulator()`로
+따로 올려 돈다. 고르는 기준은 위치가 아니라 **`produces_regime: true`**이고,
+그 플래그가 참인 심은 전체에서 sim0 하나다(아니면 `ValueError`로 fail-closed).
+이 구분이 사소하지 않은 이유: 전에는 `analyzer` 플래그로 골랐는데 2026-10-07
+sim17 추가로 "매매 안 하는 심은 하나뿐"이라는 전제가 깨져 **Stage 0이 44일 조용히
+스킵**됐다. 지금 `analyzer: true`인 심은 4개(sim0 · sim17 · sim18 · sim19)이고
+**sim17~19는 매니페스트 맨 뒤(15~17번)**다 — "분석기는 앞, 매매심은 뒤"가 아니다.
+
+◐ tradeable 내역(2026-12-03 실측, 기본값 False로 셈): 국내 17 = **true 6**
+(`sim_psych` · `sim_risk` · `sim4_bull` · `sim5_sideways` · `sim4_bull_daytrading` ·
+`sim10_orchestrator`) + false 11(페이퍼 7 + 분석기 4). 미국 4 = **true 0** · false 4.
+즉 실주문 화이트리스트에 오르는 것은 **6개**다 — "국내 17 · 미국 4"만 보면 21개가
+다 매매하는 것으로 읽힌다.
 
 ◐ 생성물 `src/lib/sim-registry.generated.ts`·`us-sim-registry.generated.ts`는
 `scripts/gen_sim_registry.py`·`gen_us_sim_registry.py`가 만들고 **현재 동기 상태다**
@@ -545,7 +568,7 @@ db-data의 심 state·csv 전체를 덮어쓴다.
 하나는 피드를 보고 결정을 안 보고, 다른 하나는 결정을 보고 피드를 안 본다.
 **그 틈이 정확히 "저장소 두 벌"이고 어느 테스트도 지나가지 않는다.**
 
-◐ 돈 경로 TS 테스트 공백: `route.ts:178`의 `output.ODNO` 추출에 테스트가 **0개**다
+◐ 돈 경로 TS 테스트 공백: `route.ts:163`의 `output.ODNO` 추출에 테스트가 **0개**다
 (`src/lib/*.test.ts`에서 `ODNO` grep 0건). **과거 UNKNOWN 버그가 난 바로 그 줄이다.**
 라우트 본문을 실행하는 테스트는 0개(`next/server` 때문에 불가).
 
@@ -697,15 +720,40 @@ lost update가 없다.
 
 ⚠ 조사 중 이걸 "`trading.yml`의 60초 루프도 쓰고 그 쓰기가 버려진다"고 단정했는데
 **틀렸다**. `trade_loop.py`에 `TradeEngineWorker` import가 있는 걸 보고 어느 메서드를
-부르는지 확인하지 않았다 — 그 루프는 `run_regime_stage()`만 부르고, 장부를 바꾸는
-코드는 `run()` 안에 있으며 `run()`의 호출부는 orchestrator 하나뿐이다. **import가
-있다는 것과 그 코드 경로를 탄다는 것은 다르다.**
+부르는지 확인하지 않았다. **import가 있다는 것과 그 코드 경로를 탄다는 것은 다르다.**
+
+⚠ **그 정정도 근거가 틀렸다**(2026-12-03 대조). "루프는 `run_regime_stage()`만
+부른다"가 아니다 — `trade_loop.py:216`이 `run_regime_stage()`를, `:640`이
+`run_trade_only_cycle`을 부르고 그 안에서 `_run_simulators`·`_enrich_universe`·
+`_fetch_kis_prices`를 쓴다. 결론(루프가 페이퍼 장부를 바꾸지 않는다)은 맞지만
+**이유는 "메서드가 하나라서"가 아니라 `run()`만이 `StrategyEngine`을 타고
+`_run_simulators`는 `sim_*_state.json`만 건드리기 때문**이다. `run()`의 호출부는
+`orchestrator.py:205` 하나다. 근거가 틀리면 누가 `_run_simulators`에 장부 쓰기를
+추가할 때 이 서술이 조용히 거짓이 된다.
 
 ⚠ db-data 쪽 `portfolio_virtual.json`은 **남겨 뒀다** — 데이터 브랜치라 PR로 지울 수
-없고, 읽는 코드가 사라졌으므로 해롭지 않다. 그리고 db-data는 2026-12-02에 **이력이
-절단됐다**(45커밋, 루트 `6a093edff`가 2,593파일을 담은 새 루트). 그래서 그 브랜치에서
-파일 하나의 `git log`가 1건으로 보이는 것은 "최근에 생겼다"는 뜻이 **아니다** —
-조사에서 한 번 오독했다.
+없고, 읽는 코드가 사라졌으므로 해롭지 않다.
+
+⚠⚠ **이 자리에 적혀 있던 db-data 절단 사실이 틀렸다** — "2026-12-02 절단, 45커밋,
+루트 `6a093edff`". 세 값 다 틀렸고 **원인은 로컬 레포가 shallow라는 것**이다
+(`git rev-parse --is-shallow-repository` = true, `.git/shallow` 경계 22개).
+shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`은 잘린 수를 낸다.
+`6a093edff`는 그 경계 중 하나였고, 원격에서 보면 부모가 있는 **평범한 분봉 갱신
+커밋**이다. 원격 실측(2026-12-03 `gh api`):
+
+| | 틀리게 적혀 있던 값 | 실제 |
+|---|---|---|
+| 절단 시점 | 2026-12-02 | **2026-10-02** |
+| 루트 커밋 | `6a093edff` | **`533cb2f8d`** (`parents=0`) |
+| 커밋 수 | 45 | **10,893** |
+
+**이 레포에서 git 이력 판정은 `gh api`로 교차 확인한다.** 로컬 `git log`의 "루트처럼
+보이는 것"과 커밋 수는 둘 다 못 믿는다 — `main`의 루트로 보이는 것도 같은 이유로
+신뢰할 수 없다. 같은 함정에 조사자와 검증 에이전트가 **각각 독립으로 걸렸다**.
+
+따라올 결과 하나: 2026-12-01 청산 지연을 `peak_price` 두 저장소로 대조하는 창은
+**닫히지 않았다**. 원격 db-data에 12-01 커밋(`d07d457d9`, 23:50Z)이 있고 그 시점
+`sim_*_state.json`을 꺼낼 수 있다(실측 6,421바이트). "절단으로 소실"은 오판이었다.
 
 `portfolio/gemini` 라우트와 `src/trade/gemini_trade.py`는 대상 파일
 `data/gemini_portfolio.json`이 main·db-data 어느 쪽에도 없어 **항상** 폴백으로 떨어져

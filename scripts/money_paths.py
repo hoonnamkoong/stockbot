@@ -34,6 +34,12 @@ MONEY_PATHS = (
     'src/trade/order_cancel.py',              # 취소만 파이썬이 KIS를 직접 부른다(비대칭)
     'src/trade/auth.py',                      # 주문 토큰
     'src/trade/balance.py',                   # 실잔고 — 사이징의 분모
+    # 아래 둘은 2026-12-04에 빠져 있던 것이 드러났다. `test_money_path_coverage.py`가
+    # "실주문 엔드포인트를 아는 파이썬 파일은 전부 이 목록에 있다"를 검사하면서 잡혔다.
+    # 목록을 손으로 유지하는 한 같은 누락이 또 생기므로, 사람 눈이 아니라 그 테스트가
+    # 다음 누락을 잡는다.
+    'src/trade/shadow.py',                    # is_shadow() — **실주문이냐 그림자냐의 유일한 판정**
+    'src/trade_executor.py',                  # 예약 주문 집행 — 원장 락·pending·realized_pnl을 안 거친다
     # ── 결정과 원장 ──
     'src/pipeline/workers/program_trader.py', # 심 선택=실전 동일 동작 · 원장 · 사이징
     'src/trade/pending.py',                   # 미체결 추적 · realized_pnl 정정

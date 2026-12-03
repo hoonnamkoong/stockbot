@@ -102,11 +102,24 @@ def main() -> int:
 
     # 변경 목록이 비어 있으면 **검사를 안 한 것이지 통과한 것이 아니다.** 조용히
     # 지나가면 게이트가 있는데 없는 것과 같아진다(워크플로 배선이 끊긴 경우가
-    # 정확히 이 모양이다). 그래서 로그에 어느 쪽인지 남긴다.
+    # 정확히 이 모양이다).
+    #
+    # 2026-12-04까지 여기가 `return 0`이었다 — 바로 위 두 줄이 "통과한 것이 아니다"라고
+    # 적어 두고 코드가 통과시켰다. 주석과 코드가 정면으로 어긋나 있었고, 어긋난 쪽이
+    # 조용한 쪽이었다.
+    #
+    # 막는 쪽으로 돌린다. PR은 파일을 최소 한 개 바꾸므로 **정상 PR에서는 이 분기가
+    # 돌지 않는다** — 돈다면 배선이 끊긴 것이고, 그때 모든 PR이 막히는 것이 맞다.
+    # 상류(`pr_checklist.yml`)가 base·head 수신 실패와 `git diff` 실패는 이미 `exit 1`로
+    # 잡는다. 남은 구멍은 "diff가 성공하고 빈 목록을 내는" 경우뿐이었다.
     changed = [ln for ln in os.environ.get('PR_FILES', '').splitlines() if ln.strip()]
     if not changed:
-        print('[PR] 변경 파일 목록이 비었다 — 돈 경로 검사를 건너뛴다(배선 확인 필요)')
-        return 0
+        print('::error::변경 파일 목록이 비었다 — 돈 경로 검사를 할 수 없다')
+        print()
+        print('PR은 최소 한 파일을 바꾼다. 목록이 비었다는 것은 게이트 배선이')
+        print('끊겼다는 뜻이다(PR_FILES 환경변수 · pr_files.txt 생성 스텝을 볼 것).')
+        print('검사를 못 한 채로 통과시키면 게이트가 없는 것과 같다.')
+        return 1
 
     problem = check_money_paths(changed, body)
     if problem:

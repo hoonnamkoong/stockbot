@@ -383,10 +383,19 @@ function TradeContent() {
                         <Stack gap={2}>
                             <Text size="xs" c="dimmed">예수금 (잔고)</Text>
                             <Text fw={700} size="lg">
-                                {(Number(deposit) || 0).toLocaleString()} 원
-                                {balance?.deposit_d2 != null && (
+                                {/* D+2를 머리값으로 쓴다 — program_trader가 사이징에 쓰는 값과
+                                    같아야 화면과 주문 근거가 어긋나지 않는다(:1169).
+                                    `?? deposit`이 아니라 `> 0`인 이유: kis-api.ts:368이
+                                    `parseInt(prvs_rcdl_excc_amt || '0')`이라 필드가 없으면
+                                    null이 아니라 **0**을 준다. `??`로 쓰면 폴백이 영원히
+                                    발동하지 않고 모의계좌·구버전 응답에서 예수금이 0원으로
+                                    찍힌다. program_trader:1169와 같은 판정으로 맞췄다. */}
+                                {(Number(balance?.deposit_d2) > 0
+                                    ? Number(balance?.deposit_d2)
+                                    : Number(deposit) || 0).toLocaleString()} 원
+                                {Number(balance?.deposit_d2) > 0 && (
                                     <Text span size="sm" c="dimmed" fw={400}>
-                                        {' '}(D+2 {(Number(balance.deposit_d2) || 0).toLocaleString()} 원)
+                                        {' '}(D+0 {(Number(deposit) || 0).toLocaleString()} 원)
                                     </Text>
                                 )}
                             </Text>

@@ -99,7 +99,8 @@ jobs:
       # 심9-1·심11의 **다음 세션 감시목록**을 만들기 때문에, 지연이 다음 09:00
       # KST를 넘기면 두 심이 그 세션을 통째로 잃는다.
       #
-      # 창(16:00~17:00 KST)에 2분마다 트리거가 들어오지만 실제 dispatch는 한 번만
+      # 창(16:00~23:00 KST — 정본은 src/session_gate.py의 kr_eod_window)에 2분마다
+      # 트리거가 들어오지만 실제 dispatch는 한 번만
       # 나간다 — dispatch_eod_data.py가 '오늘 마감 뒤 런이 있나'를 먼저 본다.
       - name: Wake EOD batch
         if: steps.route.outputs.eod == 'true'

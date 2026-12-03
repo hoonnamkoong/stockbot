@@ -656,34 +656,60 @@ db-data의 심 state·csv 전체를 덮어쓴다.
 - `vercel.json`의 월간 cron `/api/stocks/refresh`는 통과 목록에 없어 미들웨어가 401로
   막을 가능성이 크다 — 실동작 미확인
 
-### ✅ 8-7. 페이퍼 장부는 쓰는 파일과 읽는 파일이 다르다
+### ✅ 8-7. 페이퍼 장부가 두 개였다 — 이름이 뒤집힌 평행 시스템
 
-지어낸 300만원을 고치려고 그 함수를 여는 과정에서 나왔다(2026-12-02). 같은 파일을
-쓰고 읽는다고 적혀 있지만 **사실은 두 개다.**
+지어낸 300만원을 고치려고 그 함수를 열었을 때 나왔고(2026-12-02), 다음 날 끝까지
+따라가 보니 **처음 적은 진단이 틀렸다.** 원래 이 절은 "같은 파일을 쓰고 읽는다고
+적혀 있지만 사실은 두 개다(writer는 db-data, reader는 main 스냅샷)"였다. 그건
+사실이지만 중요한 부분이 아니었다.
 
-| | 경로 |
-|---|---|
-| writer | `order/route.ts:111,137` → GitHub API로 **db-data 브랜치**의 `data/portfolio_virtual.json` |
-| reader | `kis-api.ts:32` → `process.cwd()/data/portfolio_virtual.json` = **배포 스냅샷(main)** |
+| | `portfolio_virtual.json` (TS) | `virtual_portfolio.json` (파이썬) |
+|---|---|---|
+| writer | `order/route.ts` → GitHub API, db-data | `src/strategy/virtual_portfolio.py` → 로컬 파일 |
+| reader | `kis-api.ts` → `process.cwd()` = main 스냅샷 | 같은 파일 |
+| main | cash 300만 · 보유 0 · 거래 0 · `2026-04-04` | `{}` |
+| db-data | **똑같다** — cash 300만 · 보유 0 · 거래 0 | 보유 6 · 매수일 09-09~11-27 |
 
-main 쪽 그 파일의 `last_update`는 **2026-04-04**다. 살아 있는 값은 db-data에 쌓이고
-배포 스냅샷은 그때 이후 갱신되지 않는다 — `.gitignore` 때문이 아니라 **order route가
-db-data에만 push**하기 때문이다. 그래서 지어낸 값만 제거하면 "시끄러운 거짓"이
-"조용한 거짓"으로 바뀔 뿐이다. 성공 경로도 8개월 전 값을 돌려준다.
+**TS 쪽은 writer/reader가 갈린 문제가 아니라 통째로 죽어 있었다.** 양쪽 사본이
+같은 8개월 전 값이고 거래기록이 0이다 — writer가 한 번도 돈 적이 없다. 원래 적었던
+"살아 있는 값은 db-data에 쌓이고 배포 스냅샷이 안 갱신된다"는 **틀렸다**. db-data에도
+아무것도 안 쌓였다.
 
-⚠ **고치지 않았다.** 고치는 방법이 한 가지가 아니기 때문이다 — 읽기를 db-data GitHub
-API로 옮기면 매 조회가 네트워크와 PAT에 얽히고, 반대로 writer를 main으로 바꾸면 매
-페이퍼 주문이 배포를 트리거한다. 돈 경로라 사람 판정이 필요하다.
+살아 있는 페이퍼 장부는 이름이 뒤집힌 파이썬 쪽이다.
 
-✅ 단 **지금 이 값을 보는 화면은 없다.** `/api/portfolio/virtual`을 fetch하는 곳이 레포
-전역 0건이다(표현 4개로 교차 확인: `portfolio/virtual` · `fetch(` · 보간 문자열 ·
-`vercel.json` rewrites). 그래서 긴급도가 낮고, 동시에 **소비처가 생기기 전에 고칠
-마지막 기회**다.
+**2026-12-03에 TS 쪽을 삭제했다.** `getVirtualPortfolio` · `getVirtualPath` ·
+`portfolio/[type]` 라우트의 `virtual` 분기 · `order/route.ts`의 VIRTUAL 분기 ·
+`kis-virtual-portfolio.test.ts` · `data/portfolio_virtual.json`.
 
-같은 조사에서 같이 나왔고 **처리된** 것: `portfolio/gemini` 라우트와
-`src/trade/gemini_trade.py`는 대상 파일 `data/gemini_portfolio.json`이 main·db-data
-어느 쪽에도 없어 **항상** 폴백으로 떨어져 300만을 반환하고 있었다(2026-04-03 이후
-방치, 소비처 0건). 삭제했다.
+⚠ **삭제의 위험은 삭제한 코드가 아니라 남은 코드에 있었다.** `order/route.ts`의
+분기는 요청 본문의 `isVirtual` 플래그로 갈린다. 분기만 지우고 플래그를 조용히
+무시하면 `isVirtual: true`로 온 요청이 **실주문 분기로 떨어진다** — "가상"이라고
+보낸 주문이 실제 체결된다. 그래서 지우는 대신 **400으로 거부**하고,
+`tests/test_virtual_order_path_removed.py`가 "거부가 실주문 호출보다 **앞**에 있는가"를
+줄 순서로 못 박는다(가드 제거 · 가드를 뒤로 이동 · `return` 제거 세 가지로 음성 검사했다).
+보내는 곳은 현재 0건이다 — POST 호출부 4곳 전수(`QuickOrderModal` ·
+`TradeClient` ×2 · `trade_executor.py`).
+
+✅ **파이썬 쪽은 결함이 없다.** writer는 `scraper.yml` → `scripts/scraper.py` →
+orchestrator → `TradeEngineWorker.run()` → `StrategyEngine` → `VirtualPortfolioManager`이고,
+**같은 워크플로**가 `data/*.json`으로 올린다. 한 워크플로가 쓰고 그 워크플로가 올리니
+lost update가 없다.
+
+⚠ 조사 중 이걸 "`trading.yml`의 60초 루프도 쓰고 그 쓰기가 버려진다"고 단정했는데
+**틀렸다**. `trade_loop.py`에 `TradeEngineWorker` import가 있는 걸 보고 어느 메서드를
+부르는지 확인하지 않았다 — 그 루프는 `run_regime_stage()`만 부르고, 장부를 바꾸는
+코드는 `run()` 안에 있으며 `run()`의 호출부는 orchestrator 하나뿐이다. **import가
+있다는 것과 그 코드 경로를 탄다는 것은 다르다.**
+
+⚠ db-data 쪽 `portfolio_virtual.json`은 **남겨 뒀다** — 데이터 브랜치라 PR로 지울 수
+없고, 읽는 코드가 사라졌으므로 해롭지 않다. 그리고 db-data는 2026-12-02에 **이력이
+절단됐다**(45커밋, 루트 `6a093edff`가 2,593파일을 담은 새 루트). 그래서 그 브랜치에서
+파일 하나의 `git log`가 1건으로 보이는 것은 "최근에 생겼다"는 뜻이 **아니다** —
+조사에서 한 번 오독했다.
+
+`portfolio/gemini` 라우트와 `src/trade/gemini_trade.py`는 대상 파일
+`data/gemini_portfolio.json`이 main·db-data 어느 쪽에도 없어 **항상** 폴백으로 떨어져
+300만을 반환하고 있었다(2026-04-03 이후 방치, 소비처 0건). 2026-12-02에 삭제했다.
 
 ---
 
@@ -755,9 +781,9 @@ API로 옮기면 매 조회가 네트워크와 PAT에 얽히고, 반대로 write
 4. ⚠ **`data/reservations.json` 확인 후 C4 처분** — UI는 죽었다 하고 코드는 살아 있다
 5. ✅ **`weekly_report`** — 복원 스텝 추가 또는 폐기 판정
 6. ◐ **`scraper.yml` 전체 트리 복원 → sparse 전환** — 예산 붕괴의 원형이 미수정
-7. ⚠ **페이퍼 장부 writer/reader 경로 불일치** — §8-7. 고치는 길이 둘이라 판정 필요
+7. ⚠ **지연 cron이 도달 불능 산출을 2시간 기다린다** — `premarket_data.yml`의 NXT 스텝(`--start 0800`)에 대기 상한이 없다. 2026-12-02 02:36 KST에 발화한 cron이 1시간 49분 대기 후 `timeout-minutes: 120`에 잘렸고, 타임아웃은 `cancelled`로 보고되어 알림이 "실패"로 번역했다
 
-**닫힌 것:** 미국 심 리셋 epoch 가드 배선(2026-12-02) · 지어낸 300만원(§8-7)
+**닫힌 것:** 미국 심 리셋 epoch 가드 배선(2026-12-02) · 지어낸 300만원(§8-7) · 돈 경로 병합 게이트(§7-2, PR #179) · 죽은 TS 페이퍼 장부 삭제와 파이썬 장부 정상 확정(§8-7, 2026-12-03)
 
 ---
 

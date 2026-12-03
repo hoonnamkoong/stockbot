@@ -4,7 +4,7 @@ import { checkPinRateLimit, recordPinFailure, clearPinFailures } from '@/lib/pin
 import { placeRealOrder } from '@/lib/kis-api';
 import { authorizeManualOrder } from '@/lib/trade-auth';
 import { kstTimestamp } from '@/lib/kst';
-import { brokerRejection, classifyOrderFailure } from '@/lib/order-error';
+import { classifyOrderFailure } from '@/lib/order-error';
 import { buildHistoryEntry } from '@/lib/trade-history-entry';
 
 /**
@@ -106,43 +106,28 @@ export async function POST(request: Request) {
         let result: any;
         const now = kstTimestamp();
 
+        // 가상 주문 경로는 2026-12-03에 제거했다 — 장부 data/portfolio_virtual.json이
+        // 2026-04-04 이후 거래 0건이고(main·db-data 양쪽이 같은 값), 그 값을 읽는
+        // 화면도 0건이었다. 살아 있는 페이퍼 장부는 파이썬 쪽 virtual_portfolio.json이고
+        // 그쪽은 scraper.yml이 쓰고 같은 워크플로가 올려 결함이 없다.
+        //
+        // **분기만 지우면 안 된다.** 지운 뒤 플래그를 조용히 무시하면 isVirtual: true로
+        // 온 요청이 아래 실주문 분기로 떨어진다 — "가상"이라고 보낸 주문이 실제로
+        // 체결된다. 그래서 받으면 거부한다. 보내는 곳은 현재 0건이다(POST 호출부
+        // 4곳 전수: QuickOrderModal · TradeClient ×2 · trade_executor.py).
         if (isVirtual) {
-            // [VIRTUAL] Sync with GitHub (db-data branch)
-            const { sha, content: portfolio } = await getFileFromGithub('data/portfolio_virtual.json');
-            if (!portfolio) throw new Error('가상 포트폴리오 데이터를 불러올 수 없습니다.');
-            
-            const tradePrice = Number(price) || 50000; 
-            const totalCost = tradePrice * Number(qty);
-
-            if (side === 'buy') {
-                if (portfolio.cash < totalCost) throw brokerRejection('가상 예수금이 부족합니다.');
-                portfolio.cash -= totalCost;
-                if (!portfolio.holdings[code]) {
-                    portfolio.holdings[code] = { name: code, qty: 0, avg_price: 0, days_held: 0 };
-                }
-                const h = portfolio.holdings[code];
-                const newTotalCost = (h.qty * h.avg_price) + totalCost;
-                h.qty += Number(qty);
-                h.avg_price = newTotalCost / h.qty;
-            } else {
-                if (!portfolio.holdings[code] || portfolio.holdings[code].qty < Number(qty)) {
-                    throw brokerRejection('가상 보유 수량이 부족합니다.');
-                }
-                portfolio.cash += totalCost;
-                portfolio.holdings[code].qty -= Number(qty);
-                if (portfolio.holdings[code].qty === 0) delete portfolio.holdings[code];
-            }
-
-            // Update Virtual Portfolio on GitHub
-            await updateFileOnGithub('data/portfolio_virtual.json', portfolio, sha, `[V8.9.9.22] Virtual Trade: ${code} ${side}`);
-            result = { status: 'SUCCESS', msg: '가상 주문이 클라우드에 반영되었습니다.' };
-        } else {
-            // [REAL] Direct KIS REST API
-            result = await placeRealOrder(code, Number(qty), Number(price), side,
-                                          ordType === 'limit' ? 'limit' : 'market');
-            // [V8.9.9.39] 판정 로직 교정: placeRealOrder가 예외 없이 성공하면 rt_cd='0' 상태임
-            // KIS 원본 응답에는 status 필드가 없으므로 기존 체크는 버그였음
+            console.error('[API-Order] 가상 주문 경로는 제거됐다 — 실주문으로 떨어뜨리지 않는다');
+            return NextResponse.json({
+                success: false,
+                error: '가상 주문 경로는 제거됐습니다.'
+            }, { status: 400 });
         }
+
+        // [REAL] Direct KIS REST API
+        result = await placeRealOrder(code, Number(qty), Number(price), side,
+                                      ordType === 'limit' ? 'limit' : 'market');
+        // [V8.9.9.39] 판정 로직 교정: placeRealOrder가 예외 없이 성공하면 rt_cd='0' 상태임
+        // KIS 원본 응답에는 status 필드가 없으므로 기존 체크는 버그였음
 
         // [Common] Sync Trade History to GitHub
         try {

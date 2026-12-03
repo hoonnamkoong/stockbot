@@ -229,7 +229,10 @@ self._run_trade_executor()`이고, `:157`이 `trade_executor.main()`을 부른�
 **즉 장중 매 스크래퍼 사이클이 `data/reservations.json`을 읽어 실주문을 낼 수 있다.**
 UI가 제거된 것(`TradeClient.tsx:558`)은 입구 하나가 닫힌 것일 뿐이고,
 `POST /api/trade/reservation`이 db-data에 그 파일을 쓸 수 있다.
-⚠ 현재 `reservations.json`이 비어 있는지는 미확인 — C4가 **지금** 주문을 내는지는 그 파일에 달렸다.
+✅ 2026-12-04 확인: main·db-data 양쪽 사본이 모두 `[]`다 — C4는 **지금 주문을 내지
+않는다.** 단 런이 읽는 값은 db-data 사본이고(`scraper.yml:85`가 `data/`를 통째로
+덮어쓴다) **그 값을 지켜보는 장치는 없다.** 트립와이어는
+`tests/test_reservations_tripwire.py`에 있으나 main 스냅샷까지만 본다.
 
 ### 3-3. 가격 피드가 넷이다
 
@@ -473,8 +476,10 @@ flowchart TD
 진입점 44개 / **어느 경로로도 안 닿는 28개**.
 
 ◐ 28개 대부분은 `tmp_*`·`test_kis*`·`debug_*` 일회성 스크립트지만 큰 것 둘이 있다 —
-`scripts/scraper_legacy_v49.py`(868줄) · `src/research_scraper.py`(289줄). 추적되는
-죽은 백업 4개도 별도로 있다(`src/trade_executor.py.bak_20260402` 등).
+`scripts/scraper_legacy_v49.py`(868줄) · `src/research_scraper.py`(289줄).
+추적되는 `.bak` 백업은 **2026-12-04에 전부 삭제했다**(3개 — 이 줄이 `4개`라고
+적고 있었는데 실제로는 3개였다. 시크릿 리터럴은 없었고, 비용은 grep 거짓양성과
+`trade_executor`의 옛 사본을 현행으로 오독하는 것이었다).
 세 번째였던 `src/trade/gemini_trade.py`(252줄)는 2026-12-02에 삭제했다(§8-7).
 
 ### 5-1. 심 등록 구조
@@ -809,7 +814,7 @@ shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`�
 - ⚠ **2026-12-01의 4시간 청산 지연 원인은 확정되지 않았다.** 독립 분기원 둘(피드 4개,
   저장소 2벌)을 찾았으나 그날 두 파일의 실제 `peak_price`를 대조하지 않았다 —
   **읽기만으로 가능한데 하지 않았다**
-- ⚠ `data/reservations.json`이 비어 있는지 — C4(§3-2)가 지금 주문을 내는지가 여기 달렸다
+- ✅ `data/reservations.json` — main·db-data 둘 다 `[]`(2026-12-04). 남은 공백은 **db-data 값의 지속 감시 부재**
 - ⚠ 중복 런이 db-data 파일을 실제로 되돌리는지(내용 diff 미검증) ·
   11-26 취소 203건의 타임아웃 대 대기대체 비율 · `diag_kis_finance.yml` 내용 ·
   `weekly_report` 무동작의 시작 시점 · Tasker 프로필 · Vercel 실제 env와 서버 TZ
@@ -823,13 +828,80 @@ shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`�
 
 ## 다음에 볼 곳 (우선순위)
 
-1. ⚠ **2026-12-01 원장 vs db-data `peak_price` 대조** — 읽기만으로 원인 확정 가능
-2. ⚠ **`_enrich_universe:732-955` 읽기** — 피드 지도 완성
-3. ⚠ **C3 경로에 `fetch_prices` 전달 여부 판단** — 파리티 미적용 유일한 실주문 경로
-4. ⚠ **`data/reservations.json` 확인 후 C4 처분** — UI는 죽었다 하고 코드는 살아 있다
-5. ✅ **`weekly_report`** — 복원 스텝 추가 또는 폐기 판정
-6. ◐ **`scraper.yml` 전체 트리 복원 → sparse 전환** — 예산 붕괴의 원형이 미수정
-7. ⚠ **TS 잔고는 D+2 예수금을 0으로 지어낸다** — `src/lib/kis-api.ts:368`이 `parseInt(output2.prvs_rcdl_excc_amt || '0')`이다. 같은 필드를 읽는 파이썬 `src/trade/balance.py:145`는 `_opt_int`로 **없으면 None**이고, 그 줄에 "0으로 채우면 '필드가 없다'와 '예수금이 0이다'가 합쳐진다"는 주석까지 달려 있다. 즉 같은 금액을 두 언어가 반대 규칙으로 읽는다. `program_trader:1169`는 `isinstance(int) and >0`으로 D+0으로 떨어지지만, TS 값을 쓰는 화면에는 그 보호가 없다 — 모의계좌·구버전 응답에서 **화면 예수금이 0원으로 찍힌다**. §8-7과 같은 부류(지어낸 금융 수치)이고, 사람 판정 대기
+결함 0 · 미관측 2 · 결정 4 · 닫힘 1
+
+> 통 표시는 장식이 아니다. **세 통은 줄어드는 방식이 다르다** — `[결함]`은 고치면
+> 줄고, `[미관측]`은 실런이 증명해야 하며 배포할 때마다 **늘어나는 것이 정상**이고,
+> `[결정]`은 사람이 정해야 줄어든다. 섞어 세면 "하루 종일 고쳤는데 목록이 그대로"로
+> 보인다. 형식은 `tests/test_open_items_are_live.py`가 강제한다 — `[결함]`의 증거
+> 정규식은 그 테스트가 **실제로 돌린다.**
+
+1. **[미관측]** 2026-12-01 원장 vs db-data `peak_price` 대조 — 트레일링 판정이 어느
+   고가로 났는지 확정한다
+   - 닫는 조건: `git show d07d457d9`로 그날 원장의 `peak_price`를 꺼내고, db-data의
+     같은 날 `decisions_20261201_*_actions.csv`에 적힌 가격과 **같은 시각 창으로**
+     대조한다. 두 값이 갈리면 비교창 버그이고, 같으면 판정은 정상이었다는 뜻이다.
+2. **[미관측]** `src/pipeline/workers/trade_engine.py`의 `_enrich_universe`(:732~955)
+   미독 — 피드 지도의 마지막 공백
+   - 닫는 조건: 그 224줄이 읽는 외부 입력을 전부 `CONTEXT.md` §3 피드 지도 표에
+     올리고 §10 「못 본 것」에서 이 줄을 지운다. 이 함수는 심 유니버스의 가격을
+     덮어쓰는 자리라서 공백으로 둘 자리가 아니다 — 2026-08-04에 KIS 실시간가를
+     네이버 일봉으로 덮어써 실전 0체결을 냈던 그 함수다.
+3. **[결정]** C3 실전 경로에 `fetch_prices`를 전달할지 — 파리티 미적용 **유일한**
+   실주문 경로다(§3-2)
+   - 닫는 조건: 사람이 정한다. 페이퍼는 `trade_engine.py:322`에서 네이버 시세로,
+     실전은 `:329`에서 잔고 시세로 판정한다 — 같은 종목이 다른 가격을 본다.
+     전달하면 파리티가 맞고, 안 하면 **왜 달라도 되는지**를 §3-2에 적어 닫는다.
+     돈 경로이므로 코드 변경은 사람 승인 뒤에만.
+4. **[결정]** C4(예약 주문) 경로를 살릴지 지울지 — 원장 락·pending·realized_pnl을
+   전부 안 거친다(§3-2)
+   - 닫는 조건: 비어 있음은 확인됐다 — main의 `data/reservations.json`도, **런이
+     실제로 읽는 db-data 사본도** `[]`다(2026-12-04 수동 확인, 2바이트).
+     ⚠ 그런데 **db-data 쪽 값을 계속 지켜보는 장치는 없다** —
+     `tests/test_reservations_tripwire.py`는 main 스냅샷과 `if not reservations`
+     가드만 본다(테스트를 네트워크에 의존시키지 않았다). 남은 결정은 경로를
+     지울지(권장) 아니면 원장을 거치게 고칠지다. 지우면 지켜볼 대상도 사라진다.
+5. **[결정]** `weekly_report`를 수리할지 폐기할지 — **8개월간 초록인 채로 아무것도
+   만들지 않았다**(2026-12-04 확정)
+   - 닫는 조건: 사람이 수리/폐기를 정한다. 진단은 끝났다 — `weekly_report.yml`은
+     최근 15런 전부 success인데 2026-11-27 런 로그 마지막 줄이
+     `[Weekly Report] No files found for this week.`였다. 원인 둘이고 서로
+     독립이다. ① `src/weekly_reporter.py`의
+     `glob.glob("trending_integrated_*.csv")`가 **레포 루트**를 본다(파일은
+     `data/`에 있다) ② 찾는 형식 `trending_integrated_YYYYMMDD_HHMMSS.csv`는
+     **2026-04-07 이후 생산되지 않는다** — 현재 `src/strategy/record_writer.py`는
+     `_{YYYYMMDD_HH}.xlsx`·`_{YYYY-MM}.xlsx`·고정 `.csv`/`.xlsx`를 쓴다.
+     **입력이 사라진 건 아니다** — db-data 트리에 `trending_integrated` 경로가
+     1,225개 있다(`git/trees?recursive=1`, `truncated: false`). 형식과 경로가
+     갈린 것이다. 수리하려면 "주간 리포트가 지금 무엇을 읽어야 하나"를 먼저
+     정해야 해서 기계적 수정이 아니다. 복원 스텝(db-data clone)도 **한 줄도
+     없다**는 점은 별개로 남아 있다.
+     2026-12-04에 **침묵만 먼저 깼다** — 네 조기 종료 경로가 전부 이유를 돌려주고
+     `sys.exit(1)`로 끝난다. `tests/test_weekly_report_not_silent.py`가 되돌림을
+     막는다. 이제 금요일마다 빨강 + 텔레그램 1통이 온다(연속 실패당 1통).
+6. **[결정]** `scraper.yml`이 db-data **전체 트리**를 받는 것을 그대로 둘지 —
+   **측정해 보니 고장이 없다**(2026-12-04)
+   - 닫는 조건: 사람이 "둔다"로 닫으면 끝이다. 근거 실측 — `scraper.yml`은 최근
+     100런 **전부 성공**, 소요 241~343초, `timeout-minutes: 20`이라 여유가 14분
+     이상이다. `Fetch remote data` 40초 + `Deploy` 108초로 148초다. trading.yml은
+     3분 예산이라 같은 148초가 치명적이었지만(PR #161) **이쪽은 아니다.**
+     ⚠ 그리고 바꾸는 쪽이 위험하다 — trading의 배제 목록(`scripts/db_data_sparse.py`)을
+     그대로 쓰면 `post_titles_*`·`decisions_*`가 빠지는데, scraper는 그 둘을
+     **읽고-합치고-쓴다**(`src/data/post_archive.py`의 `_existing_nids` →
+     `append`). 복원 안 된 상태로 append하면 월별 아카이브가 당일분으로 덮이거나,
+     sparse의 skip-worktree에 먹혀 `git add .`가 변경을 **조용히 버린다.**
+     2026-08-05 심9-1 절단 사고와 같은 모양이다. 살릴 거면 scraper 전용 배제
+     집합(`minute_*`·`money_2*`·`sim12_diag_*`·`sim13_diag_*`만)을 따로 만들고,
+     그 집합이 scraper의 `cp` 소유권 배제 목록과 어긋나지 않는지 테스트로 묶을 것.
+7. **[닫힘]** TS 잔고가 예수금을 0으로 지어냈다 (2026-12-04) — 세 층이 같은 방향으로
+   틀려 있었다: `kis-api.ts`의 `parseInt(dnca_tot_amt || '0')`,
+   `real-account-summary.ts`의 `?? 0`, `TradeClient.tsx`의 `|| 0`. 어느 한 층만 봐도
+   "위에서 걸러졌겠지"로 읽혀 8개월 살았다. 셋을 nullable로 바꾸고 화면을 세
+   갈래(D+2 / D+0 / 측정 불가)로 갈랐다. 파이썬 `balance.py:145`의 `_opt_int`가
+   정본이고 이제 같은 규칙이다.
+   ⚠ 같은 객체의 형제 필드 셋(`total_value`·`total_profit`·`profit_rate`)은 안
+   고쳤다 — 같은 `|| '0'`이지만 **소비자가 0개다**(화면은 holdings에서 다시
+   계산한다). 죽은 필드라 고치는 대신 적어 둔다. 살아나면 같은 결함이 된다.
 
 **닫힌 것:** 미국 심 리셋 epoch 가드 배선(2026-12-02) · 지어낸 300만원(§8-7) · 돈 경로 병합 게이트(§7-2, PR #179) · 죽은 TS 페이퍼 장부 삭제와 파이썬 장부 정상 확정(§8-7, 2026-12-03) · 지연 cron 대기 상한 60분과 공급 실패 알림 사유(PR #181, 2026-12-03 — 정상 07:20 런의 `0800 도달` 줄 실측은 미확인)
 

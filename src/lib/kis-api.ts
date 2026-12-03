@@ -211,7 +211,11 @@ export interface HoldingsItem {
 }
 
 export interface PortfolioData {
-    deposit: number;
+    // 둘 다 옵셔널이다 — **못 구한 예수금은 0이 아니라 '없음'이다.** 필수(`number`)로
+    // 두면 조회 실패 경로가 0을 넣을 수밖에 없고, 화면은 '예수금 0원'과 구분할 방법이
+    // 사라진다. 파이썬 `src/trade/balance.py`의 `_opt_int`가 같은 필드에 None을 주는
+    // 것이 정본이고, 여기만 반대 규칙이었다. (2026-12-04)
+    deposit?: number;     // D+0 예수금 (예수금총금액)
     deposit_d2?: number;  // D+2 예수금 (매도대금 정산 반영, 가수도정산금액)
     cash?: number;
     total_asset: number;
@@ -375,7 +379,8 @@ export async function getRealPortfolio(): Promise<any> {
             const { rt_cd, msg_cd, msg1 } = res.data;
             console.error(`[KIS-API ERROR] Balance Inquiry Failed! rt_cd: ${rt_cd}, msg_cd: ${msg_cd}, msg1: ${msg1}`);
             return { 
-                deposit: 0, stocks: [], total_value: 0, total_profit: 0, profit_rate: 0,
+                // deposit을 안 넣는다 — 조회가 실패했으니 '측정 못 했다'다(0원이 아니다).
+                stocks: [], total_value: 0, total_profit: 0, profit_rate: 0,
                 error: `${msg1 || lastError} (${rt_cd})`,
                 sync_status: 'error'
             };
@@ -398,8 +403,8 @@ export async function getRealPortfolio(): Promise<any> {
         }));
 
         const portfolio = {
-            deposit: parseInt(output2.dnca_tot_amt || '0'),
-            // 없으면 undefined다(0이 아니다) — 위 optInt 주석 참고.
+            deposit: optInt(output2.dnca_tot_amt),
+            // 둘 다 없으면 undefined다(0이 아니다) — 위 optInt 주석 참고.
             // JSON.stringify가 undefined 키를 떨어뜨려 소비처는 '필드 없음'을 본다.
             deposit_d2: optInt(output2.prvs_rcdl_excc_amt),  // D+2 예수금(가수도정산금액): 매도대금 D+2 편입분 반영
             total_value: parseInt(output2.tot_evlu_amt || '0'),
@@ -410,14 +415,18 @@ export async function getRealPortfolio(): Promise<any> {
             sync_status: 'success'
         };
 
-        console.log(`[KIS-API] Successfully fetched portfolio: ${holdings.length} holdings, deposit=${portfolio.deposit}`);
+        // 로그도 0을 지어내지 않는다 — undefined가 'deposit=undefined'로 찍히면
+        // 읽는 사람이 결손을 금액으로 오독한다.
+        const depositLog = portfolio.deposit == null ? '측정 불가' : String(portfolio.deposit);
+        console.log(`[KIS-API] Successfully fetched portfolio: ${holdings.length} holdings, deposit=${depositLog}`);
         return portfolio;
     } catch (e: any) {
         const errorBody = e.response?.data;
         const msg = errorBody?.msg1 || errorBody?.message || e.message;
         console.error('[KIS-API] getRealPortfolio Critical Error:', errorBody || e.message);
         return { 
-            deposit: 0, stocks: [], total_value: 0, total_profit: 0, profit_rate: 0,
+            // deposit을 안 넣는다 — 위 에러 경로와 같은 이유.
+            stocks: [], total_value: 0, total_profit: 0, profit_rate: 0,
             error: `한투 API 연결 실패: ${msg}`, 
             sync_status: 'error' 
         };

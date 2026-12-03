@@ -3,6 +3,31 @@ import json
 import requests
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from src.config_validator import mask_sensitive  # noqa: E402
+
+# ─── 로그 가림 ───────────────────────────────────────────────────────────────
+# public 레포다. 이 스크립트는 수동 진단용이지만, 출력이 붙여지거나 CI로 옮겨지는
+# 순간 appkey/appsecret/access_token이 영구히 남는다(2026-09-10 .env.production
+# 6개월 노출 사고).
+#
+# **길이 기준으로만 가리지 않는다.** `mask_sensitive`는 40자 이상 연속 영숫자를
+# 가리는데, 그보다 짧은 자격증명은 그대로 통과한다. 그래서 자유 텍스트(응답
+# 본문)는 `mask_sensitive`로, **키 이름을 아는 dict는 이름으로** 가린다 —
+# 이름 기준은 길이에 의존하지 않는다.
+SECRET_HEADER_KEYS = {'appkey', 'appsecret', 'authorization', 'secret', 'access_token'}
+
+
+def redact_dict(d: dict) -> dict:
+    """시크릿으로 알려진 키의 값을 앞 4자만 남기고 가린다."""
+    out = {}
+    for k, v in d.items():
+        if k.lower() in SECRET_HEADER_KEYS and isinstance(v, str):
+            out[k] = (v[:4] + '***') if v else '(빈값)'
+        else:
+            out[k] = v
+    return out
+
 # [Debug] Manual .env loader (to avoid dependency on python-dotenv)
 def load_env_manual(filepath):
     if not os.path.exists(filepath):
@@ -61,9 +86,11 @@ def test_kis_api():
         res = requests.post(token_url, headers=token_headers, data=json.dumps(token_payload), timeout=10)
         print(f"📥 Response Status: {res.status_code}")
         
-        # 가감 없이 원본 출력
+        # 원본 출력이지만 **40자 이상 토큰류는 가린다.** 이 응답에는
+        # access_token이 전문으로 들어 있다 — public 레포에서 그대로 찍으면
+        # 출력을 붙이는 순간 유출이다.
         print("-" * 30 + " [BODY] " + "-" * 30)
-        print(res.text)
+        print(mask_sensitive(res.text))
         print("-" * 68)
 
         if res.status_code != 200:
@@ -118,7 +145,9 @@ def test_kis_api():
 
     print(f"\n[Step 2] Fetching Balance...")
     print(f"👉 URL: {balance_url}")
-    print(f"👉 Headers (stripped): { {k:v[:10]+'...' if k=='Authorization' else v for k,v in balance_headers.items()} }")
+    # Authorization만 자르던 것을 **전 키 이름 기준**으로 바꿨다 —
+    # appkey·appsecret이 전문으로 찍히고 있었다(2026-12-04).
+    print(f"Headers (redacted): {json.dumps(redact_dict(balance_headers), ensure_ascii=False)}")
     print(f"👉 Params: {json.dumps(params, indent=2)}")
 
     try:

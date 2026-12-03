@@ -79,15 +79,49 @@ test('표가 결손과 값을 둘 다 담는다', () => {
 
 const SRC = fs.readFileSync(path.join(process.cwd(), 'src', 'lib', 'kis-api.ts'), 'utf-8');
 
-test('deposit_d2 할당은 optInt를 쓴다 — 리터럴 0 폴백으로 돌아가지 않는다', () => {
-  // 선언(`deposit_d2?: number`)이 아니라 **할당**(`deposit_d2: ...`)만 고른다.
-  const assigns = SRC.split('\n').filter(ln => /^\s*deposit_d2:\s/.test(ln));
-  assert.strictEqual(assigns.length, 1, `deposit_d2 할당이 1개여야 한다: ${assigns.length}개`);
-  const line = assigns[0];
-  assert.ok(line.includes('optInt('),
-    `deposit_d2 할당이 optInt를 쓰지 않는다 — 결손이 0으로 지어내진다: ${line.trim()}`);
-  assert.ok(!line.includes("|| '0'"),
-    `deposit_d2 할당에 리터럴 0 폴백이 돌아왔다: ${line.trim()}`);
+// KIS가 예수금을 보내는 필드들. 한 자리만 검사하면 다음 필드가 추가될 때 조용히
+// 빠진다 — 2026-12-04에 실제로 그랬다: `deposit_d2`만 고치고 `deposit`을 뒀더니
+// 같은 결함이 다른 필드로 살아남았다. 그래서 필드를 열거하고 **전부** 검사한다.
+const DEPOSIT_FIELDS = ['dnca_tot_amt', 'prvs_rcdl_excc_amt', 'nxdy_excc_amt'];
+
+test('예수금 필드를 읽는 모든 자리가 optInt를 쓴다 — 리터럴 0 폴백 금지', () => {
+  const hits: [number, string][] = [];
+  SRC.split('\n').forEach((ln, i) => {
+    if (DEPOSIT_FIELDS.some(f => ln.includes('output2.' + f))) hits.push([i + 1, ln]);
+  });
+
+  assert.ok(hits.length > 0,
+    '예수금 필드를 읽는 줄이 0개다 — 스캔이 깨졌거나 잔고 파싱이 사라졌다. ' +
+    '0건을 통과로 읽으면 이 가드가 없는 것과 같다.');
+
+  for (const [lineNo, ln] of hits) {
+    assert.ok(ln.includes('optInt('),
+      `kis-api.ts:${lineNo}가 예수금을 optInt 없이 읽는다 — 결손이 0원으로 지어내진다: ${ln.trim()}`);
+    assert.ok(!/\|\|\s*'0'/.test(ln) && !/\?\?\s*0/.test(ln),
+      `kis-api.ts:${lineNo}에 리터럴 0 폴백이 돌아왔다: ${ln.trim()}`);
+  }
+});
+
+test('예수금 선언은 옵셔널이다 — 필수로 두면 에러 경로가 0을 넣을 수밖에 없다', () => {
+  // `deposit: number`(필수)로 되돌리면 조회 실패 경로가 값을 비울 수 없어 0을
+  // 채우게 된다. 타입이 거짓을 **강제하는** 자리였다.
+  assert.ok(/^\s*deposit\?: number;/m.test(SRC),
+    'PortfolioData.deposit이 옵셔널이 아니다 — 측정 불가를 표현할 수 없다');
+  assert.ok(/^\s*deposit_d2\?: number;/m.test(SRC),
+    'PortfolioData.deposit_d2가 옵셔널이 아니다');
+});
+
+test('조회 실패 경로는 예수금을 채우지 않는다', () => {
+  // `sync_status: 'error'`를 돌려주는 return 블록에 `deposit:`이 있으면 그 값은
+  // 한 번도 측정된 적이 없는 금액이다.
+  const blocks = SRC.split('return {').slice(1)
+    .filter(b => b.slice(0, 400).includes("sync_status: 'error'"));
+  assert.ok(blocks.length >= 2, `에러 return 블록이 2개 이상이어야 한다: ${blocks.length}개`);
+  for (const b of blocks) {
+    const head = b.slice(0, b.indexOf('}'));
+    assert.ok(!/^\s*deposit(_d2)?:/m.test(head),
+      `조회 실패 경로가 예수금을 채운다 — 지어낸 금액이다: ${head.trim().slice(0, 120)}`);
+  }
 });
 
 test('optInt는 export되어 있다 — 테스트가 볼 수 있는 자리에 둔다', () => {

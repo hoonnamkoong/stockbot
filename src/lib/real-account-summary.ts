@@ -26,7 +26,7 @@ export function buildPriceMap(holdings: any[] | null | undefined): Record<string
  * `roiPct`는 원가(평가금액 − 평가손익) 기준이고, 계산이 성립하지 않으면 `null`이다.
  */
 export function summarizeAccount(balance: { deposit?: number; holdings?: any[] } | null | undefined): {
-    deposit: number; holdings: any[]; totalEval: number; totalPL: number; roiPct: number | null;
+    deposit: number | null; holdings: any[]; totalEval: number; totalPL: number; roiPct: number | null;
 } {
     const holdings = (balance?.holdings || []).filter((h: any) => Number(h.qty || h.quantity || 0) > 0);
     const totalEval = holdings.reduce((sum: number, h: any) => sum + ((h.price || 0) * (h.qty || 0)), 0);
@@ -39,7 +39,13 @@ export function summarizeAccount(balance: { deposit?: number; holdings?: any[] }
         const costBasis = totalEval - totalPL;
         roiPct = costBasis > 0 ? (totalPL / costBasis) * 100 : null;
     }
-    return { deposit: Number(balance?.deposit ?? 0) || 0, holdings, totalEval, totalPL, roiPct };
+    // 예수금은 **못 구하면 null이다.** 이 파일 머리에 적힌 규칙("못 구한 값은 null로
+    // 올린다")을 이 줄만 어기고 있었다 — `?? 0`이 '필드 없음'과 '예수금 0원'을 한
+    // 값으로 합쳐, 조회 실패가 화면에 '0 원'으로 찍혔다. 진짜 0원(계좌를 비운 상태)은
+    // 그대로 0으로 통과한다. (2026-12-04)
+    const raw = balance?.deposit;
+    const deposit = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
+    return { deposit, holdings, totalEval, totalPL, roiPct };
 }
 
 /**

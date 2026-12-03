@@ -305,3 +305,38 @@ def test_ts_consumers_do_not_hardcode_initial_cash():
                     bad.append(f'{os.path.relpath(path, ROOT)}:{i}')
     assert not bad, (
         '심 초기자본이 TS에 다시 박혔다. SIM_INITIAL_CASH를 쓸 것: ' + ', '.join(bad))
+
+
+def test_모든_심이_SIM_LESSONS에_언급된다():
+    """레슨 문서가 조용히 썩는 것을 막는다.
+
+    2026-12-04 실측: `docs/SIM_LESSONS.md`는 본문이 2026-08-15 이후 안 갱신돼
+    **7개 심(심0·11·15·16·17·18·19)에 절이 아예 없었고**, 없는 심(심7)의 절은
+    남아 있었다. 그 문서는 "심별 레슨런 정본"이고, 없는 절은 틀린 절보다 조용하다 —
+    심11은 EOD 종가매매 룩어헤드로 설계를 뒤집은 이력이 있는데 그게 문서에 없으면
+    다음 사람이 같은 설계를 다시 한다.
+
+    여기서 요구하는 것은 **절을 쓰는 것이 아니라 언급되는 것**이다. 절이 아직
+    없으면 문서 머리의 신선도 표에 "절이 없다"로 적으면 통과한다 — 비어 있다는
+    사실이 글로 남으면 다음 사람이 그걸 보고 채울 수 있다. 모르는 것을 모른다고
+    적는 것은 허용하고, 모르는 채로 **조용히** 두는 것만 막는다.
+
+    삭제된 심의 절은 검사하지 않는다. 그 문서의 규칙("틀린 것으로 밝혀지면 지우지
+    말고 철회로 표시")과 같은 이유로 남겨 두는 것이 맞다.
+    """
+    lessons_path = os.path.join(ROOT, 'docs', 'SIM_LESSONS.md')
+    lessons = _read(lessons_path)
+    missing = []
+    for s in _manifest_sims():
+        leaf = s['module'].rsplit('.', 1)[-1]          # sim11_minervini
+        num = re.match(r'sim(\d+(?:_\d+)?)', leaf)     # 11
+        tokens = [leaf, s['id']]
+        if num:
+            tokens.append('심' + num.group(1).replace('_', '-'))
+        if not any(t in lessons for t in tokens):
+            missing.append(f"{s['id']}({leaf})")
+    assert not missing, (
+        'docs/SIM_LESSONS.md에 언급조차 없는 심이 있다: ' + ' · '.join(missing)
+        + '\n절을 쓰거나, 문서 머리의 신선도 표에 "절이 없다"로 적을 것. '
+          '없는 절은 틀린 절보다 조용하다.'
+    )

@@ -6,7 +6,10 @@ name: EOD Data Collection
 #   - scraper.yml : 장중 스크래핑·시뮬·대시보드. 태스커(repository_dispatch/workflow_dispatch)로만 실행.
 #   - eod_data.yml: 장 마감 후 KOSPI top100 종가 CSV 수집. cron으로만 실행.
 #
-# 주 발화 경로는 태스커다(trading.yml → dispatch_eod_data.py, 16:00~17:00 KST 창).
+# 주 발화 경로는 태스커다(trading.yml → dispatch_eod_data.py, 16:00~23:00 KST 창).
+# 창은 src/session_gate.py의 kr_eod_window가 정본이다 — 2026-12-04까지 여기와
+# trading.yml이 "16:00~17:00"으로 적고 있었고 6시간 좁았다. 좁게 적힌 서술을
+# 믿으면 21시에 나간 dispatch를 "게이트가 깨졌다"로 오진한다.
 # cron은 백업으로 남는다.
 #
 # 예전 주석은 "마감 후 작업이라 cron 지연이 무해하다"였는데 그게 틀렸다. 이 배치는

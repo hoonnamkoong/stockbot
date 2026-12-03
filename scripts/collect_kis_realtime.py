@@ -236,8 +236,32 @@ def is_subscribe_success(body: dict) -> bool:
     return body.get('msg1') == 'SUBSCRIBE SUCCESS'
 
 
-def window_state(now_hhmm: str, start_hhmm: str, until_hhmm: str) -> str:
-    """수집 창 판정: 'past'(이미 끝남) | 'wait'(시작 전) | 'go'(창 안).
+# 창이 이 분(分)보다 멀면 기다리지 않는다.
+#
+# 2026-09-03에 창의 **지난 쪽**('past')은 막았는데 **앞선 쪽**('wait')에는 상한이
+# 없었다. 2026-12-02, 12-01 22:20 UTC cron이 19시간 늦게 12-02 17:36 UTC
+# (= 02:36 KST)에 배달됐고, 08:00 창까지 5시간 24분을 기다리다 잡의
+# timeout-minutes: 120에 잘렸다(런 46933960778). 그 타임아웃은 `cancelled`로
+# 보고되므로 실패 알림이 "실패"로 번역하고, 같은 이유로 `failure()` 조건은
+# 이 고장을 못 잡는다.
+#
+# 60분인 이유: 정상 경로는 cron '20 22 * * 0-4'(= 07:20 KST)가 08:00을 기다리는
+# **40분**이다. 60분은 거기에 20분 지터를 준다. 그보다 먼 런은 잘못 배달된
+# cron이고, NXT는 제 시각에 오는 태스커 dispatch 런이 받는다.
+MAX_WAIT_MIN = 60
+
+
+def _minutes_until(now_hhmm: str, start_hhmm: str) -> int:
+    """같은 날 기준 분 차이. 호출부에서 now < start가 보장된다."""
+    def m(v):
+        return int(v[:2]) * 60 + int(v[2:])
+    return m(start_hhmm) - m(now_hhmm)
+
+
+def window_state(now_hhmm: str, start_hhmm: str, until_hhmm: str,
+                 max_wait_min: int = MAX_WAIT_MIN) -> str:
+    """수집 창 판정: 'past'(이미 끝남) | 'too_early'(상한 초과) |
+    'wait'(시작 전) | 'go'(창 안).
 
     이 판정이 대기 루프 **안**에 있던 탓에, 시작 시각을 이미 지나 깨어난 런에서는
     한 번도 실행되지 않았다. GitHub cron이 몇 시간씩 미는 이 레포에서 그건
@@ -251,6 +275,10 @@ def window_state(now_hhmm: str, start_hhmm: str, until_hhmm: str) -> str:
     if now_hhmm >= until_hhmm:
         return 'past'
     if start_hhmm and now_hhmm < start_hhmm:
+        # 기다리는 것과 기다릴 수 없는 것은 다른 판정이다. 합치면 늦게 배달된
+        # cron이 도달 불가한 창을 붙잡고 잡 타임아웃까지 간다.
+        if max_wait_min is not None and _minutes_until(now_hhmm, start_hhmm) > max_wait_min:
+            return 'too_early'
         return 'wait'
     return 'go'
 
@@ -271,6 +299,16 @@ def main():
     # 빈 유니버스로 exit 1을 내면서, 정작 할 일이 없는데 사람을 부른다 —
     # 창 가드(2026-09-03)가 그 경로에서 무력해진다.
     state = window_state(dt.datetime.now().strftime('%H%M'), a.start, a.until)
+    if state == 'too_early':
+        # 'past'와 같은 이유로 exit 0이다 — 실패가 아니라 '할 일이 없음'이고,
+        # 사람이 할 수 있는 일도 없다. 판정을 로그에 남긴다(스킵과 미발화는
+        # 로그가 없으면 같은 모양이다).
+        print(f'{a.start} 창이 '
+              f'{_minutes_until(dt.datetime.now().strftime("%H%M"), a.start)}분 뒤 — '
+              f'{MAX_WAIT_MIN}분을 넘어 기다리지 않고 종료 '
+              f'(현재 {dt.datetime.now().strftime("%H%M")}). '
+              f'늦게 배달된 cron이다 — NXT는 제 시각 dispatch 런이 받는다', flush=True)
+        return 0
     if state == 'past':
         # 실패가 아니라 '할 일이 없음'이다. exit 1로 죽이면 cron이 밀린 날마다
         # 사람을 부르는데, 정작 사람이 할 수 있는 일이 없다. 대신 판정을 로그에

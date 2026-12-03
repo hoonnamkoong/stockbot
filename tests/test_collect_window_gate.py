@@ -104,3 +104,43 @@ def test_연속_절단은_상한에서_멈춘다():
     from collect_kis_realtime import MAX_DROPS, should_reconnect
     assert should_reconnect('0930', '1130', drops=MAX_DROPS - 1) is True
     assert should_reconnect('0930', '1130', drops=MAX_DROPS) is False
+
+
+# ── 창이 너무 멀면 기다리지 않는다 ───────────────────────────────────
+# 2026-09-03에 창의 **지난 쪽**('past')은 막았는데 **앞선 쪽**('wait')에는 상한이
+# 없었다. 대칭인 구멍이고, 2026-12-02에 터졌다: 12-01 22:20 UTC cron이 19시간
+# 늦게 02:36 KST에 배달돼 08:00 창까지 5시간 24분을 기다리다 잡의
+# timeout-minutes: 120에 잘렸다(런 46933960778).
+#
+# 타임아웃이 `cancelled`로 보고되는 탓에 알림은 "실패"라고 말하고 `failure()`
+# 조건은 이 고장을 못 잡는다 — 그래서 **애초에 기다리지 않는 쪽**을 고친다.
+
+def test_늦게_배달된_cron은_기다리지_않는다():
+    """실제 사고 시각. 02:36에 08:00 창은 324분 뒤다."""
+    assert window_state('0236', '0800', '0850') == 'too_early'
+
+
+def test_정상_cron의_대기는_그대로_기다린다():
+    """cron '20 22 * * 0-4' = 07:20 KST가 08:00을 기다리는 40분이 정상 경로다.
+    이걸 'too_early'로 만들면 NXT 수집이 매일 사라진다 — 고치려던 것보다 나쁘다."""
+    assert window_state('0720', '0800', '0850') == 'wait'
+
+
+def test_상한_경계():
+    from collect_kis_realtime import MAX_WAIT_MIN
+    assert MAX_WAIT_MIN == 60, '상한을 바꾸면 위 정상 경로(40분)와의 여유도 바뀐다'
+    assert window_state('0700', '0800', '0850') == 'wait'       # 정확히 60분 — 기다린다
+    assert window_state('0659', '0800', '0850') == 'too_early'  # 61분 — 안 기다린다
+
+
+def test_상한은_호출부에서_바꿀_수_있다():
+    """순수 함수로 남긴 이유다 — 다른 창(미국장 등)이 생기면 상한도 달라진다."""
+    assert window_state('0700', '0800', '0850', max_wait_min=30) == 'too_early'
+    assert window_state('0236', '0800', '0850', max_wait_min=None) == 'wait'
+
+
+def test_창_안이나_지난_뒤에는_상한이_끼어들지_않는다():
+    """상한은 '시작 전'에만 묻는 질문이다. 다른 판정을 덮으면 수집이 사라진다."""
+    assert window_state('0815', '0800', '0850') == 'go'
+    assert window_state('0931', '0800', '0850') == 'past'
+    assert window_state('0236', '', '0850') == 'go'   # start가 없으면 대기 자체가 없다

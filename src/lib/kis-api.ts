@@ -70,6 +70,30 @@ export const isTokenValid = (cache: any): boolean => {
     return false;
 };
 
+// --- Balance Field Parsing (Global) ---
+/**
+ * 값이 없으면 `undefined`. "측정 못 했다"를 0으로 적지 않는다.
+ *
+ * 파이썬 `src/trade/balance.py`의 `_opt_int`와 **같은 규칙**이다. 같은 KIS 응답
+ * 필드를 두 언어가 읽는 자리라 결손 규칙이 어긋나면 안 된다 — 2026-12-03까지
+ * 어긋나 있었다. 파이썬은 `_opt_int`로 None을 주고 그 줄에 이유 주석까지 있었는데
+ * 이 파일은 `parseInt(... || '0')`로 **0을 지어냈다.** 그 값이 화면 예수금의
+ * 머리값으로 올라가면서 모의계좌·구버전 응답에서 "예수금 0원"이 찍혔다.
+ *
+ * `'0'`이 실제로 오면 **0을 돌려준다** — 그건 값이고 결손이 아니다. 둘을 합치지
+ * 않는 것이 이 함수의 존재 이유다. 소비처의 `> 0` 판정이 0을 D+0으로 떨어뜨리는
+ * 것은 별개의 보수적 선택이고, `program_trader.py:1169`가 같은 판정을 쓴다.
+ *
+ * 이 헬퍼를 별도 파일로 빼지 않은 이유: `scripts/money_paths.py` 목록에 없는
+ * 파일은 돈 경로 병합 게이트가 보지 않는다. 금액이 "0"인지 "모름"인지를 정하는
+ * 함수는 게이트가 보는 자리에 있어야 한다.
+ */
+export const optInt = (v: any): number | undefined => {
+    if (v === null || v === undefined || v === '') return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.trunc(n) : undefined;
+};
+
 async function readTokenCache() {
 
     // 1. Try Remote private repo cache (authenticated, for Vercel persistence)
@@ -365,7 +389,9 @@ export async function getRealPortfolio(): Promise<any> {
 
         const portfolio = {
             deposit: parseInt(output2.dnca_tot_amt || '0'),
-            deposit_d2: parseInt(output2.prvs_rcdl_excc_amt || '0'),  // D+2 예수금(가수도정산금액): 매도대금 D+2 편입분 반영
+            // 없으면 undefined다(0이 아니다) — 위 optInt 주석 참고.
+            // JSON.stringify가 undefined 키를 떨어뜨려 소비처는 '필드 없음'을 본다.
+            deposit_d2: optInt(output2.prvs_rcdl_excc_amt),  // D+2 예수금(가수도정산금액): 매도대금 D+2 편입분 반영
             total_value: parseInt(output2.tot_evlu_amt || '0'),
             total_profit: parseInt(output2.evlu_amt_smtl_amt || '0'),
             profit_rate: parseFloat(output2.evlu_pftd_rt || '0'),

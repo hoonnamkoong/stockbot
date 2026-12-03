@@ -271,7 +271,10 @@ def test_no_sim_declares_the_shared_initial_cash():
     for path in glob.glob(os.path.join(ROOT, 'src', 'strategy', 'simulators', 'sim*.py')):
         with open(path, encoding='utf-8') as f:
             for i, line in enumerate(f, 1):
-                m = re.search(r'def __init__\(self, initial_cash=([0-9_]+)\)', line)
+                # `)`가 아니라 `[,)]`로 끝낸다 — 닫는 괄호까지 요구하면 인자를
+                # 하나만 더 붙여도(`initial_cash=3_000_000, state_dir=...`) 가드를
+                # 조용히 벗어난다. 2026-12-04에 드러났다.
+                m = re.search(r'def __init__\(self, initial_cash=([0-9_]+)\s*[,)]', line)
                 if m and int(m.group(1).replace('_', '')) == DEFAULT_INITIAL_CASH:
                     bad.append(f'{os.path.basename(path)}:{i}')
     assert not bad, (

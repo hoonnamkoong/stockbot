@@ -23,6 +23,10 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 import pytest
+import yaml
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+MANIFEST = os.path.join(ROOT, 'src', 'strategy', 'strategy_manifest.yaml')
 
 NAV = 3_000_000
 BIG_AMOUNT = 50_000_000_000
@@ -64,6 +68,27 @@ def test_sim4_1_daytrade_can_buy():
 
     assert len(b) == MAX_HOLDINGS
     assert b[0]['quantity'] == int(NAV * POSITION_WEIGHT / ZIGZAG[-1])
+
+
+def test_sim4_momentum_can_buy(tmp_path):
+    """심4(모멘텀)에 이 테스트가 **없었다** — 2026-12-04에 드러났다.
+
+    `_momentum()` 후보 메이커는 "심4-1 단타 / 심4 모멘텀"용으로 이미 있었는데
+    쓰는 쪽이 심4-1 하나뿐이었다. tradeable 6개 중 5개만 커버하면서, 정작
+    tradeable이 아닌 심6은 커버하고 있었다. 목록을 손으로 적은 결과다 —
+    아래 `test_tradeable_심은_전부_살_수_있는지_검사된다`가 그걸 막는다.
+
+    심4-1과 달리 순수 `decide_*` 함수가 없어 클래스를 돌린다.
+    """
+    from src.strategy.simulators.sim4_bull_momentum import BullMomentumSimulator
+    s = _sim(BullMomentumSimulator, tmp_path)
+    cands = [_momentum(i) for i in range(s.MAX_HOLDINGS + 3)]
+
+    s.run(cands, {c['code']: ZIGZAG[-1] for c in cands})
+
+    assert len(s.state['portfolio']) == s.MAX_HOLDINGS
+    held = s.state['portfolio'][cands[0]['code']]
+    assert held['quantity'] == int(NAV * s.POSITION_WEIGHT / ZIGZAG[-1])
 
 
 # ── 심5 레인지 (박스권 저점) ─────────────────────────────────────────
@@ -212,3 +237,55 @@ def test_sim10_sideways_does_not_buy(tmp_path, monkeypatch, regime6):
     s.run([inv] + [_momentum(i) for i in range(8)], {'114800': 1200})
 
     assert s.state['portfolio'] == {}
+
+
+# ── 커버리지 가드 (2026-12-04 추가) ──────────────────────────────────
+
+def _tradeable_modules():
+    """매니페스트에서 `tradeable: true`인 심의 모듈 leaf 이름."""
+    sims = yaml.safe_load(open(MANIFEST, encoding='utf-8'))['simulators']
+    return sorted(
+        s['module'].rsplit('.', 1)[-1]
+        for s in sims
+        if s.get('active', True) and s.get('tradeable')
+    )
+
+
+def test_tradeable_심은_전부_살_수_있는지_검사된다():
+    """이 파일의 심 목록은 **열거**였다 — 그래서 빠진 것을 여기서 찾는다.
+
+    2026-12-04 실측: tradeable 6개 중 `sim4_bull_momentum`에 테스트가 없었고,
+    정작 tradeable이 아닌 `sim6_bear_hedge`는 커버하고 있었다. 사람이 목록을
+    읽어 알아차리길 기대하는 구조였고, 그래서 몇 달을 살았다.
+
+    이제 매니페스트에서 거꾸로 찾는다 — 새 매매심을 넣으면 여기서 걸린다.
+    "어떤 후보를 줘도 못 사는 심"은 배포된 채 영원히 0건이 되고 로그에는
+    "주문 없음"으로만 보이므로, 그 공백이 조용한 쪽이다.
+
+    소스 스캔이라 주석에만 이름을 적어도 통과한다는 한계가 있다. 그 경우까지
+    막으려면 테스트 함수 이름 규약을 강제해야 하는데, 심마다 요구 입력이
+    달라(파일 상단 docstring 참고) 규약이 먼저 깨진다. 넓은 쪽으로 틀리는
+    대신 **빠진 것은 반드시 잡는다**.
+    """
+    with open(__file__, encoding='utf-8') as f:
+        src = f.read()
+    missing = [m for m in _tradeable_modules() if m not in src]
+    assert not missing, (
+        'tradeable 심에 "살 수 있나" 테스트가 없다: ' + ' · '.join(missing)
+        + '\n매니페스트에 tradeable: true로 넣었으면 이 파일에 테스트를 추가할 것. '
+          '구조적으로 못 사는 심은 로그에서 "신호가 없어 안 샀다"와 같은 모양이다.'
+    )
+
+
+def test_매니페스트에서_tradeable을_실제로_읽는다():
+    """위 테스트가 0건을 통과로 읽지 않게 한다.
+
+    `tradeable` 키 이름이 바뀌거나 매니페스트 구조가 바뀌면 `_tradeable_modules()`가
+    빈 목록을 돌려주고, 그러면 위 테스트는 **아무것도 검사하지 않으면서 초록**이 된다.
+    이 레포에서 반복해 당한 모양이다(글롭 0매치·전부 skip·수집 0건).
+    """
+    mods = _tradeable_modules()
+    assert len(mods) >= 5, (
+        f'tradeable 심이 {len(mods)}개로 읽혔다 — 매니페스트 구조나 키 이름이 '
+        f'바뀐 것으로 보인다. 읽힌 값: {mods}'
+    )

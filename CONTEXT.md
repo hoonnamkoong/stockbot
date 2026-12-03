@@ -476,8 +476,10 @@ flowchart TD
 진입점 44개 / **어느 경로로도 안 닿는 28개**.
 
 ◐ 28개 대부분은 `tmp_*`·`test_kis*`·`debug_*` 일회성 스크립트지만 큰 것 둘이 있다 —
-`scripts/scraper_legacy_v49.py`(868줄) · `src/research_scraper.py`(289줄). 추적되는
-죽은 백업 4개도 별도로 있다(`src/trade_executor.py.bak_20260402` 등).
+`scripts/scraper_legacy_v49.py`(868줄) · `src/research_scraper.py`(289줄).
+추적되는 `.bak` 백업은 **2026-12-04에 전부 삭제했다**(3개 — 이 줄이 `4개`라고
+적고 있었는데 실제로는 3개였다. 시크릿 리터럴은 없었고, 비용은 grep 거짓양성과
+`trade_executor`의 옛 사본을 현행으로 오독하는 것이었다).
 세 번째였던 `src/trade/gemini_trade.py`(252줄)는 2026-12-02에 삭제했다(§8-7).
 
 ### 5-1. 심 등록 구조

@@ -1,5 +1,6 @@
 
 import os
+import sys
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -47,7 +48,10 @@ def send_weekly_report():
             
     if not weekly_files:
         print("[Weekly Report] No files found for this week.")
-        return
+        return ("이번 주 입력 파일이 0개다. 원인 둘 — (1) 글롭이 레포 루트를 보는데 "
+                "파일은 data/에 있다 (2) 찾는 형식 trending_integrated_YYYYMMDD_HHMMSS.csv는 "
+                "2026-04-07 이후 생산되지 않는다(현재 writer는 _{YYYYMMDD_HH}.xlsx). "
+                "수리냐 폐기냐는 CONTEXT.md 「다음에 볼 곳」 항목 5")
 
     print(f"[Weekly Report] Found {len(weekly_files)} files: {weekly_files}")
 
@@ -64,7 +68,7 @@ def send_weekly_report():
             
     if not merged_data:
         print("[Weekly Report] Failed to merge data.")
-        return
+        return "주간 파일을 읽지 못했다 — 병합 결과가 비었다"
 
     final_df = pd.concat(merged_data, ignore_index=True)
     
@@ -81,7 +85,7 @@ def send_weekly_report():
     if not email_user or not email_pass:
         print("[Weekly Report] EMAIL_USER or EMAIL_PASS missing. Cannot send email.")
         print(f"PLEASE ADD SECRETS: EMAIL_USER (gmail address), EMAIL_PASS (App Password)")
-        return
+        return "EMAIL_USER/EMAIL_PASS 미설정 — 메일을 보낼 수 없다"
 
     msg = MIMEMultipart()
     msg['From'] = email_user
@@ -110,8 +114,18 @@ def send_weekly_report():
         server.send_message(msg)
         server.quit()
         print(f"[Weekly Report] Email sent successfully to {recipient}")
+        return None
     except Exception as e:
         print(f"[Weekly Report] Failed to send email: {e}")
+        return f"메일 전송 실패: {e}"
 
 if __name__ == "__main__":
-    send_weekly_report()
+    # 조용한 성공을 막는다. 아래 네 경로는 전부 "아무것도 안 하고 exit 0"이었고,
+    # 그래서 이 워크플로는 매주 금요일 **초록인 채로 리포트를 한 번도 안 만들었다**
+    # (2026-11-27 런 로그: `No files found for this week.`).
+    # 실패로 바꾸면 weekly_report.yml의 `Notify on failure`가 사람에게 알린다
+    # — 연속 실패당 1통이라 도배되지 않는다.
+    reason = send_weekly_report()
+    if reason:
+        print(f"[Weekly Report] 실패: {reason}", file=sys.stderr)
+        sys.exit(1)

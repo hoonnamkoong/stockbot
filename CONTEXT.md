@@ -828,7 +828,7 @@ shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`�
 
 ## 다음에 볼 곳 (우선순위)
 
-결함 1 · 미관측 2 · 결정 3 · 닫힘 1
+결함 0 · 미관측 2 · 결정 4 · 닫힘 1
 
 > 통 표시는 장식이 아니다. **세 통은 줄어드는 방식이 다르다** — `[결함]`은 고치면
 > 줄고, `[미관측]`은 실런이 증명해야 하며 배포할 때마다 **늘어나는 것이 정상**이고,
@@ -861,13 +861,38 @@ shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`�
      `tests/test_reservations_tripwire.py`는 main 스냅샷과 `if not reservations`
      가드만 본다(테스트를 네트워크에 의존시키지 않았다). 남은 결정은 경로를
      지울지(권장) 아니면 원장을 거치게 고칠지다. 지우면 지켜볼 대상도 사라진다.
-5. **[결정]** `weekly_report.yml`을 복원 스텝과 함께 살릴지 폐기할지
-   - 닫는 조건: 그 워크플로에 db-data clone/복원 스텝이 **한 줄도 없다**(2026-12-04
-     확인). 즉 지금은 산출물 없이 돈다. 복원 스텝을 넣어 살리거나 파일을 지우고
-     `config/data_freshness.yaml`에서 관련 항목을 빼면 닫힌다.
-6. **[결함]** `scraper.yml`이 db-data **전체 트리**를 받는다 — 예산 붕괴의 원형이
-   미수정이다. `trading.yml`은 PR #161로 sparse 전환됐는데 2분마다 도는 이쪽은 그대로다
-   - 증거: `.github/workflows/scraper.yml` 에 `/git clone --depth 1 --branch db-data/` 있음
+5. **[결정]** `weekly_report`를 수리할지 폐기할지 — **8개월간 초록인 채로 아무것도
+   만들지 않았다**(2026-12-04 확정)
+   - 닫는 조건: 사람이 수리/폐기를 정한다. 진단은 끝났다 — `weekly_report.yml`은
+     최근 15런 전부 success인데 2026-11-27 런 로그 마지막 줄이
+     `[Weekly Report] No files found for this week.`였다. 원인 둘이고 서로
+     독립이다. ① `src/weekly_reporter.py`의
+     `glob.glob("trending_integrated_*.csv")`가 **레포 루트**를 본다(파일은
+     `data/`에 있다) ② 찾는 형식 `trending_integrated_YYYYMMDD_HHMMSS.csv`는
+     **2026-04-07 이후 생산되지 않는다** — 현재 `src/strategy/record_writer.py`는
+     `_{YYYYMMDD_HH}.xlsx`·`_{YYYY-MM}.xlsx`·고정 `.csv`/`.xlsx`를 쓴다.
+     **입력이 사라진 건 아니다** — db-data 트리에 `trending_integrated` 경로가
+     1,225개 있다(`git/trees?recursive=1`, `truncated: false`). 형식과 경로가
+     갈린 것이다. 수리하려면 "주간 리포트가 지금 무엇을 읽어야 하나"를 먼저
+     정해야 해서 기계적 수정이 아니다. 복원 스텝(db-data clone)도 **한 줄도
+     없다**는 점은 별개로 남아 있다.
+     2026-12-04에 **침묵만 먼저 깼다** — 네 조기 종료 경로가 전부 이유를 돌려주고
+     `sys.exit(1)`로 끝난다. `tests/test_weekly_report_not_silent.py`가 되돌림을
+     막는다. 이제 금요일마다 빨강 + 텔레그램 1통이 온다(연속 실패당 1통).
+6. **[결정]** `scraper.yml`이 db-data **전체 트리**를 받는 것을 그대로 둘지 —
+   **측정해 보니 고장이 없다**(2026-12-04)
+   - 닫는 조건: 사람이 "둔다"로 닫으면 끝이다. 근거 실측 — `scraper.yml`은 최근
+     100런 **전부 성공**, 소요 241~343초, `timeout-minutes: 20`이라 여유가 14분
+     이상이다. `Fetch remote data` 40초 + `Deploy` 108초로 148초다. trading.yml은
+     3분 예산이라 같은 148초가 치명적이었지만(PR #161) **이쪽은 아니다.**
+     ⚠ 그리고 바꾸는 쪽이 위험하다 — trading의 배제 목록(`scripts/db_data_sparse.py`)을
+     그대로 쓰면 `post_titles_*`·`decisions_*`가 빠지는데, scraper는 그 둘을
+     **읽고-합치고-쓴다**(`src/data/post_archive.py`의 `_existing_nids` →
+     `append`). 복원 안 된 상태로 append하면 월별 아카이브가 당일분으로 덮이거나,
+     sparse의 skip-worktree에 먹혀 `git add .`가 변경을 **조용히 버린다.**
+     2026-08-05 심9-1 절단 사고와 같은 모양이다. 살릴 거면 scraper 전용 배제
+     집합(`minute_*`·`money_2*`·`sim12_diag_*`·`sim13_diag_*`만)을 따로 만들고,
+     그 집합이 scraper의 `cp` 소유권 배제 목록과 어긋나지 않는지 테스트로 묶을 것.
 7. **[닫힘]** TS 잔고가 예수금을 0으로 지어냈다 (2026-12-04) — 세 층이 같은 방향으로
    틀려 있었다: `kis-api.ts`의 `parseInt(dnca_tot_amt || '0')`,
    `real-account-summary.ts`의 `?? 0`, `TradeClient.tsx`의 `|| 0`. 어느 한 층만 봐도

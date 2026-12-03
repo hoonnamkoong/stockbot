@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-03 13:50:33",
+  "last_run": "2026-12-03 14:00:36",
   "current_regime": "BULL",
   "instant_regime": "BULL",
   "regime_confidence": null,
-  "bull_score": 57.3,
+  "bull_score": 57.5,
   "metrics": {
     "breadth_score": 75.0,
-    "momentum_score": 2.69,
+    "momentum_score": 2.81,
     "trend_strength": 20.3,
     "foreign_score": null,
     "volatility_score": null
@@ -948,6 +948,10 @@
       {
         "t": "13:00",
         "breadth": 81.0
+      },
+      {
+        "t": "14:00",
+        "breadth": 75.0
       }
     ],
     "predictions": [
@@ -1021,7 +1025,7 @@
         "type": "h1",
         "model": "naive",
         "value": 81.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "13:00",
@@ -1030,19 +1034,26 @@
         "model": "naive",
         "value": 81.0,
         "scored": false
+      },
+      {
+        "made_at": "14:00",
+        "target": "15:00",
+        "type": "h1",
+        "model": "naive",
+        "value": 75.0,
+        "scored": false
+      },
+      {
+        "made_at": "14:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "naive",
+        "value": 75.0,
+        "scored": false
       }
     ]
   },
   "intraday_score_log": [
-    {
-      "date": "2026-08-04",
-      "type": "h1",
-      "made_at": "12:00",
-      "target": "13:00",
-      "pred": 40.0,
-      "actual": 60.0,
-      "gap": -20.0
-    },
     {
       "date": "2026-08-04",
       "type": "h1",
@@ -12958,6 +12969,16 @@
       "pred": 80.0,
       "actual": 81.0,
       "gap": -1.0
+    },
+    {
+      "date": "2026-12-03",
+      "type": "h1",
+      "made_at": "13:00",
+      "model": "naive",
+      "target": "14:00",
+      "pred": 81.0,
+      "actual": 75.0,
+      "gap": 6.0
     }
   ],
   "regime6_state": {
@@ -12982,9 +13003,9 @@
       "metrics": {
         "D": 1.0959595959595958,
         "ab20": 79.79797979797979,
-        "ret10": 0.0945552715143172,
-        "vol10": 3.5341127311088014,
-        "ret1": 0.035602723343887414
+        "ret10": 0.09506819677094236,
+        "vol10": 3.5381059067420484,
+        "ret1": 0.03608802253932972
       }
     }
   },
@@ -12997,11 +13018,11 @@
   "regime6_metrics": {
     "D": 1.096,
     "ab20": 79.8,
-    "ret10": 9.46,
-    "vol10": 3.534,
+    "ret10": 9.51,
+    "vol10": 3.538,
     "raw_level": 2,
     "source": "live",
-    "judged_at": "2026-12-03 13:50:33",
+    "judged_at": "2026-12-03 14:00:36",
     "reason": null
   }
 }

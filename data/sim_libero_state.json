@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-04 09:42:34",
+  "last_run": "2026-12-04 09:50:03",
   "current_regime": "BULL",
   "instant_regime": null,
   "regime_confidence": null,
-  "bull_score": 40.5,
+  "bull_score": 39.1,
   "metrics": {
-    "breadth_score": 37.0,
-    "momentum_score": -0.57,
+    "breadth_score": 34.0,
+    "momentum_score": -0.7,
     "trend_strength": 36.8,
     "foreign_score": null,
     "volatility_score": null
@@ -12930,7 +12930,7 @@
     "vol10": 3.596,
     "raw_level": null,
     "source": "prev_confirmed:2026-12-03",
-    "judged_at": "2026-12-04 09:42:34",
+    "judged_at": "2026-12-04 09:50:03",
     "reason": "before 10:00: previous confirmed kept"
   }
 }

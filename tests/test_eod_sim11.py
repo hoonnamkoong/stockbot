@@ -196,6 +196,20 @@ def test_watchlist_is_stamped_with_next_session_not_batch_day(tmp_path, monkeypa
     from src.strategy.simulators import sim11_minervini as m
 
     monkeypatch.setattr(m, 'WATCHLIST_PATH', str(tmp_path / 'wl.json'))
+    # `codes_and_names_from_ohlcv`는 `sim11_universe`의 **폴백**이다 — 네이버
+    # 조회가 실패했을 때만 쓰인다. 이것만 패치하면 조회가 성공하는 시간대에는
+    # 테스트가 **실제 네이버 응답**에 걸린다. 2026-12-04 08:55 KST(개장 직전)에
+    # 실제로 그렇게 깨졌다 — 네이버가 그 창에서 `volume`·`amount`를 None으로
+    # 비우고(`price`는 남는다), 400종목 전부가 거래대금 필터에 걸려 유니버스가
+    # 0건이 됐다. 그래서 유니버스 자체를 패치한다.
+    #
+    # (운영은 안전하다 — EOD 창은 16:00~23:00이고 늦은 배달은 익일 00~05시인데,
+    #  그 시간엔 전일 집계가 살아 있어 실제 런들이 272~296종목을 통과시켰다.
+    #  비는 건 08시대 개장 직전뿐이고 EOD는 그때 돌지 않는다.)
+    #
+    # conftest.py는 텔레그램과 외부 **POST**를 막지만 **GET은 막지 않는다** —
+    # 그래서 이 구멍이 가능했다. CONTEXT.md 「다음에 볼 곳」에 항목으로 올렸다.
+    monkeypatch.setattr(r, 'sim11_universe', lambda *a, **kw: [('005930', '삼성전자')])
     monkeypatch.setattr(r, 'codes_and_names_from_ohlcv', lambda p: [('005930', '삼성전자')])
     monkeypatch.setattr(r, 'candidates_from_kis_live', lambda pairs, kis, log=None, **kw: [
         {'code': '005930', 'name': '삼성전자'}])

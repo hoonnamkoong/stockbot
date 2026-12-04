@@ -62,7 +62,6 @@ def test_keeps_base_files():
     files = _files()
     assert 'sync_state.json' in files
     assert 'consecutive_registry.json' in files
-    assert 'reservations.json' in files
 
 
 def test_no_duplicates():

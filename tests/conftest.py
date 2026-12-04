@@ -113,26 +113,57 @@ def _no_real_kis_provider(monkeypatch):
 class _NetBlocked(Exception):
     """차단 사유를 알아볼 수 있게 전용 예외로 올린다.
 
-    ⚠ **한계: 이 예외는 `src/core/net.py`의 `request()`에 먹힌다.** 그 함수에는
-    `except Exception`이 있어서 조회 실패를 흡수하고 `None`을 돌려준다. 그래서
-    `net.get`을 쓰는 테스트는 차단을 **"평범한 조회 실패"로** 보고 폴백 경로를
-    탄다 — 네트워크가 안 나가는 것(결정성)은 보장되지만, "실제 경로를 검사한다고
-    믿는데 폴백만 도는" 상태는 막지 못한다. `sim11_universe`가 바로 그 구조다.
+    평범한 `Exception`이다. 올라가는 길에 **먹힌다** — `src/core/net.py`의
+    `request()`와 `KISDataProvider._init_auth`가 각자 `except Exception`으로
+    조회 실패를 흡수한다(2026-12-04 실측: 흡수 지점이 하나가 아니었다).
 
-    **`BaseException`으로 파생시키면 그 구멍이 막힌다. 그런데 재 봤더니
-    기존 테스트 35건이 깨진다** — 그 테스트들은 `net`이 조용히 실패를 돌려주는
-    것을 전제로 성능저하 경로를 검사한다(2026-12-04 실측). 35건을 한꺼번에
-    바꾸는 것이 더 위험해서 Exception 쪽을 골랐다.
+    `BaseException`으로 파생시켜 그 구멍을 막아 봤고 **기각했다.** pytest의
+    출력 캡처가 같이 깨진다 — `ValueError: I/O operation on closed file`이 뜨고
+    실패 보고 자체를 못 만든다. 정리 코드는 `except Exception`을 잡는 것이
+    정상이고, 그 위를 뚫는 예외는 테스트 러너를 망가뜨린다.
 
-    남은 공백은 `CONTEXT.md` 「다음에 볼 곳」에 항목으로 올렸다 — 조용히 두지
-    않는다. 이 한계는 행동 테스트(`tests/test_network_blocked_in_tests.py`)가
-    `net.get`을 실제로 불러 보고서야 드러났다. fixture가 있다는 선언만
-    검사했으면 못 봤다.
+    그래서 제어흐름이 아니라 **계측**으로 막는다 — 아래 `_no_real_http_get`이
+    차단된 호출을 세고, 테스트가 끝날 때 하나라도 있으면 그 테스트를 실패시킨다.
+    먹히든 안 먹히든 **차단이 일어났다는 사실 자체가 보고된다.**
     """
+
+
+# 이번 테스트에서 차단된 호출들. teardown에서 읽고 비운다.
+_BLOCKED_CALLS: list[str] = []
+
+
+@pytest.fixture(autouse=True)
+def _no_real_kis_auth(request, monkeypatch):
+    """`KISDataProvider()` 생성자가 실제 토큰을 받아오려는 것을 막는다.
+
+    생성자는 `_init_auth()`를 부르고 그 안이 `get_access_token()`(실 HTTP)이다.
+    실패하면 자체 `except Exception`이 먹고 print만 한다 — 그래서 토큰 없는
+    공급자가 조용히 만들어졌다. 디스크 캐시·랭크 캐시 테스트 33건이 전부 이
+    경로를 타고 있었다(검사 대상은 `_get`을 패치해 둬서 결과는 맞았다).
+
+    가짜 토큰을 넣어 **차단이 아예 일어나지 않게** 한다. 실제 토큰 경로를
+    검사하려는 테스트는 `@pytest.mark.allow_net`을 붙이거나 직접 덮어쓴다.
+    """
+    if request.node.get_closest_marker('allow_net'):
+        return
+
+    # 패치 지점은 **소비자**(`_init_auth`)다. `src.trade.auth.get_access_token`을
+    # 직접 덮으면 그 함수 자체를 검사하는 `test_auth_delegates_token_issue.py`가
+    # 제 가짜를 보게 된다 — 가드가 검사 대상을 가리는 꼴이다.
+    def _fake_init_auth(self):
+        self._token = 'TEST-TOKEN-NOT-REAL'
+        self._base_url = 'https://test.invalid'
+        self._app_key = os.environ.get('KIS_APP_KEY', '').strip()
+        self._app_secret = os.environ.get('KIS_APP_SECRET', '').strip()
+
+    monkeypatch.setattr(
+        'src.trade.kis_data_provider.KISDataProvider._init_auth',
+        _fake_init_auth, raising=False)
+
 
 @pytest.fixture(autouse=True)
 def _no_real_http_get(request, monkeypatch):
-    """테스트에서 **나가는 모든 HTTP**를 막는다.
+    """테스트에서 **나가는 모든 HTTP**를 막고, 막힌 사실을 테스트 실패로 올린다.
 
     2026-12-04까지 이 레포의 차단은 반쪽이었다 — 위 `_no_real_http_post`는
     텔레그램 관문(`src.core.notify._post`) 하나만 막고, **조회(GET)는 열려
@@ -147,20 +178,28 @@ def _no_real_http_get(request, monkeypatch):
     있다. 둘 다 결국 이 메서드를 지나므로 **여기 하나만 막으면 전부 걸린다.**
     `requests.get`만 패치하면 `Session`을 직접 만든 경로가 빠져나간다.
 
-    도입 전에 **세어 봤다** — 이 fixture를 켠 채 전체를 돌려 2910건이 그대로
-    통과했다. 즉 지금 스위트에 실시간 네트워크 의존은 0건이고, 전면 차단이
-    기존 테스트를 깨뜨리지 않는다. ("어떤 테스트가 의존하는지 모르니 위험하다"는
-    걱정을 측정으로 지웠다.)
+    **막는 것만으로는 부족하다.** 올린 예외가 중간에서 먹히면(위 `_NetBlocked`
+    독스트링) 테스트는 폴백을 타고 초록으로 끝난다 — 네트워크가 안 나간 것은
+    보장되지만 "실제 경로를 검사한다고 믿는데 폴백만 도는" 상태가 남는다.
+    그래서 차단을 **세고, 하나라도 있으면 teardown에서 실패시킨다.** 흡수
+    지점을 전부 찾아 고치는 것(불가능에 가깝다)이 아니라 흡수돼도 보고되게
+    하는 쪽을 골랐다.
 
-    빠져나갈 문: `@pytest.mark.allow_net`. 명시적으로 붙인 테스트만 통과한다 —
-    외부에 나가는 테스트는 **눈에 보여야** 하고, 기본은 막는 쪽이다.
+    빠져나갈 문 둘:
+      - `@pytest.mark.allow_net` — 정말 외부에 나간다(차단 자체를 안 건다).
+      - `@pytest.mark.expects_blocked_net` — 차단이 일어나도 된다. 조회 실패
+        경로를 일부러 검사하거나, 검사 대상과 무관한 부수 호출인 경우.
+        **붙일 때 이유를 독스트링에 적을 것** — 이 표식이 흔해지면 가드가
+        죽는다.
     """
     if request.node.get_closest_marker('allow_net'):
+        yield
         return
 
     import requests.sessions
 
     def _blocked(self, method, url, *a, **kw):
+        _BLOCKED_CALLS.append(f'{method} {url}')
         raise _NetBlocked(
             f'테스트에서 외부 HTTP 차단: {method} {url}\n'
             '테스트가 실제 네트워크에 걸리면 외부 상태에 따라 깨진다. '
@@ -171,3 +210,21 @@ def _no_real_http_get(request, monkeypatch):
         )
 
     monkeypatch.setattr(requests.sessions.Session, 'request', _blocked)
+    _BLOCKED_CALLS.clear()
+    try:
+        yield
+    finally:
+        blocked = list(_BLOCKED_CALLS)
+        _BLOCKED_CALLS.clear()
+
+    if blocked and not request.node.get_closest_marker('expects_blocked_net'):
+        shown = '\n  '.join(dict.fromkeys(blocked))
+        pytest.fail(
+            f'이 테스트가 외부 HTTP를 {len(blocked)}번 시도했다(차단됨):\n'
+            f'  {shown}\n'
+            '차단 예외는 중간의 `except Exception`에 먹혀서 테스트는 폴백 경로를 '
+            '타고 초록으로 끝났다 — 검사하려던 경로가 아니다.\n'
+            '고치는 법: 실제로 부르는 함수를 monkeypatch한다. 차단이 일어나도 '
+            '되는 테스트면 `@pytest.mark.expects_blocked_net`을 붙이고 이유를 '
+            '독스트링에 적는다.',
+            pytrace=False)

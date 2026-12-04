@@ -105,7 +105,6 @@ class StorageManager:
         for sim in get_sim_registry(include_analyzers=True):
             base_files.append(sim['state_file'])
             base_files.append(sim['csv_file'])
-        base_files.append('reservations.json')
         # trade_history_real.csv는 여기 없다 — db-data에 올라가지 않는 비공개 파일이고
         # (scraper.yml 배포 스텝이 명시적으로 제외), 이제는 주문 낸 프로세스가 GitHub
         # API로 직접 쓴다(src/trade/secret_store.py). 부르면 매 사이클 404였다.

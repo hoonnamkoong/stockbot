@@ -119,6 +119,8 @@ test('보안 헤더가 모든 경로에 붙는다', () => {
 //
 // 2026-09-10 감사에서 나온 것: 잠금이 `/api/trade/program`에만 있었고
 // **실주문을 내는 `/api/trade/order`와 `/api/trade/reservation`에는 없었다.**
+// (`/api/trade/reservation`은 2026-12-04에 삭제됐다 — 원장 락·pending·
+// realized_pnl을 아무것도 거치지 않는 실주문 경로였고, 쓰는 데가 없었다.)
 // 같은 4자리 PIN을 같은 방식으로 검사하는데 방어는 하나뿐이었다는 뜻이고,
 // 세션 하나만 있으면 평균 5,000회로 실계좌 주문에 닿았다.
 //
@@ -128,7 +130,6 @@ test('보안 헤더가 모든 경로에 붙는다', () => {
 const PIN_ROUTES = [
     'src/app/api/trade/order/route.ts',
     'src/app/api/trade/program/route.ts',
-    'src/app/api/trade/reservation/route.ts',
 ];
 
 test('TRADE_PIN을 검사하는 라우트를 전부 알고 있다', () => {

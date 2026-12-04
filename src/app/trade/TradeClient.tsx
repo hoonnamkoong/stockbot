@@ -576,10 +576,11 @@ function TradeContent() {
     }
 
     function renderTrading() {
-        // 예약 주문 UI는 2026-09 보안 검토로 제거했다 — 저장은 됐지만 집행 워크플로가
-        // 없어(src/trade_executor.py를 부르는 곳이 돌지 않는 legacy 스크립트뿐)
-        // "예약해 뒀다"는 착각만 만들었다. API(/api/trade/reservation)와
-        // data/reservations.json은 나중에 배선할 수 있게 남겨 둔다.
+        // 예약 주문 UI는 2026-09 보안 검토로 제거했다. 2026-12-04에 뒷단까지 전부
+        // 지웠다 — 라우트 둘(/api/trade/reservation · /api/trade/schedule),
+        // trade_executor의 집행 루프, data/reservations.json 배선. 그 경로는 원장
+        // 락·pending·realized_pnl을 하나도 거치지 않고 실주문을 냈다.
+        // (QuickOrderModal.tsx의 같은 자리에 왜 지웠는지가 더 길게 적혀 있다.)
         return (
             <Paper p="md" withBorder radius="md">
                 <Title order={4} mb="md">Place Order</Title>

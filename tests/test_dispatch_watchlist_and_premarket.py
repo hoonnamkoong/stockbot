@@ -18,7 +18,6 @@ import pytest
 
 from scripts import dispatch_premarket_data as pm
 from scripts import dispatch_us_eod_watchlist as wl
-from scripts import dispatch_weekly_report as wr
 
 _KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -32,8 +31,6 @@ def _utc_of(y, mo, d, h, mi):
 CASES = [
     pytest.param(wl, 'dispatch_us_eod_watchlist', _utc_of(2026, 9, 1, 7, 30), id='watchlist'),
     pytest.param(pm, 'dispatch_premarket_data', _utc_of(2026, 9, 1, 7, 30), id='premarket'),
-    # 주간 리포트는 금요일 18:00~23:00 KST 창이다(2026-09-04는 금).
-    pytest.param(wr, 'dispatch_weekly_report', _utc_of(2026, 9, 4, 18, 30), id='weekly'),
 ]
 
 
@@ -88,9 +85,12 @@ def test_어제_런은_오늘_치가_아니다(mod, fn, now):
     post.assert_called_once()
 
 
-def test_세_스크립트가_서로_다른_워크플로를_부른다():
-    """복사해 만들었으므로 워크플로 이름을 안 바꾸는 실수가 가장 흔하다."""
+def test_두_스크립트가_서로_다른_워크플로를_부른다():
+    """복사해 만들었으므로 워크플로 이름을 안 바꾸는 실수가 가장 흔하다.
+
+    셋이었다 — `dispatch_weekly_report`는 2026-12-04에 주간 리포트와 함께
+    지웠다(8개월간 초록인 채 리포트를 한 번도 안 만들었다).
+    """
     assert wl._WORKFLOW == 'us_eod_watchlist.yml'
     assert pm._WORKFLOW == 'premarket_data.yml'
-    assert wr._WORKFLOW == 'weekly_report.yml'
-    assert len({wl._WORKFLOW, pm._WORKFLOW, wr._WORKFLOW}) == 3
+    assert len({wl._WORKFLOW, pm._WORKFLOW}) == 2

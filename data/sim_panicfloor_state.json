@@ -10,28 +10,28 @@
   ],
   "daily_trades": [],
   "cooldown_codes": {},
-  "stage": "정상",
-  "stage_since": "2026-11-06",
+  "stage": "관찰",
+  "stage_since": "2026-12-04",
   "metrics": {
-    "asof": "2026-12-03",
+    "asof": "2026-12-04",
     "ready": true,
-    "epu_month": "2026-11",
-    "epu_level": 287.39,
-    "epu_obs": 29,
-    "epu_month_partial": false,
-    "epu_12m_pct": 13.6,
-    "epu_z": 0.52,
+    "epu_month": "2026-12",
+    "epu_level": 635.7,
+    "epu_obs": 2,
+    "epu_month_partial": true,
+    "epu_12m_pct": 98.4,
+    "epu_z": 3.27,
     "stress_month": "2026-11",
     "stress_level": -0.39,
     "stress_obs": 4,
     "stress_z": 1.31,
     "aux_유가WTI_yoy": 49.6,
     "aux_원달러_yoy": -8.1,
-    "aux_곡선10_2": 0.21,
+    "aux_곡선10_2": 0.22,
     "errors": []
   },
-  "reason": "EPU 분위 14 · 스트레스 z=+1.31 · EPU z=+0.52",
-  "checked_at": "2026-12-03 17:49:50",
+  "reason": "EPU 12개월 변화 상위 2% (분위 98)",
+  "checked_at": "2026-12-04 16:06:50",
   "raw_stats": {
     "cash": 0,
     "total_asset": 0,
@@ -72,6 +72,11 @@
       "date": "2026-11-06",
       "stage": "정상",
       "reason": "EPU 분위 66 · 스트레스 z=+0.45 · EPU z=+1.25"
+    },
+    {
+      "date": "2026-12-04",
+      "stage": "관찰",
+      "reason": "EPU 12개월 변화 상위 2% (분위 98)"
     }
   ]
 }

@@ -118,10 +118,16 @@ export default function QuickOrderModal({ opened, onClose, initialCode, initialN
                 </Notification>
             )}
 
-            {/* 예약 주문 탭은 2026-09 보안 검토로 제거했다 — 저장은 되지만 집행 워크플로가
-                없어(src/trade_executor.py를 부르는 곳이 전혀 돌지 않는 legacy 스크립트뿐)
-                "예약해 뒀다"는 착각만 만들었다. API(/api/trade/reservation)와
-                data/reservations.json은 나중에 배선할 수 있게 남겨 둔다. */}
+            {/* 예약 주문 탭은 2026-09 보안 검토로 제거했다 — "예약해 뒀다"는 착각만
+                만들었다. 2026-12-04에 뒷단까지 전부 지웠다: /api/trade/reservation ·
+                /api/trade/schedule · trade_executor의 집행 루프 · data/reservations.json.
+                경로가 원장 락·pending·realized_pnl을 하나도 거치지 않고 KIS에 실주문을
+                냈고, 막고 있던 것은 입력이 빈 배열이라는 사실 하나뿐이었다.
+
+                그때 이 주석이 "부르는 곳이 전혀 돌지 않는 legacy 스크립트뿐"이라고
+                적어 둔 것은 **틀렸다** — src/pipeline/workers/notifier.py가 장중 매
+                사이클 trade_executor.main()을 부르고 있었다. 잠들어 보이게 만든 것이
+                코드가 아니라 이 문장이었다. */}
             {!pinStage ? (
                 <Stack>
                     <Group grow>

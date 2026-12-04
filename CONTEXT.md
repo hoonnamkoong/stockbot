@@ -106,7 +106,7 @@ flowchart TD
     Gate -.->|"평일 09:15~15:50<br/>분%30 &lt; 2 · 부수"| HB["heartbeat_watch.yml"]
 
     Trading -->|"trade_loop.py:156<br/>10분 격자"| Scraper["scraper.yml<br/>스크래핑 · LLM · 전 심"]
-    Trading -->|"Wake 스텝<br/>전부 continue-on-error"| Wake["us_trading · eod_data<br/>us_eod_watchlist · premarket_data<br/>weekly_report · data_audit"]
+    Trading -->|"Wake 스텝<br/>전부 continue-on-error"| Wake["us_trading · eod_data<br/>us_eod_watchlist · premarket_data<br/>data_audit"]
 
     KisTs["kis-api.ts:242<br/>토큰 오류 시"] -->|"repository_dispatch"| Token
     GhCron["GitHub cron<br/>10개 워크플로"] -.->|"고빈도 85~95% 드롭<br/>저빈도 4~18h 지연"| Wake
@@ -130,7 +130,8 @@ flowchart TD
   볼트 기억 `heartbeat-watches-once-a-day`의 14.3%도 또 다른 분모다. **숫자를 비교하기 전에
   분모가 같은지 확인할 것.** 측정 창도 적어야 한다 — cron 지연은 기간마다 달라진다.
 - ◐ **늦게 온 cron은 중복 실행이 된다.** 워크플로에 "오늘 이미 돌았나" 게이트가 없어
-  `eod`·`premarket`·`us_eod`·`weekly`가 정시 dispatch와 늦은 cron으로 **둘 다** 돈다.
+  `eod`·`premarket`·`us_eod`가 정시 dispatch와 늦은 cron으로 **둘 다** 돈다.
+  (`weekly`도 그랬는데 2026-12-04에 주간 리포트와 함께 폐기됐다.)
 - ◐ **`trading.yml`은 자기 꼬리를 밟는다.** 잡이 126~158초인데 틱이 120초다. 새 틱이
   대기 런을 대체해 취소한다 — 취소된 런은 잡이 0개여서 **실패 알림이 구조적으로 불가능**하다.
   세션 취소율 실측: 11-26 **99%**, 11-24 48%, 12-01 9.8%.
@@ -152,7 +153,6 @@ flowchart TD
 | `data_audit` | trading 09:00 | 없음 | 10분 | ≤104초 | 70/70 성공 |
 | `data_audit_backup` | cron | 평일 13:00 | 5분 | ≤16초 | 실측 도착 21~23시 |
 | `dart_fundamentals` | cron | 분기 17일 05:00 | 120분 | **7,257초** | ⚠ 4/4 타임아웃 취소 |
-| `weekly_report` | trading | 금 18:00 | **없음** | 33~44초 | ✅ **무동작**(§8-3) |
 | `monthly_archive` | cron | 매월 2일 05:00 | 30분 | 39초 | 미발화 감시 없음 |
 | `db_data_truncate` | cron | 매월 2일 18:00 | 20분 | ≤241초 | force-push |
 | `tests` | push·PR | 없음 | **없음** | ≤504초 | CI |
@@ -220,19 +220,24 @@ flowchart TD
 |---|---|---|
 | **C1** | `trading.yml` → `trade_loop.py:569` → `trading_cycle.py:125` → `program_trader.py:1050` | ✅ 경유 |
 | **C3** | `scraper.yml` → `scraper.py:31` → `orchestrator.py:207` → `trade_engine.py:322`(페이퍼) → `:329`(실전, **`fetch_prices` 미전달**) | ✅ 경유 |
-| **C4** | `scraper.yml` → `orchestrator.py:231` → `notifier.py:61` → `:157` → `trade_executor.py:295 main` → `:369` | ⚠ **원장 락·pending·realized_pnl 전부 미경유** |
+| ~~**C4**~~ | ~~`scraper.yml` → `notifier.py:61` → `trade_executor.main`~~ | ✅ **2026-12-04 삭제** — 아래 |
 
-✅ **C4는 살아 있다.** 조사 중 두 에이전트가 이 점에서 갈렸고(한쪽은 "UI 제거됨, 휴면"),
-직접 확인한 결과는 다음과 같다 — `notifier.py:59-61`이 `if self.ctx.is_market_hours():
-self._run_trade_executor()`이고, `:157`이 `trade_executor.main()`을 부른다.
-`orchestrator.py` Stage 4는 `NotifierWorker(...).run(...)`을 무조건 부른다.
-**즉 장중 매 스크래퍼 사이클이 `data/reservations.json`을 읽어 실주문을 낼 수 있다.**
-UI가 제거된 것(`TradeClient.tsx:558`)은 입구 하나가 닫힌 것일 뿐이고,
-`POST /api/trade/reservation`이 db-data에 그 파일을 쓸 수 있다.
-✅ 2026-12-04 확인: main·db-data 양쪽 사본이 모두 `[]`다 — C4는 **지금 주문을 내지
-않는다.** 단 런이 읽는 값은 db-data 사본이고(`scraper.yml:85`가 `data/`를 통째로
-덮어쓴다) **그 값을 지켜보는 장치는 없다.** 트립와이어는
-`tests/test_reservations_tripwire.py`에 있으나 main 스냅샷까지만 본다.
+✅ **C4는 2026-12-04에 삭제됐다.** 그전까지는 살아 있었다 — 조사 중 두 에이전트가
+이 점에서 갈렸는데(한쪽은 "UI 제거됨, 휴면") 직접 확인한 결과
+`notifier.py:59-61`이 `if self.ctx.is_market_hours(): self._run_trade_executor()`이고
+`:157`이 `trade_executor.main()`을 불렀다. **장중 매 스크래퍼 사이클이
+`data/reservations.json`을 읽어 실주문을 낼 수 있었다.** 막고 있던 것은 그 파일이
+`[]`라는 사실 하나뿐이었다(main·db-data 양쪽 확인, 2바이트).
+
+그래서 지웠다. `/api/trade/reservation`·`/api/trade/schedule` 라우트,
+`trade_executor`의 집행 루프와 `main()`, `load/save_reservations`,
+`storage_manager`의 복원 배선, `scraper.yml`의 기본 파일 생성, 트립와이어 테스트가
+전부 사라졌다. **남은 실주문 사슬은 C1·C2·C3 셋이다.**
+
+⚠ 지우면서 **UI 주석이 틀린 말을 하고 있었던 것**이 드러났다. `QuickOrderModal.tsx`와
+`TradeClient.tsx`가 "부르는 곳이 전혀 돌지 않는 legacy 스크립트뿐"이라고 적어
+뒀는데 `notifier.py`가 매 사이클 불렀다. **경로를 잠들어 보이게 만든 것은 코드가
+아니라 그 문장이었다.**
 
 ### 3-3. 가격 피드가 넷이다
 
@@ -240,7 +245,7 @@ UI가 제거된 것(`TradeClient.tsx:558`)은 입구 하나가 닫힌 것일 뿐
 
 | | 무엇 | 소유 |
 |---|---|---|
-| F1 | 후보 `price` 필드 | 유니버스 생성 (`_enrich_universe`) |
+| F1 | 후보 `price` 필드 | 유니버스 생성 (`_enrich_universe`) — **KIS 우선·네이버 폴백**, 아래 3-3 F1 절 |
 | F2 | 네이버 `closePrice` | `trade_engine.py:1146` → `naver_api.py:270` |
 | F3 | KIS `inquire-price` FHKST01010100 | `kis_data_provider.py:775` (엔드포인트·TR `:795-796`) |
 | F4 | KIS **잔고 `prpr`** TTTC8434R | `trade/balance.py:29` |
@@ -251,6 +256,37 @@ UI가 제거된 것(`TradeClient.tsx:558`)은 입구 하나가 닫힌 것일 뿐
 - ◐ **C3 페이퍼 `F1→F2`(네이버) vs C3 실전 `F1→F4`(잔고) → 갈린다.** 추측이 아니다 —
   `tests/test_one_price_stream.py:146`이 "`fetch_prices`를 안 넘기는 호출부는 기존 동작"이라
   적고 반환 타입만 단언한다. **파리티가 적용되지 않은 유일한 실주문 경로이고, 심1(버즈 필요)이 그 경로를 쓴다.**
+
+#### F1의 실체 — `_enrich_universe`가 읽는 외부 입력 (2026-12-04 전수)
+
+✅ `trade_engine.py:732-955`(224줄)을 읽었다. **페이퍼와 실전이 같이 쓰는 함수다**
+(주석 두 곳이 파리티를 명시한다). 종목당 네이버 1콜 + KIS 최대 3콜.
+
+| 입력 | 호출 | 채우는 필드 |
+|---|---|---|
+| 네이버 `trend?pageSize=25` | `naver_api.investor_trend` (10스레드) | `price_history`(25행)·`hist_fp`·`foreign_rate`·`foreign_change`·`frgn_net_20d`·`orgn_net_20d`·`amount_ma20`·`frgn_hold_chg_5d`, 그리고 **`price`가 비었을 때만** `price`·`current_price` |
+| KIS `inquire-price` FHKST01010100 | `kis.get_price_quote` | `per`·`pbr`·`sector_name`·`amount`·`change_rate`·`w52_hgpr`·`w52_lwpr`·`open_price`·`day_high`·`day_low`·`prev_close`, 그리고 `_needs_live_price`면 `price`·`current_price` |
+| KIS 체결강도 | `kis.get_tick_power` | `tick_power` |
+| KIS 투자자 추정 | `kis.get_investor_trend_estimate` | `frgn_fake_ntby_qty`·`orgn_fake_ntby_qty` |
+| DART 재무 **캐시** | `dart_fundamentals.apply` | `per_ttm`·`pbr_ttm`·심11 성장률 — **API를 부르지 않는다**(분기당 한 번만 바뀐다) |
+
+가격 덮어쓰기 순서가 핵심이다. 네이버 `trend`는 **일봉**이라 장중에 전일 종가에서
+박제되고, 2026-08-04에 그 값이 KIS 라이브가를 덮어써 실전 계좌가 하루 종일 매수
+0건이었다(`check_buy_drift`가 계속 차단). 지금은 `_needs_live_price` 표식으로
+**유니버스가 `price`를 안 준 종목만** 네이버 값을 임시로 쓰고, 뒤의 `enrich_kis`가
+KIS 실시간가로 덮는다. 즉 **F1은 단일 피드가 아니라 "KIS 우선, 네이버 폴백"이다.**
+
+유량제한은 `_pace`가 **전역 직렬 0.1초**로 묶는다(스레드 10과 무관). 종목당 최대
+3콜이므로 종목당 최대 0.3초가 상수처럼 붙는다 — 예산 붕괴 조사에서 나온 "종목당
+0.35초"가 이 숫자다. KIS 한도는 초당 20건인데 50% 여유를 둔 값이고, 08-19에 풀을
+89종목으로 합치자 종목당 0~3.4%가 quote 전체 결손(가짜 실패)으로 삼켜졌던 실측이
+근거다.
+
+⚠ **조회 실패가 조용하다.** KIS 3콜이 전부 `except Exception: pass`이고 로그가
+없다. 값을 0으로 지어내지 않는 것은 맞다(세 블록 모두 "값이 있을 때만 붙인다") —
+그래서 하류 심이 '측정 불가'로 거른다. 그런데 **몇 종목이 왜 결손인지는 어디에도
+안 남는다.** 08-19의 0~3.4%를 알아낸 것도 별도 조사였다. 「다음에 볼 곳」 항목으로
+올렸다.
 
 ### 3-4. `peak_price`는 저장소가 두 벌이다 — 피드보다 더 근본
 
@@ -346,7 +382,6 @@ flowchart TD
 | 경로 | writer | 판정 |
 |---|---|---|
 | `sim_us{1..4}*_state.json` · `trade_history_sim_us*.csv` | `us_trading.yml` 배포 + `reset-us/route.ts` | ✅ 위반 가능 → **2026-12-02 가드 배선됨** |
-| `data/reservations.json` | `trade/reservation/route.ts:82,149` + scraper 벌크(제외 없음) + `trade_executor.py:99` | ◐ 위반 가능. ⚠ **집행 엔진은 살아 있다** — `notifier.py:60-61`이 장중마다 `trade_executor.main()`을 부르고 `orchestrator.py:231`에 등록돼 있다. 지금 무동작인 이유는 파일이 `[]`인 것뿐이고(main·db-data 양쪽 확인), 그 경로는 원장 락·pending·`realized_pnl`을 거치지 않는다 |
 | ~~`data/portfolio_virtual.json`~~ | — | **2026-12-03 삭제(PR #180)** — 파일·writer 분기·reader 전부 없다 |
 | `latest_stocks.json` · `status.json` | `record_writer.py:141,182,187` + `storage_manager.py:414-426` | ◐ 순차 중복, 뒤가 이김 |
 | `alert_dedup.json` | trading · scraper · us_trading 셋 | 의도(키별 병합) |
@@ -408,8 +443,8 @@ flowchart TD
 
 ◐ `program_trading.json`(TS 단독 writer, 파이썬은 읽기만 — `program_trader.py:120`) ·
 `history.json`(TS 쓰기 → 파이썬이 읽어 정산 `:1780`) · 리셋 시 db-data 심 state·csv +
-`sim_reset_epoch.json`(`reset/route.ts:34-40` 원자 커밋) · `reservations.json` ·
-잠금 파일 2종. (`portfolio_virtual.json`은 2026-12-03 삭제)
+`sim_reset_epoch.json`(`reset/route.ts:34-40` 원자 커밋) · 잠금 파일 2종.
+(`portfolio_virtual.json`은 2026-12-03 삭제, `reservations.json`은 2026-12-04 삭제)
 
 ⚠ `history.json`은 읽기-수정-쓰기(sha) 방식이라 동시 주문이 겹치면 기록이 유실될 수
 있다(`order/route.ts:166`의 catch는 로그만 남긴다).
@@ -650,19 +685,27 @@ db-data의 심 state·csv 전체를 덮어쓴다.
   `register_pending(... 'sell' ...)`에 둘러싸인 매도 분기다
 - ◐ `sim2_conservative.py`는 완전한 트레일링 로직을 갖고도 매니페스트에 없어 로드되지 않는다
 
-### ✅ 8-3. `weekly_report`가 1년 가까이 아무 일도 안 했다
+### ✅ 8-3. `weekly_report`가 8개월간 아무 일도 안 했다 — 2026-12-04 폐기
 
 직접 확인했다. `src/weekly_reporter.py:35`가 `glob.glob("trending_integrated_*.csv")`로
-**레포 루트**를 보는데, 파일은 `data/` 아래에 있고 `weekly_report.yml`에는
-**db-data 복원 스텝이 아예 없다**(코드 checkout만). 그래서 55런 전부 초록인 채
-로그에 `No files found for this week.`만 남는다. `data_freshness.yaml`에도 항목이
-없으므로 **어떤 감시층도 이것을 못 본다.** ⚠ 언제부터인지는 미확인.
+**레포 루트**를 보는데 파일은 `data/` 아래에 있고, `weekly_report.yml`에는
+**db-data 복원 스텝이 아예 없었다**(코드 checkout만). 게다가 찾던 형식
+`trending_integrated_YYYYMMDD_HHMMSS.csv`는 **2026-04-07 이후 생산되지 않는다**
+(지금 `record_writer.py`는 `_{YYYYMMDD_HH}.xlsx`·`_{YYYY-MM}.xlsx`·고정 `.csv`를
+쓴다). 원인이 둘이고 서로 독립이었다. 55런 전부 초록인 채 로그에
+`No files found for this week.`만 남았고, `data_freshness.yaml`에도 항목이 없어
+**어떤 감시층도 이것을 못 봤다.**
+
+**폐기했다.** 8개월간 메일이 안 왔는데 아무도 찾지 않았고, 그 자리는 일간
+브리핑(12/15시)이 이미 대신하고 있었다. 수리하려면 "주간 리포트가 지금 무엇을
+읽어야 하나"를 먼저 정해야 해서 기계적 수정이 아니었다. 설계 이력으로만 읽을 것.
 
 ### ◐ 8-4. 타임아웃
 
 - `dart_fundamentals` **4/4 타임아웃 취소**(120분 한도, 실측 7,257초). 11-28 수정 커밋
   `baa27d8c8` 이후인 11-29 런도 취소됐다
-- `token_refresh`·`weekly_report`·`tests`에 **타임아웃이 없다**(기본 360분)
+- `token_refresh`·`tests`에 **타임아웃이 없다**(기본 360분). `weekly_report`도
+  그랬는데 2026-12-04에 폐기됐다
 - `trading`은 3분 한도에 158초 — 여유 22초. 락 리스 4분 때문에 늘릴 수 없다
 - 타임아웃을 단언하는 테스트는 4개뿐이고, `trading`·`scraper`·`premarket`·`dart`는 없다
 
@@ -788,8 +831,9 @@ shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`�
 
 ### 코드 영역
 
-- ⚠ `trade_engine.py:732-955 _enrich_universe`(224줄) **내부를 읽지 않았다.** F1 피드의
-  실체가 거기 있고 2026-08-04 가격 덮어쓰기 사고가 난 자리다 — **피드 지도의 가장 큰 공백**
+- ✅ `trade_engine.py:732-955 _enrich_universe`(224줄) — 2026-12-04에 읽었다. 외부 입력
+  5종과 가격 덮어쓰기 순서를 §3-3의 「F1의 실체」 절에 올렸다. 남은 것은 그 안의
+  조용한 조회 실패(KIS 3콜 전부 `except Exception: pass`, 로그 없음)이고 항목으로 올렸다
 - ⚠ `get_price_quote`는 캐시된다(`kis_data_provider.py:787`). `TTL_REALTIME` 값을 몰라
   두 경로가 각자 F3를 불러도 **캐시 나이로 갈릴 수 있는지** 판정 못 했다
 - ⚠ **각 심이 `check_trailing_stop`을 부르는지 전수 미확인** — §3-4의 산술 제약이 이 전제에 의존한다
@@ -811,13 +855,16 @@ shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`�
 
 ### 운영 사실
 
-- ⚠ **2026-12-01의 4시간 청산 지연 원인은 확정되지 않았다.** 독립 분기원 둘(피드 4개,
-  저장소 2벌)을 찾았으나 그날 두 파일의 실제 `peak_price`를 대조하지 않았다 —
-  **읽기만으로 가능한데 하지 않았다**
-- ✅ `data/reservations.json` — main·db-data 둘 다 `[]`(2026-12-04). 남은 공백은 **db-data 값의 지속 감시 부재**
+- ◐ **2026-12-01의 4시간 청산 지연: 피드 쪽은 확정됐다**(2026-12-04). 그날 프로그램
+  선택 심은 `sim4_bull`이고 `needs_buzz: false`라 `trading_cycle` 경로로 돌았는데,
+  그 경로에 `fetch_prices`가 붙은 커밋(PR #172)은 **같은 날 22:44에 병합됐다** —
+  장 마감(15:49) 이후다. 즉 장중에는 파리티가 없었고 `peak_price`는 잔고조회 `prpr`로
+  올랐다(페이퍼가 본 적 없는 스트림). 저장소 2벌 쪽은 여전히 미확정이다.
+  ⚠ 원래 적어 둔 대조 방법은 **실행 불가능했다** — 인용한 원장 커밋 `d07d457d9`는
+  존재하지 않고, `decisions_*_actions.csv`에는 가격 컬럼이 아예 없다
 - ⚠ 중복 런이 db-data 파일을 실제로 되돌리는지(내용 diff 미검증) ·
   11-26 취소 203건의 타임아웃 대 대기대체 비율 · `diag_kis_finance.yml` 내용 ·
-  `weekly_report` 무동작의 시작 시점 · Tasker 프로필 · Vercel 실제 env와 서버 TZ
+  Tasker 프로필 · Vercel 실제 env와 서버 TZ
 
 ### 범위에서 제외한 것
 
@@ -828,7 +875,7 @@ shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`�
 
 ## 다음에 볼 곳 (우선순위)
 
-결함 1 · 미관측 2 · 결정 4 · 닫힘 2
+결함 2 · 미관측 0 · 결정 1 · 닫힘 7
 
 > 통 표시는 장식이 아니다. **세 통은 줄어드는 방식이 다르다** — `[결함]`은 고치면
 > 줄고, `[미관측]`은 실런이 증명해야 하며 배포할 때마다 **늘어나는 것이 정상**이고,
@@ -836,87 +883,109 @@ shallow 경계 커밋은 부모가 없는 것처럼 보이고 `git log | wc -l`�
 > 보인다. 형식은 `tests/test_open_items_are_live.py`가 강제한다 — `[결함]`의 증거
 > 정규식은 그 테스트가 **실제로 돌린다.**
 
-1. **[미관측]** 2026-12-01 원장 vs db-data `peak_price` 대조 — 트레일링 판정이 어느
-   고가로 났는지 확정한다
-   - 닫는 조건: `git show d07d457d9`로 그날 원장의 `peak_price`를 꺼내고, db-data의
-     같은 날 `decisions_20261201_*_actions.csv`에 적힌 가격과 **같은 시각 창으로**
-     대조한다. 두 값이 갈리면 비교창 버그이고, 같으면 판정은 정상이었다는 뜻이다.
-2. **[미관측]** `src/pipeline/workers/trade_engine.py`의 `_enrich_universe`(:732~955)
-   미독 — 피드 지도의 마지막 공백
-   - 닫는 조건: 그 224줄이 읽는 외부 입력을 전부 `CONTEXT.md` §3 피드 지도 표에
-     올리고 §10 「못 본 것」에서 이 줄을 지운다. 이 함수는 심 유니버스의 가격을
-     덮어쓰는 자리라서 공백으로 둘 자리가 아니다 — 2026-08-04에 KIS 실시간가를
-     네이버 일봉으로 덮어써 실전 0체결을 냈던 그 함수다.
-3. **[결정]** C3 실전 경로에 `fetch_prices`를 전달할지 — 파리티 미적용 **유일한**
-   실주문 경로다(§3-2)
-   - 닫는 조건: 사람이 정한다. 페이퍼는 `trade_engine.py:322`에서 네이버 시세로,
-     실전은 `:329`에서 잔고 시세로 판정한다 — 같은 종목이 다른 가격을 본다.
-     전달하면 파리티가 맞고, 안 하면 **왜 달라도 되는지**를 §3-2에 적어 닫는다.
-     돈 경로이므로 코드 변경은 사람 승인 뒤에만.
-4. **[결정]** C4(예약 주문) 경로를 살릴지 지울지 — 원장 락·pending·realized_pnl을
-   전부 안 거친다(§3-2)
-   - 닫는 조건: 비어 있음은 확인됐다 — main의 `data/reservations.json`도, **런이
-     실제로 읽는 db-data 사본도** `[]`다(2026-12-04 수동 확인, 2바이트).
-     ⚠ 그런데 **db-data 쪽 값을 계속 지켜보는 장치는 없다** —
-     `tests/test_reservations_tripwire.py`는 main 스냅샷과 `if not reservations`
-     가드만 본다(테스트를 네트워크에 의존시키지 않았다). 남은 결정은 경로를
-     지울지(권장) 아니면 원장을 거치게 고칠지다. 지우면 지켜볼 대상도 사라진다.
-5. **[결정]** `weekly_report`를 수리할지 폐기할지 — **8개월간 초록인 채로 아무것도
-   만들지 않았다**(2026-12-04 확정)
-   - 닫는 조건: 사람이 수리/폐기를 정한다. 진단은 끝났다 — `weekly_report.yml`은
-     최근 15런 전부 success인데 2026-11-27 런 로그 마지막 줄이
-     `[Weekly Report] No files found for this week.`였다. 원인 둘이고 서로
-     독립이다. ① `src/weekly_reporter.py`의
-     `glob.glob("trending_integrated_*.csv")`가 **레포 루트**를 본다(파일은
-     `data/`에 있다) ② 찾는 형식 `trending_integrated_YYYYMMDD_HHMMSS.csv`는
-     **2026-04-07 이후 생산되지 않는다** — 현재 `src/strategy/record_writer.py`는
-     `_{YYYYMMDD_HH}.xlsx`·`_{YYYY-MM}.xlsx`·고정 `.csv`/`.xlsx`를 쓴다.
-     **입력이 사라진 건 아니다** — db-data 트리에 `trending_integrated` 경로가
-     1,225개 있다(`git/trees?recursive=1`, `truncated: false`). 형식과 경로가
-     갈린 것이다. 수리하려면 "주간 리포트가 지금 무엇을 읽어야 하나"를 먼저
-     정해야 해서 기계적 수정이 아니다. 복원 스텝(db-data clone)도 **한 줄도
-     없다**는 점은 별개로 남아 있다.
-     2026-12-04에 **침묵만 먼저 깼다** — 네 조기 종료 경로가 전부 이유를 돌려주고
-     `sys.exit(1)`로 끝난다. `tests/test_weekly_report_not_silent.py`가 되돌림을
-     막는다. 이제 금요일마다 빨강 + 텔레그램 1통이 온다(연속 실패당 1통).
-6. **[결함]** 외부 HTTP 차단이 `src/core/net.py`의 `except Exception`에 먹힌다 —
-   네트워크는 안 나가지만 테스트가 **조용히 폴백 경로를 탄다**
+1. **[결정]** C3 실전 경로에 `fetch_prices`를 전달할지 — 파리티 미적용 **유일한**
+   실주문 경로다(§3-2, §3-3)
+   - 닫는 조건: 사람이 "전달한다"로 정했다(2026-12-04). 남은 것은 `trade_engine.py`의
+     `run_program_trading(...)` 호출에 `fetch_prices=self._fetch_kis_prices`를 더하는
+     코드 변경이고, **돈 경로라 PR로 올려 병합 직전에 다시 확인받는다.**
+     근거: 페이퍼는 `:322`에서 네이버 시세로, 실전은 `:329`에서 잔고 `prpr`로
+     판정한다. `program_trader.py:1315`가 그 피해를 이미 측정해 적어 뒀고
+     (같은 종목 청산이 약 4시간 갈렸다), 다른 호출부(`trading_cycle.py:103`)는
+     그래서 전달하도록 고쳐졌다(PR #172, 2026-12-01 22:44 병합) — C3만 빠졌다.
+2. **[결함]** `_enrich_universe`의 KIS 조회 실패가 조용하다 — 3콜 전부
+   `except Exception: pass`이고 로그가 없다
+   - 증거: `src/pipeline/workers/trade_engine.py` 에 `/except Exception:\n\s*pass/` 있음
+   - 값을 0으로 지어내지는 않는다(세 블록 모두 "값이 있을 때만 붙인다") — 하류 심이
+     '측정 불가'로 거르므로 **거짓 수치는 안 생긴다.** 문제는 **몇 종목이 왜
+     결손인지 아무 데도 안 남는 것**이다. 2026-08-19에 종목당 0~3.4%가 quote 전체
+     결손이었던 것도 별도 조사로만 알아냈다. 페이퍼·실전이 같이 쓰는 함수라
+     양쪽이 똑같이 눈이 먼다.
+   - 닫는 조건: `except`에서 사유별 건수를 세어 보강 끝에 한 줄(`[Enrich] quote 결손
+     3/30 (EGW00123 2·Timeout 1)`)을 찍는다. `self.log`는 못 쓴다 — 이 함수는 ctx
+     없이도 불린다(주석에 그 이유가 적혀 있다). `print`로 내고, 그 줄이 실제로
+     나오는지 테스트로 묶는다.
+3. **[결함]** 외부 HTTP 차단이 중간 `except Exception`에 먹힌다 — 흡수 지점이 둘이고
+   둘 다 고칠 수 없다
    - 증거: `src/core/net.py` 에 `/except Exception as e:.*\n\s*_note\(reasons/` 있음
-   - 2026-12-04에 전면 차단(`tests/conftest.py`의 `_no_real_http_get`)을 넣었다.
-     `requests.sessions.Session.request` 층에서 막으므로 `requests.get`·
-     `net.get`·직접 만든 `Session` 전부 걸린다 — **네트워크는 나가지 않는다.**
-     그런데 `net.request()`의 `except Exception`이 차단 예외를 흡수해 `None`을
-     돌려주므로, `net`을 쓰는 테스트는 차단을 **"평범한 조회 실패"로** 보고
-     폴백을 탄다. "실제 경로를 검사한다고 믿는데 폴백만 도는" 상태는 여전히
-     가능하다(`sim11_universe` → `codes_and_names_from_ohlcv`가 그 구조다).
-   - ⚠ **`BaseException`으로 올리면 막히는데, 실측하니 기존 테스트 35건이 깨진다**
-     — 그 테스트들은 `net`이 조용히 실패를 돌려주는 전제로 성능저하 경로를
-     검사한다. 한꺼번에 바꾸는 쪽이 더 위험해서 Exception을 골랐다. 닫으려면
-     35건을 **하나씩** 보고(각자 무엇을 검사하려는 것인지) 옮긴 뒤 파생을
-     바꾼다. 행동 검사는 `tests/test_network_blocked_in_tests.py`에 있다.
-7. **[닫힘]** 테스트 스위트가 외부 GET을 막지 않았다 (2026-12-04) —
+   - 2026-12-04에 **계측으로 우회했다.** `BaseException` 파생은 실측하고 **기각**했다
+     — pytest의 출력 캡처가 같이 깨져 `ValueError: I/O operation on closed file`이
+     뜨고 실패 보고 자체를 못 만든다. 정리 코드가 `except Exception`을 잡는 것은
+     정상이고, 그 위를 뚫는 예외는 러너를 망가뜨린다.
+   - 대신 `tests/conftest.py`의 `_no_real_http_get`이 차단된 호출을 **세고
+     teardown에서 그 테스트를 실패시킨다.** 흡수돼도 보고된다. 빠져나갈 문은
+     `@pytest.mark.expects_blocked_net`(이유를 독스트링에 적을 것).
+     가드가 실제로 발화하는지는 `tests/test_network_blocked_in_tests.py`가
+     미끼 파일(`tests/_blocked_net_probe.py`)을 서브프로세스로 돌려 확인한다.
+   - 그때 35건이 드러났고 **전부 처리했다.** 33건은 한 원인이었다 —
+     `KISDataProvider()` 생성자가 실토큰을 부르고 `_init_auth`의 자체
+     `except Exception`이 먹었다(흡수 지점이 `net.py`만이 아니었다). conftest가
+     `_init_auth`를 가짜로 덮어 차단 자체가 안 일어나게 했다. 나머지 둘은
+     개별 처리했고 하나는 **진짜 발견**이었다(`test_program_prep_budget`이
+     주문 루프를 한 번도 안 돌고 통과하고 있었다).
+   - 닫는 조건: 이 항목이 가리키는 `net.py`의 흡수는 **설계다**(실패 계약이
+     `None`이고, 그 이유가 그 파일 독스트링에 있다). 고칠 대상이 아니므로
+     `[결함]`에서 내리려면 §3-2나 `net.py` 독스트링에 "흡수는 의도이고
+     테스트 쪽은 계측이 받는다"를 적고 닫는다. 지금은 증거 정규식이 참이라
+     통에 남겨 둔다.
+4. **[닫힘]** 2026-12-01 `peak_price`가 어느 피드로 올랐나 (2026-12-04) — **답은
+   잔고조회 `prpr`이다.** 그날 프로그램 선택 심은 `sim4_bull`이고
+   `needs_buzz: false`라 `trading_cycle` 경로로 돌았는데, 그 경로에
+   `fetch_prices`가 붙은 커밋(PR #172)은 **같은 날 22:44에 병합됐다** — 장
+   마감(15:49) 이후다. 즉 12-01 장중에는 파리티가 없었고 트레일링은 페이퍼가
+   본 적 없는 스트림으로 판정됐다. 그 경로는 그날 밤 닫혔고 **남은 쌍둥이는
+   항목 1(C3)뿐이다.**
+   ⚠ 이 항목이 원래 적어 둔 닫는 조건은 **둘 다 틀렸다.** 인용한 원장 커밋
+   `d07d457d9`는 존재하지 않고(비공개 레포에도 없다), 대조하라던
+   `decisions_20261201_*_actions.csv`에는 **가격 컬럼이 아예 없다**
+   (`cycle_id,ts,runner,sim,code,decision,reason,input_hash`이고 `reason`은
+   `not_near_low` 같은 토큰이다). 닫는 조건이 **적혀 있었지만 실행 불가능**했다 —
+   가드는 조건의 존재만 검사하고 달성 가능성은 안 본다.
+5. **[닫힘]** `_enrich_universe` 224줄 미독 (2026-12-04) — 읽었고 외부 입력 5종을
+   §3-3 「F1의 실체」에 올렸다. F1은 단일 피드가 아니라 **KIS 우선·네이버 폴백**이고,
+   `_pace`가 전역 직렬 0.1초라 종목당 최대 0.3초가 상수로 붙는다(예산 조사의
+   "종목당 0.35초"가 이 숫자다). 거기서 나온 새 결함은 항목 2다.
+6. **[닫힘]** C4(예약 주문) 경로 (2026-12-04) — **지웠다.** 원장 락·pending·
+   `realized_pnl`을 하나도 안 거치고 KIS에 실주문을 내는 경로였고, 막고 있던 것은
+   입력이 `[]`라는 사실 하나뿐이었다. 지운 것: 라우트 둘(`/api/trade/reservation` ·
+   `/api/trade/schedule`) · `trade_executor`의 집행 루프와 `main()` ·
+   `load/save_reservations` · `storage_manager`의 복원 배선 · `scraper.yml`의
+   기본 파일 생성 · 트립와이어 테스트.
+   `trade_executor.py` 자체는 남는다 — `place_order_via_vercel`·
+   `append_order_history`·`append_trade_history_csv`가 **실제 주문 경로**다.
+   ⚠ 지우면서 **주석이 틀린 말을 하고 있었던 것**이 드러났다. UI 두 곳이 "부르는
+   곳이 전혀 돌지 않는 legacy 스크립트뿐"이라고 적어 뒀는데, 사실
+   `src/pipeline/workers/notifier.py:61`이 **장중 매 사이클** `trade_executor.main()`을
+   부르고 있었다. 경로를 잠들어 보이게 만든 것은 코드가 아니라 그 문장이었다.
+7. **[닫힘]** `weekly_report` (2026-12-04) — **폐기했다.** 2026-04-07 이후 8개월간
+   매주 금요일 초록으로 돌며 리포트를 한 번도 만들지 않았고(글롭이 레포 루트를 보고,
+   찾던 형식 `trending_integrated_YYYYMMDD_HHMMSS.csv`가 더는 생산되지 않는다)
+   그동안 아무도 찾지 않았다. 자리는 일간 브리핑(12/15시)이 이미 대신하고 있었다.
+   지운 것: `weekly_report.yml` · `src/weekly_reporter.py` ·
+   `scripts/dispatch_weekly_report.py` · `trading.yml`의 깨우기 스텝 ·
+   `session_gate`의 `WEEKLY_REPORT_*`·`weekly_report_window` · `session_router`의
+   `weekly` 출력 · 관련 테스트.
+   ⚠ `tests/test_email_secret_wiring.py`의 `CASES`가 2건→1건이 됐다. 손유지 목록이라
+   마지막 항목이 빠지면 **0회전으로 통과**하므로, 목록을 워크플로에서 되유도하는
+   비공허성 가드를 같이 넣었다(빈 목록으로 변이시켜 발화를 확인했다).
+8. **[닫힘]** `scraper.yml`의 db-data 전체 트리 복원 (2026-12-04) — **그대로 두기로
+   정했다.** 실측에 고장이 없다: 최근 100런 전부 성공, 소요 241~343초,
+   `timeout-minutes: 20`이라 여유 14분 이상, `Fetch remote data` 40초 + `Deploy`
+   108초 = 148초. trading.yml은 3분 예산이라 같은 148초가 치명적이었지만(PR #161)
+   이쪽은 아니다. 그리고 **바꾸는 쪽이 위험하다** — trading의 배제 목록을 그대로
+   쓰면 `post_titles_*`·`decisions_*`가 빠지는데 scraper는 그 둘을 읽고-합치고-쓴다.
+   복원 안 된 채 append하면 월별 아카이브가 당일분으로 덮이거나 sparse의
+   skip-worktree에 먹혀 `git add .`가 변경을 조용히 버린다(2026-08-05 심9-1 절단과
+   같은 모양). 살릴 거면 scraper 전용 배제 집합을 따로 만들고 그 집합이 scraper의
+   `cp` 소유권 목록과 어긋나지 않는지 테스트로 묶을 것.
+9. **[닫힘]** 테스트 스위트가 외부 GET을 막지 않았다 (2026-12-04) —
    `tests/conftest.py`가 텔레그램과 외부 **POST**만 막고 조회는 열려 있어서,
    `test_eod_sim11.py`의 한 테스트가 실제 네이버를 불러 **개장 직전 시간대에
    깨졌다**(그 창에 네이버가 `volume`·`amount`를 None으로 비운다).
    `_no_real_http_get`으로 전면 차단했다 — 도입 전에 **세어 봤고**(차단을 켠 채
    전체 통과 2910건) "어떤 테스트가 의존하는지 모른다"는 걱정을 측정으로 지웠다.
    빠져나갈 문은 `@pytest.mark.allow_net`이고 그 문이 열리는지도 검사한다.
-   남은 공백은 항목 6이다.
-8. **[결정]** `scraper.yml`이 db-data **전체 트리**를 받는 것을 그대로 둘지 —
-   **측정해 보니 고장이 없다**(2026-12-04)
-   - 닫는 조건: 사람이 "둔다"로 닫으면 끝이다. 근거 실측 — `scraper.yml`은 최근
-     100런 **전부 성공**, 소요 241~343초, `timeout-minutes: 20`이라 여유가 14분
-     이상이다. `Fetch remote data` 40초 + `Deploy` 108초로 148초다. trading.yml은
-     3분 예산이라 같은 148초가 치명적이었지만(PR #161) **이쪽은 아니다.**
-     ⚠ 그리고 바꾸는 쪽이 위험하다 — trading의 배제 목록(`scripts/db_data_sparse.py`)을
-     그대로 쓰면 `post_titles_*`·`decisions_*`가 빠지는데, scraper는 그 둘을
-     **읽고-합치고-쓴다**(`src/data/post_archive.py`의 `_existing_nids` →
-     `append`). 복원 안 된 상태로 append하면 월별 아카이브가 당일분으로 덮이거나,
-     sparse의 skip-worktree에 먹혀 `git add .`가 변경을 **조용히 버린다.**
-     2026-08-05 심9-1 절단 사고와 같은 모양이다. 살릴 거면 scraper 전용 배제
-     집합(`minute_*`·`money_2*`·`sim12_diag_*`·`sim13_diag_*`만)을 따로 만들고,
-     그 집합이 scraper의 `cp` 소유권 배제 목록과 어긋나지 않는지 테스트로 묶을 것.
-9. **[닫힘]** TS 잔고가 예수금을 0으로 지어냈다 (2026-12-04) — 세 층이 같은 방향으로
+   남은 것은 항목 3(흡수가 설계라는 점을 어디에 적을지)이다.
+10. **[닫힘]** TS 잔고가 예수금을 0으로 지어냈다 (2026-12-04) — 세 층이 같은 방향으로
    틀려 있었다: `kis-api.ts`의 `parseInt(dnca_tot_amt || '0')`,
    `real-account-summary.ts`의 `?? 0`, `TradeClient.tsx`의 `|| 0`. 어느 한 층만 봐도
    "위에서 걸러졌겠지"로 읽혀 8개월 살았다. 셋을 nullable로 바꾸고 화면을 세

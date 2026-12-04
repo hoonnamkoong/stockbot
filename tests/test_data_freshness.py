@@ -109,8 +109,9 @@ def test_달력이_아는_구간이면_근사가_아니다():
 def test_db_data에_쓰는_워크플로는_전부_감시된다():
     """워크플로 하나가 조용히 산출을 멈춰도 걸리도록, 생산자마다 최소 하나.
 
-    db-data에 파일을 안 남기는 워크플로(weekly_report)는 뺀다 — 신선도로 잴 게
-    없고 실패 알림이 덮는다. tests.yml은 CI다.
+    db-data에 파일을 안 남기는 워크플로는 뺀다 — 신선도로 잴 게 없고 실패
+    알림이 덮는다. tests.yml은 CI다.
+    (예로 적어 두었던 weekly_report는 2026-12-04에 폐기됐다.)
     """
     import os
     d = os.path.join(os.path.dirname(__file__), '..', '.github', 'workflows')

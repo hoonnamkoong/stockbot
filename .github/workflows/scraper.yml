@@ -86,7 +86,6 @@ jobs:
           fi
           mkdir -p data
           # 필수 파일 부재 시 기본 구조로 생성 (유실 방지)
-          [ -f data/reservations.json ] || echo "[]" > data/reservations.json
           [ -f data/order_history.json ] || echo "[]" > data/order_history.json
           [ -f data/reports.json ] || echo "[]" > data/reports.json
           # 토큰은 비공개 레포(stockbot-secret)에서 인증 조회한다 (db-data에 두지 않음)

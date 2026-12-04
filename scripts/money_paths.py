@@ -29,7 +29,6 @@ MONEY_PATHS = (
     # ── 실주문이 실제로 나가는 자리 ──
     'src/app/api/trade/order/route.ts',       # 유일한 주문 문(TS). 신규 주문 전부가 여기
     'src/app/api/trade/program/route.ts',     # 프로그램 매매 ON/OFF
-    'src/app/api/trade/reservation/route.ts', # 예약 주문 — 원장 락을 거치지 않는 경로
     'src/lib/kis-api.ts',                     # buildOrderRequest · placeRealOrder · 잔고
     'src/trade/order_cancel.py',              # 취소만 파이썬이 KIS를 직접 부른다(비대칭)
     'src/trade/auth.py',                      # 주문 토큰
@@ -39,7 +38,7 @@ MONEY_PATHS = (
     # 목록을 손으로 유지하는 한 같은 누락이 또 생기므로, 사람 눈이 아니라 그 테스트가
     # 다음 누락을 잡는다.
     'src/trade/shadow.py',                    # is_shadow() — **실주문이냐 그림자냐의 유일한 판정**
-    'src/trade_executor.py',                  # 예약 주문 집행 — 원장 락·pending·realized_pnl을 안 거친다
+    'src/trade_executor.py',                  # place_order_via_vercel — 주문 전송과 원장 기록
     # ── 결정과 원장 ──
     'src/pipeline/workers/program_trader.py', # 심 선택=실전 동일 동작 · 원장 · 사이징
     'src/trade/pending.py',                   # 미체결 추적 · realized_pnl 정정

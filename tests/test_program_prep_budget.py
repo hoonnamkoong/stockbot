@@ -6,6 +6,19 @@ _ORDER_LOOP_DEADLINE_SEC는 원래 "주문 루프가 리스보다 오래 살아�
 정상으로 보이는** 상태가 된다. 매매가 멈춘 걸 아무도 모른다.
 
 정상 준비 시간은 10초대다(2026-08-07 실측 Stage 0.5 = 12.4초).
+
+## 왜 아래 한 테스트에 `expects_blocked_net`이 붙었나 (2026-12-04)
+
+이 파일은 준비 단계 경보만 재는데, 예산을 넘기지 '않는' 쪽 테스트는 준비를
+통과해 **주문 루프까지 들어간다**. 거기서 주문 직전 현재가 조회
+(`_price_quote` → KIS)와 주문 전송 웹훅이 실제로 나가고, 테스트에서는
+차단된다. 차단 계측(`tests/conftest.py`의 `_no_real_http_get`)이 그걸
+드러냈다.
+
+시세를 가짜로 채워 봤고 **되돌렸다** — 그러면 `check_buy_drift`를 통과해
+주문 전송까지 가고, 이 파일이 검사하지도 않는 경로를 스텁으로 채우는
+일이 된다. 재려는 것은 주문 루프 이전의 경보이고, 그 단계는 차단과
+무관하게 그대로 돈다. 그래서 '부수 호출'로 선언한다.
 """
 import os
 import sys
@@ -71,6 +84,7 @@ def test_alerts_when_preparation_alone_blows_the_budget():
     assert any('주문을 내지 않습니다' in e for e in errors)
 
 
+@pytest.mark.expects_blocked_net
 def test_no_alert_on_a_normal_fast_cycle():
     """정상 사이클(준비 12초대)에서는 울리지 않는다 — 울리면 둔감해진다."""
     order = {'code': '005930', 'side': 'buy', 'qty': 1, 'price': 70000}

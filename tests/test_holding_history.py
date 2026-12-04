@@ -215,6 +215,11 @@ def test_engine_with_holdings_never_builds_real_kis_provider(monkeypatch):
 
     sim = Sim()
     monkeypatch.setattr('src.strategy.registry.get_simulator_by_id', lambda *a, **k: sim)
+    # `allow_price_fallback=True`로 들어가면 `_fetch_portfolio_prices`가 보유
+    # 종목 현재가를 네이버에 실조회한다(2026-12-04에 차단 계측이 드러냈다).
+    # 패치가 없으면 그 호출이 차단되고 '가격 못 얻음' 쪽으로 빠져, 이 테스트가
+    # 의도한 폴백 경로를 안 탄다.
+    monkeypatch.setattr('src.data.naver_api.current_price', lambda code, **k: 100)
     w = trade_engine.TradeEngineWorker.__new__(trade_engine.TradeEngineWorker)
     w.log = lambda *a, **k: None
     w.log_error = lambda *a, **k: None

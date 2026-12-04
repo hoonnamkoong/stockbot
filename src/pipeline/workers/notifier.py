@@ -56,9 +56,6 @@ class NotifierWorker(BaseWorker):
                              brief_slot) is True:
                 report_gate.mark_sent(brief_slot, self.ctx.now_kst, data_dir)
 
-        # 3. 실거래 예약 주문 처리
-        if self.ctx.is_market_hours():
-            self._run_trade_executor()
 
     def _send_daily_brief(self, slot: str) -> bool:
         """브리핑을 별도 메시지로 발송. 성공했으면 True."""
@@ -151,11 +148,3 @@ class NotifierWorker(BaseWorker):
 
         self.log("멀티데이 집계 완료")
 
-    def _run_trade_executor(self) -> None:
-        """실거래 예약 주문 처리 엔진을 실행합니다."""
-        try:
-            from src import trade_executor
-            trade_executor.main()
-            self.log("TradeExecutor 완료")
-        except Exception as e:
-            self.log_error(f"TradeExecutor 실행 실패: {e}")

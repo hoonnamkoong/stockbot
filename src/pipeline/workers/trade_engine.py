@@ -319,7 +319,26 @@ class TradeEngineWorker(BaseWorker):
             self.log_error(f"버즈 기준선 처리 실패(심1은 측정 불가로 거른다): {e}")
 
         # 6. 시뮬레이터 실행 (Registry에서 자동 로드; sim0_libero는 run_regime_stage()가 별도로 돔)
-        self._run_simulators(candidates, exclude_sim_ids=paper_owned_elsewhere)
+        #
+        # `allow_price_fallback=False`인 이유(2026-12-04): 켜 두면 블라인드 보유
+        # (그날 후보에서 밀려난 보유 종목)의 현재가를 **네이버 일봉**으로 채운다
+        # (`_fetch_portfolio_prices`). 그런데 바로 아래 7절의 실전 경로는 같은
+        # 종목을 KIS 시세로 보므로 **페이퍼와 실전이 다른 가격으로 트레일링을
+        # 판정한다** — 2026-12-01에 같은 종목 청산이 약 4시간 갈린 그 구조다
+        # (`program_trader.py:1315` 주석이 그 실측을 적어 뒀다).
+        #
+        # 끄면 `:637`의 KIS 블라인드 보강이 대신 돈다 — 실전과 **같은 함수**다.
+        # 네이버 일봉은 장중에 전일 종가에서 박제될 수 있어(2026-08-04 실전 0체결
+        # 사고의 그 피드) 끄는 쪽이 피드 품질로도 낫다. KIS로도 못 구한 종목은
+        # 값을 지어내지 않고 그 심을 이번 사이클 건너뛴다(`:646`).
+        #
+        # ⚠ 이것으로 **같은 피드**는 되지만 **같은 숫자**는 아니다. C1
+        # (`trading_cycle.py:158`)은 프로그램이 먼저 돌아 그 맵을
+        # `price_override`로 넘기므로 숫자까지 같다. C3는 호출 순서가 거꾸로라
+        # (페이퍼가 먼저) 그렇게 못 한다 — 두 번의 KIS 조회가 몇 초 차이로
+        # 갈릴 수 있다. 순서를 뒤집는 것은 별도 결정으로 올렸다.
+        self._run_simulators(candidates, exclude_sim_ids=paper_owned_elsewhere,
+                             allow_price_fallback=False)
 
         # 7. 프로그램 매매(실전 계좌 자동 심 운용) — config ON & 유효 시에만 실주문(내부 fail-closed)
         # 버즈 불필요 심은 orchestrator가 Stage 1 이전에 이미 실행했다(skip_program_trading=True).
@@ -333,6 +352,12 @@ class TradeEngineWorker(BaseWorker):
                     log=self.log,
                     log_error=self.log_error,
                     enrich=self._enrich_universe,  # 심 전용 유니버스 보강 — 페이퍼 경로와 동일 적용
+                    # 블라인드 보유 현재가를 위 페이퍼 경로와 **같은 함수**로
+                    # 받는다. 안 넘기면 `program_trader.py:1335`가 잔고조회
+                    # `prpr`로 폴백하는데, 그 피드로 같은 종목 청산이 약 4시간
+                    # 갈린 실측이 `:1315` 주석에 있다. 파리티가 적용되지 않은
+                    # 마지막 실주문 경로였다(2026-12-04).
+                    fetch_prices=self._fetch_kis_prices,
                 )
             except Exception as e:
                 self.log_error(f"프로그램 매매 실행 실패(무시하고 계속): {e}")

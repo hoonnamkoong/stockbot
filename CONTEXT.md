@@ -219,7 +219,7 @@ flowchart TD
 | | 경로 | 원장 경유 |
 |---|---|---|
 | **C1** | `trading.yml` → `trade_loop.py:569` → `trading_cycle.py:125` → `program_trader.py:1050` | ✅ 경유 |
-| **C3** | `scraper.yml` → `scraper.py:31` → `orchestrator.py:207` → `trade_engine.py:322`(페이퍼) → `:329`(실전, **`fetch_prices` 미전달**) | ✅ 경유 |
+| **C3** | `scraper.yml` → `scraper.py:31` → `orchestrator.py:207` → `trade_engine.py:322`(페이퍼) → `:329`(실전) | ✅ 경유 · 피드 파리티 2026-12-04 |
 | ~~**C4**~~ | ~~`scraper.yml` → `notifier.py:61` → `trade_executor.main`~~ | ✅ **2026-12-04 삭제** — 아래 |
 
 ✅ **C4는 2026-12-04에 삭제됐다.** 그전까지는 살아 있었다 — 조사 중 두 에이전트가
@@ -252,10 +252,19 @@ flowchart TD
 
 보유 종목이 유니버스 **밖**일 때:
 
-- C1 실전 `F1→F3→F4` / C1 페이퍼 쌍둥이 = **실전이 돌려준 그 맵** → 파리티 성립 (PR #172)
-- ◐ **C3 페이퍼 `F1→F2`(네이버) vs C3 실전 `F1→F4`(잔고) → 갈린다.** 추측이 아니다 —
-  `tests/test_one_price_stream.py:146`이 "`fetch_prices`를 안 넘기는 호출부는 기존 동작"이라
-  적고 반환 타입만 단언한다. **파리티가 적용되지 않은 유일한 실주문 경로이고, 심1(버즈 필요)이 그 경로를 쓴다.**
+- C1 실전 `F1→F3→F4` / C1 페이퍼 쌍둥이 = **실전이 돌려준 그 맵** → 파리티 성립
+  (PR #172). 같은 피드가 아니라 **같은 숫자**다 — 프로그램이 먼저 돌고 그 맵이
+  `price_override`로 넘어간다(`trading_cycle.py:158`)
+- ◐ **C3는 2026-12-04에 같은 피드로 맞췄다** — 실전에 `fetch_prices=self._fetch_kis_prices`를
+  전달하고(`:329`) 페이퍼는 `allow_price_fallback=False`로 돌려(`:322`) 양쪽이 블라인드
+  보유를 **F3(KIS 단건)**로 본다. 그전까지는 페이퍼 `F1→F2`(네이버 일봉) vs 실전
+  `F1→F4`(잔고 `prpr`)로 갈렸고, 같은 종목 청산이 약 4시간 갈린 실측이
+  `program_trader.py:1315`에 있다.
+  ⚠ **같은 피드이고 같은 숫자는 아니다.** C3는 호출 순서가 거꾸로(페이퍼 `:322`가
+  실전 `:329`보다 먼저)라 `price_override`를 못 쓰고 KIS를 두 번 부른다 — 그 둘이
+  몇 초 차이로 갈릴 수 있다. C1 수준으로 올리려면 **C3의 호출 순서를 뒤집어야**
+  하고, 그건 사이클 구조 변경이라 별도 결정이다.
+  고정: `tests/test_c3_price_feed_parity.py`(AST로 두 인자를 단언, 각각 지워 발화 확인)
 
 #### F1의 실체 — `_enrich_universe`가 읽는 외부 입력 (2026-12-04 전수)
 

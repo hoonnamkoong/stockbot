@@ -142,7 +142,14 @@ def test_the_returned_map_is_the_map_the_sim_saw():
 
 
 def test_it_still_works_without_a_fetcher():
-    """fetch_prices를 안 넘기는 호출부(trade_engine 스크래핑 경로)는 기존 동작."""
+    """`fetch_prices`를 안 넘기면 기존 동작(잔고조회 `prpr` 폴백)이다.
+
+    ⚠ 2026-12-04 기준 **레포 안에 그런 호출부는 없다.** 이 테스트가 원래
+    가리켰던 `trade_engine.py`의 스크래퍼 경로(C3)도 그날 전달하도록 고쳤다
+    (`tests/test_c3_price_feed_parity.py`가 그걸 고정한다). 즉 여기서 재는 것은
+    실제 경로가 아니라 **함수의 계약**이다 — 인자 없이 불러도 터지지 않고
+    `(후보, 가격맵)`을 돌려준다는 것. 호출부가 다시 생길 때를 위해 남긴다.
+    """
     sim = _Sim()
     ledger = {'positions': {}, 'last_run': None, 'sim': None, 'realized_pnl': 0,
               'cooldown_codes': {}, 'turn': {}, 'lock_run_id': None, 'lock_at': None}

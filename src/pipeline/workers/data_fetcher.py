@@ -170,9 +170,16 @@ class DataFetcherWorker(BaseWorker):
                 pages = (stats['total_pages'], stats['failed_pages'],
                          stats['failure_reasons'])
 
+                # 기준선 표본 — **문턱 미달이어도 적는다.** 조용한 날이 바로
+                # '평상시'의 정의다. 페이지 수집이 실패한 런은 글 수가 절단된
+                # 하한이라 표본에서 뺀다: 적으면 분모가 작아져 배수가 부풀고,
+                # 그 거짓은 분모를 들여다봐도 안 보인다(값이 그럴듯해서다).
+                scan = ({'code': s['code'], 'recent_posts_count': count}
+                        if stats['failed_pages'] == 0 else None)
+
                 status = classify(count, self.ctx.threshold, set(adopted), s['code'])
                 if status is None:
-                    return None, False, pages
+                    return None, False, pages, scan
 
                 d = self._get_stock_details(s['code'])
                 s.update(d)
@@ -198,20 +205,24 @@ class DataFetcherWorker(BaseWorker):
                     s['posts'] = ranked[:POST_LIMIT]
                 else:
                     s['posts'] = []
-                return s, True, pages
+                return s, True, pages, scan
             except Exception as e:
                 print(f"   [DataFetcher] {s.get('name', '?')} 스킵: {e}")
-                return None, False, (0, 0, {})
+                # 예외 경로는 글 수를 모른다 — 표본에 None을 보낸다(0이 아니다).
+                return None, False, (0, 0, {}), None
 
         with ThreadPoolExecutor(max_workers=STOCK_WORKERS) as executor:
             futures = list(executor.map(process_one, candidates))
 
         all_reasons: dict[str, int] = {}
-        for res, passed, (pages, failed, reasons) in futures:
+        scanned: list[dict] = []
+        for res, passed, (pages, failed, reasons), scan in futures:
             self.ctx.scrape_pages_total += pages
             self.ctx.scrape_pages_failed += failed
             for k, v in (reasons or {}).items():
                 all_reasons[k] = all_reasons.get(k, 0) + v
+            if scan is not None:
+                scanned.append(scan)
             if passed and res:
                 results_raw.append(res)
 
@@ -221,6 +232,37 @@ class DataFetcherWorker(BaseWorker):
                 f" ({self.ctx.scrape_pages_failed / max(self.ctx.scrape_pages_total, 1):.1%})"
                 + (f" — {format_failure_reasons(all_reasons)}" if all_reasons else "")
             )
+
+        # 4-1. 버즈 기준선 표본 적재 — **이 자리가 전수가 존재하는 유일한 지점이다.**
+        #
+        # `trade_engine`의 `buzz_baseline.record()`는 `candidates`(=문턱 통과분)만
+        # 본다. 문턱 미달 종목은 위 `status is None` 조기 반환에 걸려
+        # `results_raw`에 실리지 않으므로, **조용한 날이 영영 안 쌓였다.**
+        # 2026-12-08 실측(db-data 사본): 기록 132건의 최솟값이 41(당시 문턱 40)
+        # 이고 하루 10~21종목뿐이었다 — 한 자릿수 글 수가 한 건도 없었다.
+        # 그래서 `avg_posts`는 '평상시'가 아니라 **'그 종목이 이미 시끄러웠던
+        # 날들'의 평균**이었고, `BUZZ_RATIO_MIN = 2.2`가 "평상시의 2.2배"가
+        # 아니라 **"시끄러웠던 날의 2.2배"**를 요구했다. 문턱이 시각별
+        # 20~130(`context.py:_calc_threshold`)이라 분모가 시각에도 조건부였다.
+        # 커버리지 11/65종목(17%)의 기전도 이것이다 — `MIN_DAYS = 3`이 사실상
+        # "문턱을 3일 이상 넘긴 종목만"이었다.
+        #
+        # `trade_engine`의 record()는 **그대로 둔다.** record()가 load()를 먼저
+        # 하므로 같은 칸에 같은 값을 다시 쓸 뿐이고, 한쪽 배선이 빠져도 다른
+        # 쪽이 남는다. 포화값 절단은 record()가 이미 걸러낸다.
+        #
+        # 분모가 내려가면 배수는 올라간다. `BUZZ_RATIO_MIN`은 **건드리지 않았다**
+        # — 심 전략 파라미터는 사람 판정 범위이고, 이 커밋의 주장은 "분모를
+        # 정직하게 만든다"까지다(진입이 늘 것이라고 주장하지 않는다).
+        if scanned:
+            try:
+                from src.data import buzz_baseline
+                buzz_baseline.record(scanned, self.ctx.now_kst.strftime('%Y-%m-%d'))
+                self.log(f"버즈 기준선 표본 {len(scanned)}종목 적재"
+                         f"(문턱 {self.ctx.threshold} 미달 포함, 통과 {len(results_raw)})")
+            except Exception as e:
+                # 실패하면 기준선이 얇아질 뿐이다 — 심1이 no_buzz_baseline으로 거른다.
+                self.log_error(f"버즈 기준선 표본 적재 실패: {e}")
 
         # 5. 연속 카운트 갱신 (추적 종목은 임계값 미달이므로 연속일수에 포함하지 않는다)
         passed_codes = [s['code'] for s in results_raw if s.get('status') == '활성']

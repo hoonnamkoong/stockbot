@@ -68,6 +68,15 @@ MONEY_PATHS = (
     # 까지 **둘을** 찾아냈다 — 손으로는 전자만 보고 있었다.
     'src/data/market_cap_universe.py',        # 심5·심10의 시총 top100. 사이클 공유 캐시도 여기
     'src/trade/kis_data_provider.py',         # 심3·4·4-1·8·9·10의 등락률 순위 유니버스
+    # 2026-12-08: 심을 **거치지 않는** 후보 경로가 또 있었다. `trade_engine.run()`은
+    # 넘겨받은 `stocks`를 `candidates`로 만들어 `run_program_trading`에 그대로
+    # 주는데, 그 목록을 만들어 건네는 자리가 이 둘이다(orchestrator:185·196).
+    # 주문 엔드포인트도 TR ID도 모르고 `run_program_trading`도 안 부르고 심 모듈도
+    # 아니어서 **되유도 규칙 1·2·3에 전부 안 걸렸다.** 네 번째 규칙
+    # (`TradeEngineWorker.run()`의 첫 인자로 흘러드는 변수를 대입하는 Worker)이
+    # 잡는다 — 사용자가 `data_fetcher` 하나를 지시했는데 규칙은 **둘**을 찾았다.
+    'src/pipeline/workers/data_fetcher.py',   # 버즈 유니버스 생산 — 1차 필터가 후보를 가른다
+    'src/pipeline/workers/llm_analyzer.py',   # 그 목록을 재할당한다(stocks, candidates = run(stocks))
     # ── 게이트 자신 ──
     # 게이트를 무력화하는 변경이 게이트를 통과하면 안 된다.
     'scripts/money_paths.py',

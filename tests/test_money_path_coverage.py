@@ -13,10 +13,16 @@
 둘 다 "목록을 넓히는 기준"(그 파일이 틀리면 실제 돈이 잘못 움직이는가)에 명백히
 들어가는데도 빠져 있었다. 사람이 목록을 읽어 알아차리길 기대하는 구조였다.
 
-여기서는 **코드에서 거꾸로 찾는다**. 규칙이 둘이다:
+여기서는 **코드에서 거꾸로 찾는다**. 규칙이 넷이다:
 
   1. 실주문 엔드포인트나 KIS 주문 TR ID를 아는 파이썬 파일
   2. `run_program_trading`을 AST로 **호출**하는 파이썬 파일 (2026-12-07 추가)
+  3. 심 `get_universe` 본문에서 import하는 `src.*` 모듈 (2026-12-07 추가)
+  4. `TradeEngineWorker.run()`에 후보 목록을 건네는 Worker (2026-12-08 추가)
+
+3·4는 "주문을 내는 코드"가 아니라 **"주문 대상을 정하는 코드"**를 잡는다. 그 둘이
+빠져 있던 동안, 후보 목록이 틀리면 실주문이 다른 종목에 나가는데도 게이트가
+오타 PR과 같은 모양으로 지나갔다.
 
 2번이 없어서 호출부 두 곳이 둘 다 목록 밖이었다 — 주문은 그 함수 안쪽에서
 나가므로 1번에 안 걸린다. C1(`trading_cycle.py`)은 매일 주문을 내는 경로이고
@@ -284,4 +290,115 @@ def test_심_유니버스_원천은_전부_돈_경로_목록에_있다():
         + '\n실전 경로가 이 목록을 그대로 후보로 쓰므로, 틀리면 실주문이 다른 '
           '종목에 나간다. 주문 엔드포인트도 run_program_trading도 안 거치므로 '
           '다른 두 규칙에는 걸리지 않는다.'
+    )
+
+
+# ── 되유도 규칙 4: 실전 후보 목록을 생산·변형하는 Worker (2026-12-08 추가) ──
+#
+# `trade_engine.run()`은 넘겨받은 `stocks`를 `candidates`로 만들어
+# `run_program_trading`에 그대로 준다. 그래서 **그 목록을 만들어 건네는 Worker가
+# 틀리면 실주문이 다른 종목에 나간다** — 규칙 3이 심 `get_universe`에 대해 잡은 것과
+# 같은 성질인데, 이쪽은 심을 거치지 않고 파이프라인이 직접 건네는 경로다.
+#
+# 규칙 1·2·3에 다 안 걸렸다: 이 Worker들은 주문 엔드포인트도 TR ID도 모르고,
+# `run_program_trading`도 안 부르고, 심 모듈도 아니다.
+#
+# 2026-12-08에 사용자가 `data_fetcher` **하나**를 넣으라고 했는데, 규칙으로 쓰자
+# `llm_analyzer`까지 **둘**이 나왔다 — 그쪽도 `stocks`를 재할당한다
+# (`stocks, candidates = analyzer_worker.run(stocks)`). 손목록이 네 번 실패한
+# 이유가 이것이고, 같은 지시에 규칙을 먼저 쓰는 이유도 이것이다.
+#
+# 비용을 재고 받아들였다(최근 90일 268커밋 중): data_fetcher 5건(1.9%) ·
+# llm_analyzer 0건. 이미 등재된 trade_engine 15건(5.6%)·program_trader 11건보다
+# 낮으므로 "게이트가 너무 자주 걸린다"는 반론이 성립하지 않는다.
+#
+# **범위는 좁다.** `orchestrator`에서 `TradeEngineWorker.run()`의 첫 인자로
+# 흘러드는 변수를 대입하는 Worker만 본다 — 파이프라인의 다른 Worker
+# (`NotifierWorker` 등)는 그 변수를 만들지 않으므로 안 걸린다.
+
+ORCHESTRATOR = os.path.join(ROOT, 'src', 'pipeline', 'orchestrator.py')
+
+
+def _names_in(node) -> set:
+    """표현식 안의 Name을 모은다 — `active_only(stocks)` 같은 래퍼를 벗기기 위함."""
+    return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+
+def _receiver_class(call: ast.Call, inst2cls: dict) -> str | None:
+    """`X(...).run()`이면 X, `var.run()`이면 var가 가리키는 클래스."""
+    if not isinstance(call.func, ast.Attribute) or call.func.attr != 'run':
+        return None
+    recv = call.func.value
+    if isinstance(recv, ast.Call) and isinstance(recv.func, ast.Name):
+        return recv.func.id                      # DataFetcherWorker(ctx, storage).run()
+    if isinstance(recv, ast.Name):
+        return inst2cls.get(recv.id)              # analyzer_worker.run(...)
+    return None
+
+
+def _workers_feeding_trade_engine() -> list:
+    """실전 후보 목록을 생산·변형하는 Worker의 모듈 파일 경로."""
+    with open(ORCHESTRATOR, encoding='utf-8') as f:
+        tree = ast.parse(f.read())
+
+    # 1) 인스턴스 변수 → 클래스. `trade_worker = TradeEngineWorker(ctx, storage)`
+    inst2cls: dict = {}
+    for node in ast.walk(tree):
+        if (isinstance(node, ast.Assign) and isinstance(node.value, ast.Call)
+                and isinstance(node.value.func, ast.Name)
+                and node.value.func.id.endswith('Worker')):
+            for t in node.targets:
+                if isinstance(t, ast.Name):
+                    inst2cls[t.id] = node.value.func.id
+
+    # 2) TradeEngineWorker.run()의 **첫 인자**에 들어가는 변수명
+    fed: set = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        if _receiver_class(node, inst2cls) != 'TradeEngineWorker':
+            continue
+        if node.args:
+            fed |= _names_in(node.args[0])
+
+    # 3) 그 변수를 대입하는 Worker.run() 호출의 클래스
+    classes: set = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Call):
+            continue
+        targets: set = set()
+        for t in node.targets:
+            targets |= _names_in(t)               # Name과 Tuple 둘 다 덮는다
+        if not (targets & fed):
+            continue
+        cls = _receiver_class(node.value, inst2cls)
+        if cls and cls != 'TradeEngineWorker':
+            classes.add(cls)
+
+    # 4) 클래스 → 모듈 파일
+    out = set()
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.ImportFrom) and node.module
+                and node.module.startswith('src.')):
+            continue
+        for alias in node.names:
+            if alias.name in classes:
+                out.add(node.module.replace('.', '/') + '.py')
+    return sorted(out)
+
+
+def test_실전_후보_목록을_만드는_워커는_전부_돈_경로_목록에_있다():
+    files = _workers_feeding_trade_engine()
+    assert files, (
+        'TradeEngineWorker.run()에 후보 목록을 건네는 Worker가 0건이다 — '
+        'orchestrator의 배선이 바뀌었거나 AST 스캔이 깨졌다. 0건을 통과로 읽으면 '
+        '이 가드가 없는 것과 같다.'
+    )
+    missing = [f for f in files if not touched([f])]
+    assert not missing, (
+        '실전 후보 목록을 생산·변형하는 Worker인데 돈 경로 목록에 없다: '
+        + ' · '.join(missing)
+        + '\ntrade_engine이 이 목록을 candidates로 만들어 run_program_trading에 '
+          '그대로 주므로, 틀리면 실주문이 다른 종목에 나간다. 주문 엔드포인트도 '
+          'run_program_trading도 심 모듈도 아니어서 다른 규칙에는 걸리지 않는다.'
     )

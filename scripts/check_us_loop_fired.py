@@ -29,18 +29,46 @@ _NY = ZoneInfo('America/New_York')
 _WORKFLOW = 'us_trading.yml'
 
 
-def session_window_utc(now_utc: dt.datetime) -> tuple[dt.datetime, dt.datetime]:
-    """now_utc가 속한 ET 날짜의 정규장 구간을 UTC로 돌려준다.
+def _at(et_day: dt.datetime, hhmm: tuple[int, int]) -> dt.datetime:
+    """그 ET 날짜의 hhmm을 UTC로. ET로 먼저 찍어야 서머타임이 따라온다."""
+    return et_day.replace(hour=hhmm[0], minute=hhmm[1], second=0,
+                          microsecond=0).astimezone(dt.timezone.utc)
 
-    이 배치는 22:00 UTC에 도는데 그 시각의 ET 날짜는 같은 UTC 날짜다
-    (EDT 18:00 / EST 17:00) — 그래서 '직전 세션' = '오늘 ET 세션'이다.
+
+def session_window_utc(now_utc: dt.datetime) -> tuple[dt.datetime, dt.datetime]:
+    """**직전에 끝난** 미국 정규장 구간을 UTC로 돌려준다.
+
+    2026-12-07까지 이 함수는 'now_utc가 속한 ET 날짜'를 그대로 썼다. 근거는
+    「이 배치는 22:00 UTC에 돈다」는 전제였는데 **그 전제가 깨져 있었다.**
+    정시 발화는 태스커 체인(`dispatch_us_eod_watchlist.py`)이고, 백업
+    네이티브 cron(`0 22 * * 1-5`)은 실측 **+4.1~23.4시간**(최근 18건 중앙값
+    +6.0h) 늦게 배달된다. 늦은 런이 05~11시 UTC에 떨어지면 그 ET 날짜의 세션이
+    **아직 열리지도 않았고**, 창이 통째로 미래라 발화가 당연히 0건이다 — 그걸
+    미발화로 읽고 알림을 보냈다. 런 142건 중 4건이 그렇게 거짓이었다:
+
+        2026-12-04T10:57Z (schedule) → '12-04 세션 0건'. 그날 실제 190건
+        2026-12-01T10:28Z (schedule) → '12-01 세션 0건'. 그날 실제 190건
+        2026-11-24T05:46Z · 2026-08-28T06:00Z
+
+    **늦은 런을 그냥 건너뛰면 안 된다.** 태스커가 죽으면 정시 dispatch가 같이
+    죽고 — us_trading도 같은 dispatch로 도니까 **루프와 감지기가 동시에
+    멈춘다** — 늦은 cron 런만 남는다. 즉 그 런이 진짜 장애를 알릴 **유일한
+    경로**다. 그래서 침묵시키는 대신 **판정 대상을 옮긴다**: 창이 아직 안
+    끝났으면 끝난 세션이 나올 때까지 한 칸씩 물러선다.
+
+    배치 본체는 이미 이렇게 돈다(`us_calendar.watchlist_target_date`가 '아직
+    안 끝난 가장 가까운 세션'을 찍는다). 늦게 도는 것에 안 맞춰져 있던 것은
+    나중에 얹은 이 감지기뿐이었다.
+
+    주말은 건너뛴다. 미국 공휴일은 안 본다 — 세는 것이 **거래**가 아니라
+    **런**이고, dispatch는 휴장일에도 들어와 루프가 '미국장 시간이 아님'으로
+    끝나므로 런 수가 0이 아니다(2026-11-26 추수감사절 97건).
     """
-    et = now_utc.astimezone(_NY)
-    start = et.replace(hour=US_OPEN_HHMM[0], minute=US_OPEN_HHMM[1],
-                       second=0, microsecond=0)
-    end = et.replace(hour=US_CLOSE_HHMM[0], minute=US_CLOSE_HHMM[1],
-                     second=0, microsecond=0)
-    return start.astimezone(dt.timezone.utc), end.astimezone(dt.timezone.utc)
+    day = now_utc.astimezone(_NY)
+    # 최대 3칸(월요일 개장 전 → 직전 금요일)이면 멈춘다.
+    while day.weekday() >= 5 or _at(day, US_CLOSE_HHMM) > now_utc:
+        day -= dt.timedelta(days=1)
+    return _at(day, US_OPEN_HHMM), _at(day, US_CLOSE_HHMM)
 
 
 def count_in_window(created_ats: list[str], start: dt.datetime, end: dt.datetime) -> int:

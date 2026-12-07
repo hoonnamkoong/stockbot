@@ -77,13 +77,23 @@ def test_entry_on_buzz_spike_with_flat_price():
 
 
 def test_large_cap_constant_buzz_no_longer_enters():
-    """`or buzz_count>=500`이 잡던 바로 그 케이스 — 평상시 대형주.
-    글은 800개지만 평소에도 800개다(배수 1.0x). 관심 폭발이 아니다."""
+    """`or buzz_count>=500`이 잡던 바로 그 케이스 — 평상시 대형주. 안 산다.
+
+    **이유 이름이 2026-12-07에 바뀌었다.** 옛 주석은 "평소에도 800개다
+    (배수 1.0x). 관심 폭발이 아니다"였는데, 그 1.0x가 **절단의 산물**임이
+    실측으로 드러났다 — 800은 수집 상한이고 분자·분모가 같이 깎여 비율이
+    1.00에 고정된다(`posts=800`인 229행의 최댓값도 1.00). 즉 "관심 폭발이
+    아니다"가 아니라 **"폭발인지 알 수 없다"**다.
+
+    안 사는 결론은 같다(측정 불가를 통과로 읽지 않는다). 달라진 것은 그
+    둘을 이제 **로그에서 가릴 수 있다**는 것뿐이고, 그래서 사유 이름을
+    단언한다 — `buzz`로 되돌아가면 구분이 다시 사라진다.
+    """
     big = _target(recent_posts_count=800, avg_posts=800, unique_posters=600,
                   total_likes=1600)
     orders, diags, _ = decide_psych(_view(), [big] + _filler(), {'T001': 1000})
     assert _buys(orders) == []
-    assert _reason(diags, 'T001') == 'buzz'
+    assert _reason(diags, 'T001') == 'buzz_saturated'
 
 
 def test_price_already_moved_is_rejected():

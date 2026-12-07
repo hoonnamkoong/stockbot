@@ -66,6 +66,20 @@ MIN_DAYS = 3
 # 창을 완전히 벗어난 코드를 걷어내는 달력 기준. 유니버스 churn으로 코드가
 # 무한히 쌓이는 것을 막는다.
 RETENTION_DAYS = 30
+# 하루 수집 상한. 이 값에 **닿은** 글 수는 절단된 값이라 '그날의 글 수'가
+# 아니다 — 진짜 값은 수집을 멈췄으니 어디에도 없다.
+#
+# 2026-12-07 측정: `posts = 800`인 229행이 `avg_posts`도 정확히 800이라
+# `buzz_ratio`가 **1.00에 고정**돼 있었다(그 군의 최댓값도 1.00). 분자와
+# 분모가 같이 깎여서다. 비포화군은 p50 0.83이라 1.00 몰림이 서명이다.
+#
+# `src/core/config.py`의 `SATURATION_POSTS`는 이름이 같지만 **선언만 있고
+# 활성 코드에서 아무도 읽지 않는다**(legacy 백업에만 쓰임) — 800의 출처가
+# 아니다. 실제 출처는 `data_fetcher.DISCUSSION_MAX_PAGES(8) × 100글/페이지`
+# 이고, 둘이 어긋나면 포화 판정이 조용히 틀리므로
+# `tests/test_buzz_saturation.py`가 일치를 고정한다. 여기 두는 이유는
+# 소비자(기준선·심1)가 파이프라인 워커를 import하지 않게 하기 위함이다.
+SATURATION_POSTS = 800
 
 
 def _path(data_dir: str) -> str:
@@ -116,14 +130,28 @@ def record(candidates: list[dict], today: str, data_dir: str = 'data') -> None:
         n = s.get('recent_posts_count')
         if not code or n is None:
             continue                # 모르는 값을 0으로 적지 않는다(0은 실제 0이다)
+        if float(n) >= SATURATION_POSTS:
+            # 절단된 값은 '평상시'가 아니다. 적으면 분모가 부풀어 **다른
+            # 날**의 비율까지 과소평가된다. 이미 쌓인 날은 건드리지 않는다 —
+            # 오늘 포화라고 어제까지의 표본을 버리면 표본이 더 얇아진다.
+            continue
         codes.setdefault(code, {})[today] = float(n)
     store['codes'] = _prune(codes, today)
     save(store, data_dir)
 
 
 def baseline_for(by_date: dict, today: str) -> float | None:
-    """오늘을 뺀 최근 `WINDOW_DAYS` 거래일의 평균. 표본 미달이면 None."""
-    prior = sorted((d for d in by_date if d != today), reverse=True)[:WINDOW_DAYS]
+    """오늘을 뺀 최근 `WINDOW_DAYS` 거래일의 평균. 표본 미달이면 None.
+
+    **포화한 날은 읽을 때도 뺀다.** `record()`가 이미 걸러도 저장소에는
+    2026-12-07 이전에 적힌 절단값이 남아 있고(`RETENTION_DAYS`가 30일이라
+    한 달간 분모로 쓰인다), 그동안 분모가 800으로 부풀어 비율이 1에 눌린
+    상태가 유지된다 — 고쳤는데 효과가 한 달 뒤에 나타나는 모양이다.
+    읽는 쪽에서 막으면 즉시 반영되고, 쓰는 쪽 필터가 언젠가 빠져도
+    방어가 남는다(실측: 65종목 중 포화 기록 보유 2개 = 005930·000660).
+    """
+    prior = [d for d in sorted((d for d in by_date if d != today), reverse=True)
+             if float(by_date[d]) < SATURATION_POSTS][:WINDOW_DAYS]
     if len(prior) < MIN_DAYS:
         return None
     vals = [float(by_date[d]) for d in prior]

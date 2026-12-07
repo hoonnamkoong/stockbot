@@ -136,19 +136,27 @@ def test_apply_reports_how_many_got_a_baseline(tmp_path):
 
 
 # ── 심1과의 접점 ────────────────────────────────────────────
-def test_constant_large_cap_buzz_fails_the_ratio_gate(tmp_path):
-    """삼성전자 재현: 평소에도 800개면 800개는 폭발이 아니다.
+def test_constant_large_cap_buzz_is_unmeasurable(tmp_path):
+    """삼성전자 재현. **결론이 2026-12-07에 바뀌었다.**
 
-    진입 18건 중 12건이 이 종목이었던 이유가 이 배수가 계산되지 않았기
-    때문이다. 기준선이 들어오면 배수는 1.0이고 심1의 문턱 밑이다.
+    옛 결론은 "평소에도 800개면 800개는 폭발이 아니다 — 배수 1.0이라 심1의
+    문턱 밑"이었다. 그런데 800은 **수집 상한**이고(`DISCUSSION_MAX_PAGES` 8 ×
+    100글), 상한에 닿은 날의 진짜 글 수는 수집을 멈춰서 **어디에도 없다.**
+    분자와 분모가 같이 깎여 비율이 1에 고정된 것이지, 관심이 평상시였다는
+    증거가 아니다 — 실측에서 `posts=800`인 229행의 비율 **최댓값도 1.00**이고
+    비포화군은 p50 0.83이라 그 몰림이 서명이다.
+
+    그래서 이제 기준선이 **성립하지 않는다**(측정 불가). 안 사는 결론은
+    같지만 근거가 "문턱 밑"이 아니라 "못 재겠다"로 바뀌었고, 그 구분이
+    로그에 남는다(`buzz` vs `buzz_saturated`).
     """
-    from src.strategy.simulators.sim1_psych import BUZZ_RATIO_MIN
     _seed(tmp_path, '005930', [(f'2026-11-1{d}', 800) for d in range(5)])
     cands = [_cand('005930', 800)]
-    bb.apply(cands, '2026-11-20', str(tmp_path))
-    ratio = cands[0]['recent_posts_count'] / cands[0]['avg_posts']
-    assert ratio == 1.0
-    assert ratio < BUZZ_RATIO_MIN
+    applied, total = bb.apply(cands, '2026-11-20', str(tmp_path))
+    assert (applied, total) == (0, 1)
+    assert 'avg_posts' not in cands[0], (
+        '절단값으로 만든 기준선이 주입된다 — 800/800=1.00이라는 지어낸 '
+        '비율이 그대로 심1의 판정 근거가 된다')
 
 
 def test_all_zero_history_is_unmeasurable_not_infinite(tmp_path):
@@ -222,7 +230,13 @@ def test_stage3_hands_the_baseline_to_both_paths(tmp_path, monkeypatch):
 
 
 def test_stage3_records_todays_count(tmp_path, monkeypatch):
-    """내일의 기준선은 오늘 적어두지 않으면 생기지 않는다."""
+    """내일의 기준선은 오늘 적어두지 않으면 생기지 않는다.
+
+    2026-12-07: 글 수를 800에서 **799로 바꿨다.** 800은 수집 상한이라
+    이제 기준선에 안 들어간다(절단된 값은 '평상시'가 아니다 —
+    `tests/test_buzz_saturation.py`). 이 테스트가 지키려는 것은 "Stage 3가
+    오늘 값을 적는가"이므로 포화가 아닌 값으로 재야 한다.
+    """
     from datetime import datetime
     from unittest import mock
 
@@ -233,7 +247,7 @@ def test_stage3_records_todays_count(tmp_path, monkeypatch):
     ctx = _Ctx(datetime(2026, 11, 20, 13, 0), str(tmp_path))
     w = TradeEngineWorker(ctx, mock.MagicMock())
     stocks = [StockData(code='005930', name='삼성전자', price=10000,
-                        recent_posts_count=800)]
+                        recent_posts_count=799)]
     sync_state = mock.MagicMock(daily_deep_dive_codes=[], daily_reported_info=[],
                                 morning_reported_info=[], afternoon_reported_info=[])
 
@@ -242,4 +256,4 @@ def test_stage3_records_todays_count(tmp_path, monkeypatch):
         MockEngine.return_value.execute_simulation.return_value = []
         w.run(stocks, sync_state, skip_program_trading=True)
 
-    assert bb.load(str(tmp_path / 'data'))['codes']['005930'] == {'2026-11-20': 800.0}
+    assert bb.load(str(tmp_path / 'data'))['codes']['005930'] == {'2026-11-20': 799.0}

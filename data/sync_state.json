@@ -27,6 +27,31 @@
       "code": "158430",
       "name": "아톤",
       "rank": 5
+    },
+    {
+      "code": "443670",
+      "name": "에스피소프트",
+      "rank": 1
+    },
+    {
+      "code": "356680",
+      "name": "엑스게이트",
+      "rank": 2
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 3
+    },
+    {
+      "code": "034020",
+      "name": "두산에너빌리티",
+      "rank": 4
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 5
     }
   ],
   "daily_deep_dive_codes": [
@@ -34,7 +59,12 @@
     "053300",
     "054920",
     "064400",
-    "158430"
+    "158430",
+    "443670",
+    "356680",
+    "005930",
+    "034020",
+    "000660"
   ],
   "morning_reported_info": [
     {
@@ -63,7 +93,33 @@
       "rank": 5
     }
   ],
-  "afternoon_reported_info": [],
+  "afternoon_reported_info": [
+    {
+      "code": "443670",
+      "name": "에스피소프트",
+      "rank": 1
+    },
+    {
+      "code": "356680",
+      "name": "엑스게이트",
+      "rank": 2
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 3
+    },
+    {
+      "code": "034020",
+      "name": "두산에너빌리티",
+      "rank": 4
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 5
+    }
+  ],
   "morning_complete": false,
   "afternoon_complete": false,
   "daily_complete": false

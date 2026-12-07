@@ -264,6 +264,7 @@ jobs:
               #   premarket_data.yml — 프리마켓·미국지수·수급
               us_daily.csv|investor_flows.csv|rt_H0NXCNT0_*.csv) continue ;;
               premarket_daily.csv|premarket_universe.csv|premarket_news_*.csv) continue ;;
+              premarket_buzz_*.csv) continue ;;
               rt_intraday_*.csv) continue ;;
               #   us_trading.yml — US 심 이력
               trade_history_sim_us*.csv) continue ;;

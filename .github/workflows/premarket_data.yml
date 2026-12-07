@@ -153,6 +153,29 @@ jobs:
       # 예산에 묶여 있는데 이 아카이브는 무한 누적된다(장중 호가·체결과 같은 이유).
       # 파일은 이 잡에서 만들어지고 커밋 스텝은 저쪽 잡에 있어 artifact로 넘긴다.
       # always(): 뒤 스텝이 죽어도 그때까지 받은 체결은 넘긴다 — 당일치만 조회된다.
+      # 심1 감지 지연 대응(2026-12-07 실측): 심1이 종목을 처음 보는 시각이
+      # 중앙 09:52다. 루프는 09:03에 도는데 종목-날짜의 85%가 장중에 새로
+      # 편입된다 — 선별 두 축(`quantTop` 누적 거래량 · `posts` 당일 00:00 이후)이
+      # 둘 다 당일 누적이라 09:03에는 분모가 비어 있다. 야간 글 수는 개장 전에
+      # 이미 확정돼 있어 그 지연을 받지 않는다.
+      #
+      # **1단계는 수집만 한다.** `adopted_registry`에 쓰지 않으므로 유니버스도
+      # 실전 후보 집합도 그대로다(돈 경로 아님). 판정은 최소 20거래일 뒤다 —
+      # 효과를 과거 데이터로 측정할 수 없다(09시 이전 글 수는 그 종목이 이미
+      # 유니버스에 있을 때만 기록돼 있어 선택 편향이 걸린다).
+      #
+      # **NXT 수집 뒤에 둔다.** 이 잡은 07:20에 깨므로 앞에 두면 07:30에 돌고
+      # 07:30~08:50 글을 놓친다. NXT 스텝이 `--until 0850`으로 스스로 끝나므로
+      # 여기는 08:50 직후에 돌아 야간 창을 개장 전까지 꽉 채운다.
+      #
+      # 실패해도 뒤 스텝(배포)을 막지 않는다 — 네이버 장애로 버즈를 못 받은 날에
+      # 이미 받아 둔 NXT 체결까지 잃으면 그날 창은 영원히 못 받는다.
+      - name: 개장 전 야간 버즈 선별 (08:50 · 수집 전용 · 급증배수 30 ∪ 거래대금 70)
+        if: steps.gate.outputs.open == 'true'
+        continue-on-error: true
+        run: |
+          python scripts/premarket_buzz.py             --universe data/premarket_universe.csv --top-amount 70 --workers 8
+
       - name: NXT 산출물 넘기기 (intraday 잡으로)
         if: always() && steps.gate.outputs.open == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -184,7 +207,7 @@ jobs:
             echo "[Deploy] db-data 클론 실패"; exit 1; }
           mkdir -p db_data_repo/data
           # 여러 경로를 한 줄로 add 하면 하나만 없어도 전체가 실패한다(2026-08-05 사고).
-          for f in data/us_daily.csv data/investor_flows.csv data/premarket_daily.csv data/premarket_universe.csv data/premarket_news_*.csv; do
+          for f in data/us_daily.csv data/investor_flows.csv data/premarket_daily.csv data/premarket_universe.csv data/premarket_news_*.csv data/premarket_buzz_*.csv; do
             [ -e "$f" ] && cp "$f" db_data_repo/data/ || echo "없음: $f"
           done
           cd db_data_repo

@@ -57,6 +57,17 @@ MONEY_PATHS = (
     'src/lib/us-sim-reset-targets.ts',
     'src/app/api/simulation/reset/route.ts',
     'src/app/api/simulation/reset-us/route.ts',
+    # ── 실전 후보 **집합**을 정하는 자리 ──
+    # 2026-12-07에 둘 다 빠져 있던 것이 드러났다. 실전 경로
+    # (`program_trader._resolve_candidates`)는 심의 `get_universe()`가 돌려준
+    # 목록을 그대로 후보로 쓴다 — **그 목록이 틀리면 실주문이 다른 종목에
+    # 나간다.** 그런데 이 파일들은 주문 엔드포인트도 TR ID도 모르고
+    # `run_program_trading`도 안 불러서 **되유도 규칙 둘 다 안 걸렸다.**
+    # 세 번째 규칙(심 `get_universe` 안에서 import하는 모듈)을 같이 넣었고,
+    # 그 규칙이 `market_cap_universe` 하나를 찾으러 갔다가 `kis_data_provider`
+    # 까지 **둘을** 찾아냈다 — 손으로는 전자만 보고 있었다.
+    'src/data/market_cap_universe.py',        # 심5·심10의 시총 top100. 사이클 공유 캐시도 여기
+    'src/trade/kis_data_provider.py',         # 심3·4·4-1·8·9·10의 등락률 순위 유니버스
     # ── 게이트 자신 ──
     # 게이트를 무력화하는 변경이 게이트를 통과하면 안 된다.
     'scripts/money_paths.py',

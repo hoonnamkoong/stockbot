@@ -244,7 +244,13 @@ jobs:
               # sim1처럼 이 목록에 없는 심의 diag는 계속 여기서 나간다.
               # 결정 스냅샷은 writer별로 파일이 갈린다 — trading.yml 것은
               # 거기서 배포한다. 여기서 같이 밀면 되돌린다.
-              sim6_diag_*.csv|sim9_diag_*.csv|sim12_diag_*.csv|sim13_diag_*.csv|decisions_*_actions-trading.csv) continue ;;
+              sim6_diag_*.csv|sim9_diag_*.csv|sim12_diag_*.csv|sim13_diag_*.csv) continue ;;
+              # 결정 스냅샷은 **자기 것만** 올린다. case는 첫 매치가 이기므로
+              # 자기 것을 먼저 통과시키고 나머지를 전부 막는다 — 손목록으로
+              # trading 것 하나만 막던 구조에서는 새 writer(actions-eod·
+              # actions-us)가 생기는 즉시 조용히 레이스에 들어갔다.
+              decisions_*_actions-scraper.csv) : ;;
+              decisions_*.csv) continue ;;
               # 심11 감시목록 깔때기의 writer는 eod_data.yml이다. 여기서도 밀면
               # 마감 직후 겹칠 때 옛 사본이 갓 쓰인 파일을 덮는다.
               sim11_watchlist_diag_*.csv) continue ;;

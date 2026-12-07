@@ -187,3 +187,77 @@ def test_hist_fp_is_the_only_field_added():
     """INPUT_FIELDS는 짧은 명시 목록이어야 한다 — 무관한 필드 하나가 모든 불일치를 면제시킨다."""
     assert dl.INPUT_FIELDS[-1] == 'hist_fp'
     assert len(dl.INPUT_FIELDS) == 15
+
+
+# ── detail: 차단 **실값**을 남긴다 ──────────────────────────────────
+#
+# 2026-12-07 심3 진단에서 막혔다. 최근 5일 차단 사유 1위가 `amount`
+# 10,501/17,160(61%)인데, 그게 "유동성 문턱이 조건으로 걸렀다"인지 "유니버스에
+# amount가 안 채워져 0으로 전량 탈락"인지 **로그만으로는 알 수 없었다.**
+# `_fn(funnel, code, 'amount', amount=amount)`가 값을 넘기는데 `build_rows`가
+# `reason`만 담고 kwargs를 버렸기 때문이다. 같은 `amount` 함정이 심5를 배포
+# 이래 0건으로 만든 전례가 있어(sim-field-plumbing-audit) 두 갈래를 가르는 것이
+# 곧 진단이다.
+
+def test_차단_실값이_남는다():
+    funnel = [{'code': '005930', 'reason': 'amount', 'amount': 4_900_000_000.0}]
+    rows = dl.build_rows('Sim3', [{'code': '005930', 'price': 70000}],
+                         funnel, [], runner='actions-trading')
+    row = next(r for r in rows if r['code'] == '005930')
+    assert row['reason'] == 'amount'
+    assert 'amount=4900000000' in row['detail'].replace('.0', ''), (
+        f"차단 실값이 버려졌다: {row.get('detail')!r} — '문턱이 걸렀다'와 "
+        "'값이 0으로 안 채워졌다'를 구분할 수 없다")
+
+
+def test_detail은_code와_reason을_중복하지_않는다():
+    """같은 값을 두 번 실으면 하루 3.6MB 파일이 그만큼 커진다."""
+    funnel = [{'code': '005930', 'reason': 'amount', 'amount': 1}]
+    rows = dl.build_rows('Sim3', [], funnel, [], runner='r')
+    d = rows[0]['detail']
+    assert 'code' not in d and 'reason' not in d, d
+
+
+def test_추가값이_없으면_detail은_빈_칸이다():
+    """대부분의 심은 kwargs를 안 넘긴다 — 거기까지 글자를 늘리지 않는다."""
+    rows = dl.build_rows('Sim5', [], [{'code': '005930', 'reason': 'regime_gate'}],
+                         [], runner='r')
+    assert rows[0]['detail'] == ''
+
+
+def test_entry와_seen에도_detail_칸이_있다():
+    """컬럼이 행 종류마다 다르면 CSV가 깨진다."""
+    rows = dl.build_rows('Sim5', [{'code': '000660', 'price': 1}], [],
+                         [{'action': 'BUY', 'code': '005930'}], runner='r')
+    assert {r['decision'] for r in rows} == {'entry', 'seen'}
+    for r in rows:
+        assert 'detail' in r, r
+
+
+def test_옛_헤더_파일에_덧붙여도_읽기가_깨지지_않는다():
+    """전환 창 — db-data에서 복원한 같은 시간대 파일은 옛 헤더(detail 없음)다.
+
+    그 파일에 새 행을 덧붙이면 헤더보다 열이 하나 많아진다. `DictReader`는
+    남는 값을 `None` 키로 모으므로 **기존 8열은 그대로 읽힌다** — 새 값만
+    못 읽는다. 데이터가 깨지거나 읽기가 터지면 안 된다.
+    """
+    import csv
+    import tempfile
+
+    old = [c for c in dl.COLUMNS if c != 'detail']
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'decisions_20261207_15_actions-eod.csv')
+        with open(p, 'w', newline='', encoding='utf-8') as f:
+            w = csv.DictWriter(f, fieldnames=old)
+            w.writeheader()
+            w.writerow({c: 'x' for c in old})
+
+        rows = dl.build_rows('Sim3', [], [{'code': '005930', 'reason': 'amount',
+                                           'amount': 1}], [], runner='r')
+        assert dl.append(rows, path=p, log=lambda *_: None) == 1
+
+        with open(p, newline='', encoding='utf-8') as f:
+            got = list(csv.DictReader(f))
+    assert len(got) == 2
+    assert got[0]['reason'] == 'x'
+    assert got[1]['reason'] == 'amount', got[1]

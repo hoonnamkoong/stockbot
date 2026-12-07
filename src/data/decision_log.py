@@ -39,7 +39,16 @@ import os
 from src.core import clock
 
 COLUMNS = ('cycle_id', 'ts', 'runner', 'sim', 'code', 'decision', 'reason',
-           'input_hash')
+           'detail', 'input_hash')
+
+# `_fn(funnel, code, 'amount', amount=...)`가 넘기는 추가 값을 담는 칸.
+#
+# 2026-12-07까지 이 칸이 없어 kwargs가 버려졌다. 그래서 심3의 `amount` 차단
+# 10,501건(최근 5일 탈락의 61%)이 **"문턱이 걸렀다"인지 "유니버스에 값이
+# 안 채워져 0으로 전량 탈락"인지 로그만으로 가릴 수 없었다** — 같은 `amount`
+# 함정이 심5를 배포 이래 0건으로 만든 전례가 있어 그 구분이 곧 진단이다.
+# `code`·`reason`은 자기 칸이 있으므로 중복해 싣지 않는다(하루 ~3.6MB 파일이다).
+_DETAIL_SKIP = ('code', 'reason')
 
 # 결정에 실제로 쓰이는 입력만 해싱한다. **전체 키를 해싱하면 안 된다** —
 # 무관한 필드 하나만 달라도 '입력이 달랐다'가 되어 게이트가 모든 불일치를
@@ -110,6 +119,16 @@ def input_hash(stock: dict) -> str:
     return hashlib.sha256(raw).hexdigest()[:12]
 
 
+def _detail(f) -> str:
+    """깔때기 항목의 추가 값을 `k=v;k=v`로. 없으면 빈 칸.
+
+    세미콜론으로 가르는 이유: 쉼표면 CSV가 그 칸을 전부 따옴표로 감싸 파일이
+    커지고, 사람이 `grep`으로 읽을 때도 칸 경계와 섞인다.
+    """
+    return ';'.join(f'{k}={v}' for k, v in sorted((f or {}).items())
+                    if k not in _DETAIL_SKIP and v is not None)
+
+
 def build_rows(sim: str, candidates, funnel, orders, *, runner: str,
                cycle_id=None, ts: str | None = None) -> list[dict]:
     """이번 사이클 이 심의 결정 행들. **순수 함수** — I/O도 시계도 없다.
@@ -131,7 +150,7 @@ def build_rows(sim: str, candidates, funnel, orders, *, runner: str,
     for f in funnel or []:
         code = (f or {}).get('code')
         if code and code not in reasons:
-            reasons[code] = (f or {}).get('reason', '')
+            reasons[code] = ((f or {}).get('reason', ''), _detail(f))
 
     bought = [o.get('code') for o in (orders or [])
               if o.get('action') == 'BUY' and o.get('code')]
@@ -141,16 +160,18 @@ def build_rows(sim: str, candidates, funnel, orders, *, runner: str,
     for code in bought:
         seen_codes.append(code)
         rows.append({'code': code, 'decision': 'entry', 'reason': 'entry'})
-    for code, reason in reasons.items():
+    for code, (reason, detail) in reasons.items():
         if code in seen_codes:
             continue
         seen_codes.append(code)
-        rows.append({'code': code, 'decision': 'skip', 'reason': reason})
+        rows.append({'code': code, 'decision': 'skip', 'reason': reason,
+                     'detail': detail})
     for code in by_code:
         if code not in seen_codes:
             rows.append({'code': code, 'decision': 'seen', 'reason': ''})
 
     for r in rows:
+        r.setdefault('detail', '')      # entry·seen 행도 같은 열을 갖는다
         r['cycle_id'] = '' if cycle_id is None else cycle_id
         r['ts'] = ts or ''
         r['runner'] = runner

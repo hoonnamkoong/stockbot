@@ -34,6 +34,11 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}
       TZ: Asia/Seoul
+      # 결정 스냅샷(`decisions_*.csv`)의 writer 이름. 없으면 기본값 `actions`가
+      # 되어 **다른 워크플로와 파일명이 겹치고**, 그러면 배포에서 서로를
+      # 되돌린다(lost update). 2026-12-07까지 이 변수가 없어서 이 런의 결정
+      # 로그가 아무도 올리지 않는 이름으로 만들어졌다가 사라졌다.
+      STOCKBOT_RUNNER: actions-us
     permissions:
       contents: write
       # 실패 알림이 직전 런의 결과를 읽는다(연속 실패 억제).
@@ -148,6 +153,14 @@ jobs:
               cp "$p" "db_data_repo/$p" || return 4
               copied=$((copied+1))
             done < "$DEPLOY_LIST"
+            # 이 런의 결정 스냅샷(US 심 4종). 날짜·시가 파일명에 들어가
+            # `us_db_data_files.py`의 리터럴 목록에 못 넣는다 — 범위(`--deploy-scope`)
+            # 에는 패턴으로 들어가야 `git add -A`가 먹는다(sparse 밖은 skip-worktree).
+            for f in data/decisions_*_actions-us.csv; do
+              [ -f "$f" ] || continue
+              cp "$f" "db_data_repo/data/" || return 4
+              copied=$((copied+1))
+            done
             echo "[Deploy] 배포 파일 ${copied}개 (미생성 ${absent}개)"
             git -C db_data_repo add -A data/ || return 4
             git -C db_data_repo diff --cached --quiet && return 3

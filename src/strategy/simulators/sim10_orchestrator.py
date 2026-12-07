@@ -1,5 +1,6 @@
 from ..regime_state import read_regime, read_regime6_confirmed, to_regime3
-from .base_simulator import BaseSimulator, get_kst_now, DEFAULT_INITIAL_CASH
+from .base_simulator import (BaseSimulator, get_kst_now, log_funnel,
+                             DEFAULT_INITIAL_CASH)
 from .sim4_bull_daytrading import decide_bull_daytrade
 from .sim5_sideways_swing import decide_sideways, entry_allowed
 
@@ -128,6 +129,12 @@ class Sim10OrchestratorSimulator(BaseSimulator):
 
     def run(self, candidates, current_prices=None):
         current_prices = current_prices or {}
+        # 탈락 사유 장부. 2026-12-07까지 심10은 이걸 만들지도, 하위 전략에
+        # 넘기지도 않았다 — 하위 전략의 결정 함수는 셋 다 `funnel` 인자를
+        # 이미 갖고 있었는데 심10만 안 넘겼고, 그래서 `decisions_*.csv`에
+        # 심10 행이 **0건**이었다(같은 기간 매수는 28건). 깔때기가 비면
+        # "조건 미달"과 "안 돌았다"가 같은 모양이 된다.
+        funnel: list = []
         regime, bull_score = self._read_regime()
         # 라우팅 축. 전일 확정값이라 심5·Sim14와 같고 룩어헤드가 없다. 장중
         # `regime6`는 안 본다(10시 이후 오늘 판정이 섞여 백테스트와 다른 게이트가 된다).
@@ -137,6 +144,12 @@ class Sim10OrchestratorSimulator(BaseSimulator):
             # 판단 불가 — 하위 전략을 돌리지 않고 다음 사이클을 기다린다.
             # 귀속 태그(active_regime·active_slot)도 덮어쓰지 않는다: 지어낸
             # 국면에 손익이 붙는다.
+            # 국면을 못 읽어 **안 돌린 것**과 심이 **안 돈 것**을 가른다.
+            # 이 구분이 없으면 로그의 침묵이 두 가지를 뜻한다.
+            for s in candidates or []:
+                if (s or {}).get('code'):
+                    funnel.append({'code': s['code'], 'reason': 'no_regime'})
+            log_funnel('오케스트레이터', candidates, funnel, [])
             self.save_state(current_prices)
             return self.calculate_stats(current_prices)
         # 3단계·bull_score는 라우팅에서 빠졌지만 대시보드·리포트가 읽으므로 계속 남긴다.
@@ -145,7 +158,8 @@ class Sim10OrchestratorSimulator(BaseSimulator):
 
         if to_regime3(regime6) == "BULL":
             slot = "daytrade"
-            orders = decide_bull_daytrade(self._view(current_prices), candidates, current_prices)
+            orders = decide_bull_daytrade(self._view(current_prices), candidates,
+                                          current_prices, funnel)
         elif entry_allowed(regime6):
             # **이 분기 조건이 곧 심5의 진입 게이트다.** 그래서 allow_entry는 여기서
             # 항상 True다 — 눌림목을 '살 수 없는 상태'로 돌리는 경우가 없어진다.
@@ -153,14 +167,23 @@ class Sim10OrchestratorSimulator(BaseSimulator):
             # 라우팅이 따라 움직인다. 청산은 국면과 무관하게 항상 나간다.
             slot = "sideways"
             orders = decide_sideways(self._view(current_prices), candidates, current_prices,
-                                     allow_entry=True)
+                                     funnel, allow_entry=True)
         else:  # 횡보계: 현금 대기 — 신규 진입 없음, 보유분 전량 청산(10-01 결정을 이 축으로)
             slot = "cash"
             orders = decide_bear_cash(self._view(current_prices), current_prices)
+            # 현금 대기는 **안 산 이유**다. 비워 두면 log_funnel이
+            # "후보 N인데 탈락 기록이 없다"를 찍고, 그 경고는 정상 상황에
+            # 상시 뜨게 되어 아무도 안 보게 된다.
+            for s in candidates or []:
+                if (s or {}).get('code'):
+                    funnel.append({'code': s['code'], 'reason': 'cash_regime'})
         # 원장 귀속 태그는 이 값을 읽는다(program_trader._resolve_active_tag).
         self.state["active_slot"] = slot
 
         self._apply(orders, current_prices)
+        # 라벨에 심10을 박는다 — 하위 전략 라벨로 남기면 심10의 결정이 심4-1·
+        # 심5 행에 섞여 귀속이 깨진다(두 심은 자기 후보로 따로 돈다).
+        log_funnel(f'오케스트레이터/{slot}', candidates, funnel, orders, regime=regime6)
         self._log_regime(regime, bull_score, regime6, slot)
         self.save_state(current_prices)
         return self.calculate_stats(current_prices)

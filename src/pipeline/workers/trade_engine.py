@@ -318,49 +318,112 @@ class TradeEngineWorker(BaseWorker):
             # 실패하면 기준선이 없는 것과 같다 — 심1이 no_buzz_baseline으로 거른다.
             self.log_error(f"버즈 기준선 처리 실패(심1은 측정 불가로 거른다): {e}")
 
-        # 6. 시뮬레이터 실행 (Registry에서 자동 로드; sim0_libero는 run_regime_stage()가 별도로 돔)
-        #
-        # `allow_price_fallback=False`인 이유(2026-12-04): 켜 두면 블라인드 보유
-        # (그날 후보에서 밀려난 보유 종목)의 현재가를 **네이버 일봉**으로 채운다
-        # (`_fetch_portfolio_prices`). 그런데 바로 아래 7절의 실전 경로는 같은
-        # 종목을 KIS 시세로 보므로 **페이퍼와 실전이 다른 가격으로 트레일링을
-        # 판정한다** — 2026-12-01에 같은 종목 청산이 약 4시간 갈린 그 구조다
-        # (`program_trader.py:1315` 주석이 그 실측을 적어 뒀다).
-        #
-        # 끄면 `:637`의 KIS 블라인드 보강이 대신 돈다 — 실전과 **같은 함수**다.
-        # 네이버 일봉은 장중에 전일 종가에서 박제될 수 있어(2026-08-04 실전 0체결
-        # 사고의 그 피드) 끄는 쪽이 피드 품질로도 낫다. KIS로도 못 구한 종목은
-        # 값을 지어내지 않고 그 심을 이번 사이클 건너뛴다(`:646`).
-        #
-        # ⚠ 이것으로 **같은 피드**는 되지만 **같은 숫자**는 아니다. C1
-        # (`trading_cycle.py:158`)은 프로그램이 먼저 돌아 그 맵을
-        # `price_override`로 넘기므로 숫자까지 같다. C3는 호출 순서가 거꾸로라
-        # (페이퍼가 먼저) 그렇게 못 한다 — 두 번의 KIS 조회가 몇 초 차이로
-        # 갈릴 수 있다. 순서를 뒤집는 것은 별도 결정으로 올렸다.
-        self._run_simulators(candidates, exclude_sim_ids=paper_owned_elsewhere,
-                             allow_price_fallback=False)
-
-        # 7. 프로그램 매매(실전 계좌 자동 심 운용) — config ON & 유효 시에만 실주문(내부 fail-closed)
+        # 6. 프로그램 매매(실전 계좌 자동 심 운용) — config ON & 유효 시에만 실주문(내부 fail-closed)
         # 버즈 불필요 심은 orchestrator가 Stage 1 이전에 이미 실행했다(skip_program_trading=True).
+        #
+        # **페이퍼보다 먼저 돈다**(2026-12-07에 뒤집었다). 이유 둘:
+        #
+        # (1) 같은 숫자. 여기서 받은 현재가 맵을 아래 7절에 `price_override`로
+        #     넘기면 페이퍼와 실전이 **같은 조회 결과**를 본다. 전에는 순서가
+        #     거꾸로라 같은 피드(KIS)까지만 되고 숫자가 갈렸는데, 그 간격을
+        #     재 보니 몇 초가 아니라 **41~80초 이상**이었다 — 런 47748587697의
+        #     `시뮬레이터 동기화` 13:22:36→13:23:17이 41초인데 심별 실행 시간은
+        #     전부 0.0초였다. 즉 그 41초가 통째로 가격·유니버스 보강이고,
+        #     프로그램은 그 뒤에 자기 유니버스를 또 보강한 다음 가격을 읽었다.
+        #     트레일링 고점은 running max라 **경로 의존적**이어서 표본 격자가
+        #     어긋난 만큼 고점이 영구히 갈린다(`program_trader.py:1311` 주석).
+        #
+        # (2) 페이퍼 예외가 실전 매매를 죽이지 않는다. 전에는 7절이 6절 뒤라
+        #     페이퍼 심이 하나라도 던지면 실주문 블록이 영영 안 돌았다 — 돈
+        #     경로가 페이퍼의 인질이었다.
+        #
+        # 순서를 바꿔도 되는 근거: 두 블록은 같은 `candidates`만 읽고 서로의
+        # 산출물을 쓰지 않는다(`simulation_results`는 `:194`에서 이미 확정이고
+        # `paper_owned_elsewhere`는 파라미터다). 오히려 프로그램이 먼저 받으면
+        # 페이퍼 루프의 in-place 보강을 타지 않은 깨끗한 후보를 본다.
+        used_prices: dict | None = None
         if not skip_program_trading:
             try:
                 from src.pipeline.workers.program_trader import run_program_trading
-                run_program_trading(
+                result = run_program_trading(
                     candidates,
                     is_market_hours=self.ctx.is_market_hours(),
                     now_kst=self.ctx.now_kst,
                     log=self.log,
                     log_error=self.log_error,
                     enrich=self._enrich_universe,  # 심 전용 유니버스 보강 — 페이퍼 경로와 동일 적용
-                    # 블라인드 보유 현재가를 위 페이퍼 경로와 **같은 함수**로
+                    # 블라인드 보유 현재가를 아래 페이퍼 경로와 **같은 함수**로
                     # 받는다. 안 넘기면 `program_trader.py:1335`가 잔고조회
                     # `prpr`로 폴백하는데, 그 피드로 같은 종목 청산이 약 4시간
-                    # 갈린 실측이 `:1315` 주석에 있다. 파리티가 적용되지 않은
-                    # 마지막 실주문 경로였다(2026-12-04).
+                    # 갈린 실측이 `:1315` 주석에 있다.
                     fetch_prices=self._fetch_kis_prices,
                 )
+                # `None`은 **게이트에 막혀 심을 못 돌렸다**는 뜻이다(예산·원장·
+                # 잔고·락). C1(`trading_cycle.py:113`)은 그때 페이퍼 쌍둥이도
+                # 건너뛰는데 여기는 다르다 — C3의 페이퍼는 선택심 하나가 아니라
+                # 스크래핑 후보로 도는 심 **전체**이고, 실전 선택 여부와 무관하게
+                # 대시보드가 실시간이길 기대하는 대상이다. 그래서 아래는 그냥
+                # 돈다. 넘길 가격만 없는 것이다.
+                if result:
+                    _, used_prices = result
             except Exception as e:
                 self.log_error(f"프로그램 매매 실행 실패(무시하고 계속): {e}")
+
+        # 7. 시뮬레이터 실행 (Registry에서 자동 로드; sim0_libero는 run_regime_stage()가 별도로 돔)
+        #
+        # `price_override=used_prices`: 위 6절의 실전 경로가 **방금 본 그 숫자**를
+        # 그대로 쓴다. `:646`에서 종목코드 겹치는 것만 덮는 오버레이라 심을 여럿
+        # 돌리는 이 경로에서도 안전하다 — 맵에 없는 종목은 기존 블라인드 보강이
+        # 그대로 처리한다.
+        #
+        # ⚠ 부수 효과: 오버레이가 **선택심이 아닌 페이퍼 심**에도 겹치는 종목에
+        # 걸린다(예: 프로그램이 심5일 때 심1의 보유 종목이 심5 유니버스에 있으면).
+        # 같은 KIS 엔드포인트의 수십 초 차이 값이라 품질은 중립이거나 오히려 새
+        # 값이지만, 그 심의 트레일링 고점 표본 격자가 한 번 바뀐다. 선택심만
+        # 골라 넘기려면 C1의 `only_sim_id`에 해당하는 기구가 필요한데 C3는
+        # 심 전체를 돌려서 쓸 수 없고, 선택심 id도 `run_program_trading`이
+        # 안 돌려준다. 최소 변경을 골랐다.
+        #
+        # `allow_price_fallback=False`인 이유(2026-12-04): 켜 두면 블라인드 보유
+        # (그날 후보에서 밀려난 보유 종목)의 현재가를 **네이버 일봉**으로 채운다
+        # (`_fetch_portfolio_prices`). 그런데 위 6절의 실전 경로는 같은 종목을
+        # KIS 시세로 보므로 **페이퍼와 실전이 다른 가격으로 트레일링을 판정한다**
+        # — 2026-12-01에 같은 종목 청산이 약 4시간 갈린 그 구조다
+        # (`program_trader.py:1315` 주석이 그 실측을 적어 뒀다).
+        #
+        # 끄면 `:637`의 KIS 블라인드 보강이 대신 돈다 — 실전과 **같은 함수**다.
+        # 네이버 일봉은 장중에 전일 종가에서 박제될 수 있어(2026-08-04 실전 0체결
+        # 사고의 그 피드) 끄는 쪽이 피드 품질로도 낫다. KIS로도 못 구한 종목은
+        # 값을 지어내지 않고 그 심을 이번 사이클 건너뛴다(`:646`).
+        try:
+            self._run_simulators(candidates, exclude_sim_ids=paper_owned_elsewhere,
+                                 allow_price_fallback=False,
+                                 price_override=used_prices)
+        except Exception as e:
+            # **감싸는 것이 이 순서의 대가다.** 6절에서 이미 실주문이 나갔을 수
+            # 있는데 여기서 예외가 밖으로 나가면 `scraper.yml:140`의
+            # `Deploy Data`가 `if: success()`라 건너뛰어진다 — 주문은 나가고 심
+            # 상태만 안 올라가는 그 모양이다(2026-11-26, 166런 중 성공 1건).
+            # 그래서 삼키고 사이클을 끝까지 돌려 배포가 일어나게 한다.
+            #
+            # 다만 삼키면 잡이 초록이 되어 `scraper.yml:322`의
+            # `Notify on failure`가 **안 울린다.** `log_error`는 print라 Actions
+            # 로그 줄로만 남고, 그걸로는 아무도 모른다 — 2026-08-13에 하루치
+            # 매수가 통째로 사라진 걸 아무도 모른 이유가 정확히 그것이다.
+            # 그래서 사람 경로로 올린다.
+            self.log_error(f"페이퍼 심 동기화 실패(실전 매매는 이미 완료됨): {e}")
+            try:
+                from src import alerts
+                alerts.send_alert_once(
+                    'paper_sync_failed_after_real_trade',
+                    f'<b>페이퍼 심 동기화 실패</b>\n\n'
+                    f'실전 매매가 이미 끝난 사이클에서 페이퍼 심이 예외를 '
+                    f'던졌습니다. 이번 사이클만큼 대시보드의 페이퍼 성과가 실제 '
+                    f'계좌와 벌어집니다 — 승자를 뽑아 실전에 올리는 판단의 근거가 '
+                    f'그만큼 흐려집니다.\n\n{type(e).__name__}: {e}',
+                    now=self.ctx.now_kst, cooldown_min=60, log=self.log)
+            except Exception as ae:
+                self.log_error(f"페이퍼 동기화 실패 알림 발송 실패: {ae}")
 
         return final_picks, simulation_results, sell_candidate
 

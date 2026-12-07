@@ -41,6 +41,12 @@ MONEY_PATHS = (
     'src/trade_executor.py',                  # place_order_via_vercel — 주문 전송과 원장 기록
     # ── 결정과 원장 ──
     'src/pipeline/workers/program_trader.py', # 심 선택=실전 동일 동작 · 원장 · 사이징
+    # 아래 둘은 2026-12-07에 **둘 다** 빠져 있던 것이 드러났다. 주문은
+    # `run_program_trading` 안쪽에서 나가므로 "엔드포인트를 아는 파일" 규칙에
+    # 안 걸렸다. `test_money_path_coverage.py`의 두 번째 되유도 규칙
+    # (그 함수를 AST로 *호출*하는 파일)이 다음 호출부도 잡는다.
+    'src/pipeline/trading_cycle.py',          # C1 호출부 — 매일 주문을 내는 경로. 파리티 배선(universe_override·price_override)이 여기 있다
+    'src/pipeline/workers/trade_engine.py',   # C3 호출부 — fetch_prices · _enrich_universe(F1, 페이퍼·실전 공용)
     'src/trade/pending.py',                   # 미체결 추적 · realized_pnl 정정
     'src/trade/realized_pnl.py',              # 누적 손익 — 사이징 원금에 들어간다
     'src/trade/executions.py',                # 체결 조회

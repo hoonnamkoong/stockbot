@@ -28,6 +28,18 @@ from src.session_gate import US_CLOSE_HHMM, US_OPEN_HHMM  # noqa: E402
 _NY = ZoneInfo('America/New_York')
 _WORKFLOW = 'us_trading.yml'
 
+#: 이 미만이면 알림. 2026-12-07까지 문턱은 `0`이었다 — **"거의 안 돌았다"를
+#: 놓친다.** 정상은 세션당 182~190건(약 2분 간격, 12-01 190 · 12-03 183 실측)
+#: 인데, 2026-11-10~20의 11거래일 중 **5일이 세션당 1건이라 조용했고 그 5일도
+#: 루프는 죽어 있었다.** 08-27 사고도 "하루 18회 → 1회 → 0회"로 내려갔는데
+#: 0에서만 잡았으니 1 구간을 통째로 지나쳤다. 문턱은 절대 0이 아니라 **정상값
+#: 대비**로 잡는다 — 10건은 정상의 약 5%이고, 그 아래면 세션의 95%를 못 돈
+#: 것이라 매매·손절 기회를 이미 놓쳤다.
+#:
+#: 100 이상으로 올리면 `list_runs`의 한 페이지 상한(100건) 가정이 깨진다 —
+#: 그때는 페이지네이션이 필요하다.
+_MIN_RUNS = 10
+
 
 def _at(et_day: dt.datetime, hhmm: tuple[int, int]) -> dt.datetime:
     """그 ET 날짜의 hhmm을 UTC로. ET로 먼저 찍어야 서머타임이 따라온다."""
@@ -80,12 +92,33 @@ def count_in_window(created_ats: list[str], start: dt.datetime, end: dt.datetime
     return n
 
 
-def list_runs() -> list[str]:
-    """최근 런 100건의 생성 시각. '0건인가'만 보면 되므로 한 페이지면 충분하다."""
+def list_runs(start: dt.datetime, end: dt.datetime) -> list[str]:
+    """**판정 창 안** 런들의 생성 시각.
+
+    2026-12-07까지 이 함수는 최근 100건을 그냥 받아 파이썬에서 걸렀고, 근거는
+    「'0건인가'만 보면 되므로 한 페이지면 충분하다」였다. **그 전제가 발화
+    밀도에 의존했다.** us_trading은 세션당 182~190건(약 2분 간격)이라 100건이
+    약 **3.3시간**뿐이다. 늦은 cron이 다음 세션 개장 3.3시간 뒤에 떨어지면
+    페이지가 **현재 세션에 통째로 소진돼** 직전 세션 창에 한 건도 안 닿고,
+    0건이 나와 또 거짓 알림이 된다. 실측(같은 날 API 재생):
+
+        12-02T18:30Z → 12-01 세션 0건 (페이지 最古가 12-02T15:04Z)
+        12-02T19:30Z · 12-02T20:30Z · 12-04T19:00Z 전부 0건
+
+    실제로 떨어졌던 12-02T17:17Z는 **n=18로 간신히** 침묵했다 — 창 6.5시간 중
+    36분만 덮은 값이다. 즉 판정이 페이지 크기와 발화 밀도에 걸려 있었다.
+    `session_window_utc`를 '끝난 세션'으로 고친 것(같은 날)은 창을 바로잡았을
+    뿐이고, **그 창에 조회가 닿는지는 여전히 아무도 안 봤다.**
+
+    창을 `created` 필터로 서버에 넘기면 받은 100건이 **전부 창 안**이라 밀도와
+    무관해진다. 100건에서 잘리는 것은 무해하다 — 문턱이 `_MIN_RUNS`(10)이고
+    100 ≫ 10이라 '충분히 돌았나'의 답이 안 바뀐다.
+    """
     token = os.environ.get('GH_PAT') or os.environ.get('GITHUB_TOKEN')
     repo = os.environ.get('GITHUB_REPOSITORY') or 'hoonnamkoong/stockbot'
+    window = f"{start:%Y-%m-%dT%H:%M:%SZ}..{end:%Y-%m-%dT%H:%M:%SZ}"
     url = (f'https://api.github.com/repos/{repo}/actions/workflows/'
-           f'{_WORKFLOW}/runs?per_page=100')
+           f'{_WORKFLOW}/runs?per_page=100&created={window}')
     req = request.Request(url, headers={
         'Authorization': f'token {token}',
         'Accept': 'application/vnd.github.v3+json'})
@@ -101,7 +134,7 @@ def check(now_utc: dt.datetime | None = None, list_runs=list_runs,
     send = send or (lambda text: alerts.send_alert(text, log=log))
     start, end = session_window_utc(now_utc)
     try:
-        created = list_runs()
+        created = list_runs(start, end)
     except (error.URLError, OSError, ValueError, KeyError) as e:
         # 조회 실패를 0건으로 뭉뚱그리면 감지기가 늑대소년이 되고, 진짜 미발화
         # 알림까지 무시된다.
@@ -110,13 +143,25 @@ def check(now_utc: dt.datetime | None = None, list_runs=list_runs,
 
     n = count_in_window(created, start, end)
     window = f"{start.strftime('%H:%M')}~{end.strftime('%H:%M')} UTC"
-    log(f'[US-Fired] {start:%Y-%m-%d} 세션({window}) 발화 {n}건')
-    if n == 0:
+    # 조회가 100건에서 잘리므로 'n건'을 그대로 찍으면 183건이 100건으로 보인다.
+    # 이름·주석과 값이 어긋나는 것이 제일 오래 사는 결함이다.
+    shown = f'{n}건' if n < 100 else '100건 이상(조회 상한)'
+    log(f'[US-Fired] {start:%Y-%m-%d} 세션({window}) 발화 {shown}')
+    if n < _MIN_RUNS:
+        # 0건과 '거의 0건'을 같은 문장으로 알리면 둘 중 하나가 거짓이 된다.
+        if n == 0:
+            head = 'US 장중 루프가 한 번도 안 돌았습니다'
+            body = (f"{start:%Y-%m-%d} 미국 세션({window}) 동안 "
+                    f'<code>{_WORKFLOW}</code> 런이 0건입니다.\n'
+                    '미국 심은 그 세션에 매매도 손절도 하지 않았습니다.')
+        else:
+            head = 'US 장중 루프가 거의 안 돌았습니다'
+            body = (f"{start:%Y-%m-%d} 미국 세션({window}) 동안 "
+                    f'<code>{_WORKFLOW}</code> 런이 <b>{n}건</b>입니다 '
+                    f'(정상 182~190건, 문턱 {_MIN_RUNS}건).\n'
+                    '세션의 대부분을 못 돌았으니 매매·손절 기회를 놓쳤습니다.')
         send(
-            '<b>US 장중 루프가 한 번도 안 돌았습니다</b>\n\n'
-            f"{start:%Y-%m-%d} 미국 세션({window}) 동안 <code>{_WORKFLOW}</code> "
-            '런이 0건입니다.\n'
-            '미국 심은 그 세션에 매매도 손절도 하지 않았습니다.\n\n'
+            f'<b>{head}</b>\n\n{body}\n\n'
             '확인 순서: ① 태스커가 09:00~06:00 KST 트리거를 보내고 있나 '
             '② trading.yml 라우팅 스텝의 us 판정 ③ us_trading.yml 백업 cron.')
     return n

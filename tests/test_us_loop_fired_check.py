@@ -18,6 +18,12 @@ def _utc(y, mo, d, h, mi):
     return dt.datetime(y, mo, d, h, mi, tzinfo=dt.timezone.utc)
 
 
+def _every_2min(first, count):
+    """실제 발화 간격(약 2분)으로 런 생성 시각 `count`개."""
+    return [(first + dt.timedelta(minutes=2 * i)).strftime('%Y-%m-%dT%H:%M:%SZ')
+            for i in range(count)]
+
+
 def test_세션창은_서머타임을_따라간다():
     # EDT(2026-08-28): 09:30~16:00 ET = 13:30~20:00 UTC
     start, end = c.session_window_utc(_utc(2026, 8, 28, 22, 0))
@@ -43,19 +49,26 @@ def test_세션_안_런은_센다():
 def test_0건이면_알림이_나간다():
     sent = []
     n = c.check(now_utc=_utc(2026, 8, 28, 22, 0),
-                list_runs=lambda: ['2026-08-28T22:44:47Z'],
+                list_runs=lambda s, e: ['2026-08-28T22:44:47Z'],
                 send=lambda text: sent.append(text), log=lambda *_: None)
     assert n == 0
     assert len(sent) == 1
     assert 'us_trading' in sent[0]
 
 
-def test_런이_있으면_조용하다():
+def test_정상_발화면_조용하다():
+    """2026-12-07까지 이 테스트는 **런 1건**으로 '조용하다'를 단언했다.
+
+    문턱이 0이었으니 그게 맞는 기대였는데, 그 기대가 바로 결함이었다 —
+    세션당 1건은 루프가 죽은 것이다(11-10~20에 그런 날이 5일 있었다).
+    이제 정상 밀도로 단언한다.
+    """
     sent = []
+    runs = _every_2min(_utc(2026, 8, 28, 13, 30), 60)
     n = c.check(now_utc=_utc(2026, 8, 28, 22, 0),
-                list_runs=lambda: ['2026-08-28T15:00:00Z'],
+                list_runs=lambda s, e: runs,
                 send=lambda text: sent.append(text), log=lambda *_: None)
-    assert n == 1
+    assert n == 60
     assert sent == []
 
 
@@ -63,7 +76,7 @@ def test_조회_실패는_알림으로_때우지_않는다():
     """조회가 죽었는데 '0건'이라고 부르면 감지기가 늑대소년이 된다."""
     sent = []
 
-    def boom():
+    def boom(s, e):
         raise OSError('api down')
 
     n = c.check(now_utc=_utc(2026, 8, 28, 22, 0), list_runs=boom,
@@ -123,7 +136,97 @@ def test_늦은_런이_진짜_미발화를_여전히_잡는다():
     """
     sent = []
     n = c.check(now_utc=_utc(2026, 11, 17, 5, 46),
-                list_runs=lambda: ['2026-11-13T18:00:00Z'],  # 11-16 세션엔 0건
+                list_runs=lambda s, e: ['2026-11-13T18:00:00Z'],  # 11-16 세션엔 0건
                 send=lambda text: sent.append(text), log=lambda *_: None)
     assert n == 0
     assert len(sent) == 1, '늦은 런이 진짜 미발화를 못 잡으면 고치면서 감지기를 죽인 것이다'
+
+
+# ── 2026-12-07(2): 조회가 판정 창에 닿지 않았다 + 문턱 0 → 10 ──
+#
+# 위 수정은 판정 '창'만 바로잡았다. 그 창에 **조회가 닿는지는 아무도 안 봤다** —
+# 최근 100건은 약 3.3시간뿐이라, 늦은 런이 다음 세션 후반에 떨어지면 페이지가
+# 현재 세션에 통째로 소진돼 직전 세션이 0건으로 보였다(API 재생으로 4건 확인).
+
+def test_조회가_판정_창을_서버에_넘긴다():
+    """이 테스트가 전체 수정의 핵심이다.
+
+    창을 안 넘기면 받은 목록이 '최근 100건'이고, 그게 판정 창에 닿는지는
+    발화 밀도가 정한다 — 판정이 데이터 밀도에 걸려 있으면 감지기가 아니다.
+    """
+    seen = {}
+
+    class _Res:
+        def read(self):
+            return b'{"workflow_runs": []}'
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout=None):
+        seen['url'] = req.full_url
+        return _Res()
+
+    orig = c.request.urlopen
+    c.request.urlopen = fake_urlopen
+    try:
+        c.list_runs(_utc(2026, 12, 3, 14, 30), _utc(2026, 12, 3, 21, 0))
+    finally:
+        c.request.urlopen = orig
+
+    assert 'created=2026-12-03T14:30:00Z..2026-12-03T21:00:00Z' in seen['url'], (
+        f"조회 URL에 판정 창이 없다: {seen['url']} — 창을 안 넘기면 최근 100건이 "
+        '그 창에 닿는지가 발화 밀도에 달린다')
+
+
+def test_거의_안_돌았으면_알림이_나간다():
+    """11-10~20에 세션당 1건이던 5일이 전부 조용했다. 그 5일도 루프는 죽어 있었다."""
+    sent = []
+    n = c.check(now_utc=_utc(2026, 8, 28, 22, 0),
+                list_runs=lambda s, e: _every_2min(_utc(2026, 8, 28, 13, 30), 5),
+                send=lambda text: sent.append(text), log=lambda *_: None)
+    assert n == 5
+    assert len(sent) == 1, '세션의 95%를 못 돌았는데 조용하면 감지기가 아니다'
+
+
+def test_거의_0건을_0건이라고_말하지_않는다():
+    """n=5에 '한 번도 안 돌았습니다'는 지어낸 수치다 — 프로젝트 금지 사항."""
+    sent = []
+    c.check(now_utc=_utc(2026, 8, 28, 22, 0),
+            list_runs=lambda s, e: _every_2min(_utc(2026, 8, 28, 13, 30), 5),
+            send=lambda text: sent.append(text), log=lambda *_: None)
+    assert '한 번도' not in sent[0], f'5건을 0건처럼 알린다: {sent[0]}'
+    assert '5건' in sent[0], '실제 발화 수가 메시지에 없다'
+
+
+def test_0건_메시지는_0건이라고_말한다():
+    sent = []
+    c.check(now_utc=_utc(2026, 8, 28, 22, 0), list_runs=lambda s, e: [],
+            send=lambda text: sent.append(text), log=lambda *_: None)
+    assert '한 번도' in sent[0]
+
+
+def test_문턱_경계():
+    """9건은 알리고 10건은 침묵한다. 문턱을 바꾸면 이 테스트가 먼저 말한다."""
+    def runs_n(k):
+        sent = []
+        c.check(now_utc=_utc(2026, 8, 28, 22, 0),
+                list_runs=lambda s, e: _every_2min(_utc(2026, 8, 28, 13, 30), k),
+                send=lambda text: sent.append(text), log=lambda *_: None)
+        return len(sent)
+
+    assert runs_n(c._MIN_RUNS - 1) == 1, '문턱 바로 아래가 조용하다'
+    assert runs_n(c._MIN_RUNS) == 0, '문턱에서 알림이 나간다'
+
+
+def test_조회_상한에_걸린_건수를_그대로_찍지_않는다():
+    """실제 183건인데 로그가 '100건'이면 사람이 발화가 줄었다고 오독한다."""
+    logs = []
+    n = c.check(now_utc=_utc(2026, 8, 28, 22, 0),
+                list_runs=lambda s, e: _every_2min(_utc(2026, 8, 28, 13, 30), 100),
+                send=lambda text: None, log=lambda *a: logs.append(' '.join(map(str, a))))
+    assert n == 100
+    assert '조회 상한' in logs[0], f'상한 포화를 안 밝힌다: {logs[0]}'

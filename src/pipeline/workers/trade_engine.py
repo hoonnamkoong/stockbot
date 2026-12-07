@@ -864,6 +864,26 @@ class TradeEngineWorker(BaseWorker):
             # 버스트에 몰리면서 순간 동시 요청이 늘어난 탓이다. 종목마다 최대
             # 3콜이 이 잠금을 거치므로 전체 처리량은 최대 초당 (1/PACE_INTERVAL)
             # 콜로 묶인다 — 병렬 스레드 수(10)와 무관하게 유량제한 아래로 눌러둔다.
+            # 조회 실패를 **센다**(2026-12-04까지 세지 않았다). 아래 세 블록이
+            # 모두 `except Exception: pass`라 **몇 종목이 왜 결손인지 아무 데도
+            # 남지 않았다.** 값을 0으로 지어내지는 않으므로(세 블록 모두 "값이
+            # 있을 때만 붙인다") 거짓 수치는 안 생기지만, 하류 심이 '측정 불가'로
+            # 거르는 이유를 사람이 못 본다 — 2026-08-19에 종목당 0~3.4%가 quote
+            # 전체 결손이던 것도 별도 조사로만 알아냈다.
+            #
+            # 예외만 세면 절반이다. KIS는 `rt_cd≠0`에 **빈 dict**를 주고
+            # `_get`이 재시도하지 않으므로, 가장 흔한 결손이 예외가 아니라
+            # 빈 응답이다(08-19의 '가짜 실패'가 그것이다).
+            #
+            # `pace_lock`과 **다른 락**을 쓴다 — 페이싱 락을 재사용하면 집계가
+            # 페이싱 대기와 직렬화된다.
+            miss_lock = threading.Lock()
+            miss: dict[str, int] = {}
+
+            def _miss(kind: str):
+                with miss_lock:
+                    miss[kind] = miss.get(kind, 0) + 1
+
             pace_lock = threading.Lock()
             pace_state = {'last': 0.0}
             PACE_INTERVAL = 1.0 / 10  # 20건/초 한도에서 50% 여유(08-19 실측: 15건/초도 간헐 결손)
@@ -888,6 +908,8 @@ class TradeEngineWorker(BaseWorker):
                     try:
                         _pace()
                         quote = kis.get_price_quote(code)
+                        if not quote:
+                            _miss('quote:빈응답')
                         for k in ('per', 'pbr', 'sector_name'):
                             if quote.get(k):
                                 stock[k] = quote[k]
@@ -925,8 +947,8 @@ class TradeEngineWorker(BaseWorker):
                         for _f in ('open_price', 'day_high', 'day_low', 'prev_close'):
                             if _f not in stock and quote.get(_f):
                                 stock[_f] = quote[_f]
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        _miss(f'quote:{type(e).__name__}')
                 # 체결강도 — Sim4/4-1 진입 게이트(validate_tick_power)의 재료다.
                 # 이게 없으면 유니버스 전체가 tick_power 0으로 보이고, 게이트는
                 # 그걸 '전량 결손 = 측정이 죽었다'로 읽어 **전 종목을 막는다**.
@@ -941,23 +963,39 @@ class TradeEngineWorker(BaseWorker):
                         tp = kis.get_tick_power(code, timeout=_TICK_TIMEOUT_SEC)
                         if tp:
                             stock['tick_power'] = tp
-                    except Exception:
-                        pass
+                        else:
+                            _miss('tick_power:빈응답')
+                    except Exception as e:
+                        _miss(f'tick_power:{type(e).__name__}')
                 # 수급 — 유니버스 자체에 이미 값이 있으면 덮어쓰지 않음
                 if 'frgn_fake_ntby_qty' not in stock or 'orgn_fake_ntby_qty' not in stock:
                     try:
                         _pace()
                         trend = kis.get_investor_trend_estimate(code)
+                        if not trend:
+                            _miss('investor_trend:빈응답')
                         stock.setdefault('frgn_fake_ntby_qty', trend.get('frgn_fake_ntby_qty', 0))
                         stock.setdefault('orgn_fake_ntby_qty', trend.get('orgn_fake_ntby_qty', 0))
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        _miss(f'investor_trend:{type(e).__name__}')
                 return stock
 
             with ThreadPoolExecutor(max_workers=10) as ex:
                 enriched = list(ex.map(enrich_kis, enriched))
-        except Exception:
-            pass
+
+            # `self.log`를 쓰지 않는다 — 이 함수는 ctx 없이도 불린다(아래 DART
+            # 블록 주석에 그 이유가 있다). 아무것도 안 빠진 런은 조용하다.
+            if miss:
+                detail = ' · '.join(f'{k} {v}' for k, v in sorted(miss.items()))
+                print(f'[Enrich] KIS 결손 {sum(miss.values())}건'
+                      f'/{len(enriched)}종목 — {detail}')
+        except Exception as e:
+            # 여기까지 오면 보강이 **통째로** 안 돈 것이다(공급자 생성 실패 등).
+            # 그걸 조용히 넘기면 전 종목이 per·tick_power 없이 내려가고, 하류
+            # 게이트는 그걸 '전량 결손'으로 읽어 매수를 전부 막는다
+            # (2026-08-13 실전 0체결이 그 모양이었다).
+            print(f'[Enrich] KIS 보강 전체 실패 — 전 종목이 per·체결강도·수급 '
+                  f'없이 내려간다: {type(e).__name__}: {e}')
 
         # DART 재무 — 심3의 TTM 밸류(per_ttm·pbr_ttm)와 심11의 성장률.
         # KIS 종목분석 7종이 2026-11-11 16:00에 막혀(FHKST66430300 → 404) 심3은

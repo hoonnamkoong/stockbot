@@ -72,6 +72,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 import requests
 
 from src import alerts
+from src.data import market_cap_universe
 from src.data.storage_manager import StorageManager
 from src.pipeline import scrape_gate
 from src.pipeline.context import PipelineContext
@@ -635,6 +636,11 @@ def run_trade_loop(ctx: PipelineContext) -> None:
         # 고정이라, 재사용하면 15:30 매수 차단선이 첫 바퀴 시각에 얼어붙어
         # 정규장이 닫힌 뒤에도 매수가 나간다.
         turn_ctx = ctx if turn == 1 else PipelineContext.from_env()
+        # 시총 유니버스 공유도 **바퀴마다** 끊는다. 위 컨텍스트 재생성과 같은
+        # 이유다 — 한 프로세스가 바퀴를 반복하므로(70~95초/바퀴) 안 끊으면
+        # 다음 바퀴가 지난 바퀴의 유니버스로 매매한다. TTL(120초)은 이 간격보다
+        # 길어서 백스톱이 되어 주지 않는다.
+        market_cap_universe.reset_top100_cache()
         turn_ctx.log(f"── 매매 {turn}바퀴 ──")
         turn_started = time.monotonic()
         traded, ran_buzz_free = run_trade_only_cycle(turn_ctx, storage)

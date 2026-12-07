@@ -23,9 +23,18 @@
 
 ## 소유권과 보존
 
-writer는 `trade_engine.run()`(=scraper.yml의 Stage 3) **하나**다. trading.yml의
-60초 루프는 버즈 불필요 심만 돌리므로 이 파일을 쓰지 않는다 — 두 워크플로가
-같은 누적 파일을 쓰면 lost update가 난다.
+writer는 **둘**인데 **같은 프로세스·같은 워크플로**다(scraper.yml):
+`DataFetcherWorker.run()`(Stage 1)과 `trade_engine.run()`(Stage 3). 순차 실행이고
+`record()`가 load()를 먼저 하므로 누적이 보존된다. trading.yml의 60초 루프는
+버즈 불필요 심만 돌리고 `DataFetcherWorker`도 타지 않아 이 파일을 쓰지 않는다 —
+**두 워크플로**가 같은 누적 파일을 쓰면 lost update가 난다.
+
+Stage 1이 쓰는 이유가 이 저장소의 정의를 정한다. Stage 3의 `candidates`는 버즈
+문턱 통과분뿐이라(시각별 20~130, `context.py:_calc_threshold`) 그것만으로는
+**조용한 날이 영영 안 쌓인다** — 2026-12-08 실측으로 기록 132건의 최솟값이
+41(당시 문턱 40)이었고, `avg_posts`가 '평상시'가 아니라 '이미 시끄러웠던 날들'의
+평균이었다. 전수가 존재하는 유일한 지점이 `data_fetcher.process_one`이라
+거기서 적는다(`tests/test_buzz_baseline_full_sample.py`가 그 배선을 고정한다).
 
 - 복원: scraper.yml은 런 시작에 `git checkout db-data -- data/`로 data/ 전체를
   받는다. **trading.yml은 2026-11-26부터 아니다** — db-data가 713MB로 커져 그

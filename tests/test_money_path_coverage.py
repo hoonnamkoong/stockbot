@@ -13,13 +13,20 @@
 둘 다 "목록을 넓히는 기준"(그 파일이 틀리면 실제 돈이 잘못 움직이는가)에 명백히
 들어가는데도 빠져 있었다. 사람이 목록을 읽어 알아차리길 기대하는 구조였다.
 
-여기서는 **코드에서 거꾸로 찾는다**: 실주문 엔드포인트나 KIS 주문 TR ID를 아는
-파이썬 파일은 전부 목록에 있어야 한다. 넓은 쪽으로 틀린다 — 돈 경로에서는 그 비대칭이
+여기서는 **코드에서 거꾸로 찾는다**. 규칙이 둘이다:
+
+  1. 실주문 엔드포인트나 KIS 주문 TR ID를 아는 파이썬 파일
+  2. `run_program_trading`을 AST로 **호출**하는 파이썬 파일 (2026-12-07 추가)
+
+2번이 없어서 호출부 두 곳이 둘 다 목록 밖이었다 — 주문은 그 함수 안쪽에서
+나가므로 1번에 안 걸린다. C1(`trading_cycle.py`)은 매일 주문을 내는 경로이고
+파리티 배선이 거기 있는데도 무방비였다. 넓은 쪽으로 틀린다 — 돈 경로에서는 그 비대칭이
 맞다(`money_paths.py` 모듈 docstring과 같은 판단). 엔드포인트를 docstring에서만
 언급하는 파일도 걸리지만, 그런 파일은 돈 경로에 충분히 가까워서 PR에 한 줄 적게
 하는 쪽이 옳다.
 """
 
+import ast
 import os
 import subprocess
 import sys
@@ -136,7 +143,11 @@ def test_변경목록이_비면_게이트가_막는다():
 
 def test_돈_경로가_걸리면_확인줄을_요구한다():
     """목록에 새로 넣은 두 파일로 실제 판정을 확인한다 — 추가가 효력이 있나."""
-    for path in ('src/trade/shadow.py', 'src/trade_executor.py'):
+    for path in ('src/trade/shadow.py', 'src/trade_executor.py',
+                 # 2026-12-07 추가분. 등재했다고 게이트가 막는 것은 아니다 —
+                 # fnmatch 패턴이 실제로 그 경로를 잡는지 여기서 확인한다.
+                 'src/pipeline/trading_cycle.py',
+                 'src/pipeline/workers/trade_engine.py'):
         rc = _run_gate(path, _OK_BODY)
         assert rc.returncode == 1, (
             f'{path}를 바꿨는데 확인 줄 없이 통과했다(rc={rc.returncode}).'
@@ -146,3 +157,72 @@ def test_돈_경로가_걸리면_확인줄을_요구한다():
             f'{path}에 대해 게이트가 요구한 것이 `돈 경로 변경:`이 아니다.'
             f'\nstdout: {rc.stdout}'
         )
+
+
+# ── 두 번째 되유도 규칙: 프로그램 매매를 *호출*하는 파일 ──
+#
+# 첫 규칙(위 ORDER_MARKERS)은 "실주문 엔드포인트를 아는 파일"만 잡는다. 그래서
+# 2026-12-07에 **호출부 두 곳이 둘 다 목록 밖**인 것이 드러났다. 둘 다
+# `run_program_trading`을 부르는데 주문 엔드포인트 문자열은 모르기 때문이다 —
+# 주문은 그 함수 안쪽(program_trader.py)에서 나간다.
+#
+#   - src/pipeline/trading_cycle.py  : C1 호출부. 파리티 배선이 여기 있다
+#                                      (universe_override · price_override)
+#   - src/pipeline/workers/trade_engine.py : C3 호출부. fetch_prices · _enrich_universe
+#
+# C1은 **실제로 매일 주문을 내는 경로**다. 그 배선을 지우는 PR이 확인 줄 없이
+# 통과했다(PR #193이 실제로 그렇게 통과했고, 제가 자발적으로 적었을 뿐이다).
+#
+# 규칙을 넓히는 쪽을 골랐다. 두 파일을 손으로 넣으면 **세 번째 호출부가 생길 때
+# 또 놓친다** — 목록을 손으로 유지하는 것이 이미 두 번 실패했다(2026-12-04에
+# shadow.py·trade_executor.py, 12-07에 이 둘).
+PROGRAM_ENTRY = 'run_program_trading'
+
+
+def _python_files_calling(func_name: str) -> list:
+    """`func_name`을 **호출**하는 파이썬 파일(AST 기준).
+
+    문자열 검색이 아니라 AST인 이유: `program_trader.py`는 그 함수를 *정의*하고
+    독스트링에서 `run_program_trading()`으로 여러 번 언급하며,
+    `src/data/buzz_baseline.py`는 주석에서 백틱으로 언급한다. 문자열로 잡으면
+    둘이 다 걸리고, 그러면 "언급하면 돈 경로"가 되어 규칙이 의미를 잃는다.
+    AST는 `ast.Call`만 보므로 주석·독스트링·`def`는 애초에 안 들어온다.
+    """
+    hits = []
+    for base in ('src', 'scripts'):
+        for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, base)):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            for name in filenames:
+                if not name.endswith('.py'):
+                    continue
+                full = os.path.join(dirpath, name)
+                rel = os.path.relpath(full, ROOT).replace(os.sep, '/')
+                try:
+                    with open(full, encoding='utf-8') as f:
+                        tree = ast.parse(f.read())
+                except (SyntaxError, UnicodeDecodeError, OSError):
+                    continue
+                for node in ast.walk(tree):
+                    if not isinstance(node, ast.Call):
+                        continue
+                    fn = node.func
+                    called = getattr(fn, 'id', None) or getattr(fn, 'attr', None)
+                    if called == func_name:
+                        hits.append(rel)
+                        break
+    return sorted(set(hits))
+
+
+def test_프로그램_매매를_부르는_파이썬은_전부_돈_경로_목록에_있다():
+    files = _python_files_calling(PROGRAM_ENTRY)
+    assert files, (
+        f'{PROGRAM_ENTRY}를 호출하는 파일이 0건이다 — 함수 이름이 바뀌었거나 AST '
+        '스캔이 깨졌다. 0건을 통과로 읽으면 이 가드가 없는 것과 같다.'
+    )
+    missing = [f for f in files if not touched([f])]
+    assert not missing, (
+        f'{PROGRAM_ENTRY}(실주문)을 호출하는데 돈 경로 목록에 없다: '
+        + ' · '.join(missing)
+        + '\nscripts/money_paths.py의 MONEY_PATHS에 추가할 것. 주문은 그 함수 '
+          '안쪽에서 나가므로 엔드포인트 문자열 규칙에는 안 걸린다.'
+    )

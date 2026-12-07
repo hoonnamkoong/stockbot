@@ -226,3 +226,62 @@ def test_프로그램_매매를_부르는_파이썬은_전부_돈_경로_목록�
         + '\nscripts/money_paths.py의 MONEY_PATHS에 추가할 것. 주문은 그 함수 '
           '안쪽에서 나가므로 엔드포인트 문자열 규칙에는 안 걸린다.'
     )
+
+
+# ── 되유도 규칙 3: 심 `get_universe`가 쓰는 유니버스 원천 (2026-12-07 추가) ──
+#
+# 실전 경로(`program_trader._resolve_candidates`)는 심의 `get_universe()`가
+# 돌려준 목록을 **그대로 후보로 쓴다.** 그 목록이 틀리면 실주문이 다른 종목에
+# 나간다. 그런데 그 원천 파일들은 주문 엔드포인트도 TR ID도 모르고
+# `run_program_trading`도 안 불러서 **규칙 1·2에 둘 다 안 걸렸다.**
+#
+# 이 규칙을 넣으면서 `market_cap_universe` 하나를 찾으러 갔다가
+# `kis_data_provider`까지 둘을 찾았다 — 손으로는 전자만 보고 있었다. 그게
+# 목록을 손으로 넓히는 대신 규칙을 넓히는 이유다.
+
+def _modules_imported_in_sim_get_universe() -> list:
+    """심의 `get_universe` 본문에서 import하는 `src.*` 모듈의 파일 경로.
+
+    심들은 이 import를 **메서드 안에** 둔다(지연 import). 그래서 모듈 최상단만
+    보면 안 걸리고, 거꾸로 파일 전체의 import를 보면 `get_universe`와 무관한
+    모듈까지 걸려 규칙이 의미를 잃는다. `get_universe` 본문으로 한정한다.
+    """
+    sim_dir = os.path.join(ROOT, 'src', 'strategy', 'simulators')
+    out = set()
+    for name in sorted(os.listdir(sim_dir)):
+        if not name.endswith('.py'):
+            continue
+        try:
+            with open(os.path.join(sim_dir, name), encoding='utf-8') as f:
+                tree = ast.parse(f.read())
+        except (SyntaxError, UnicodeDecodeError, OSError):
+            continue
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.FunctionDef) and node.name == 'get_universe'):
+                continue
+            for n in ast.walk(node):
+                mod = None
+                if isinstance(n, ast.ImportFrom) and n.module:
+                    mod = n.module
+                elif isinstance(n, ast.Import):
+                    mod = n.names[0].name
+                if mod and mod.startswith('src.'):
+                    out.add(mod.replace('.', '/') + '.py')
+    return sorted(out)
+
+
+def test_심_유니버스_원천은_전부_돈_경로_목록에_있다():
+    files = _modules_imported_in_sim_get_universe()
+    assert files, (
+        '심 get_universe 안에서 import하는 src 모듈이 0건이다 — 심들이 지연 '
+        'import를 안 쓰게 바뀌었거나 AST 스캔이 깨졌다. 0건을 통과로 읽으면 '
+        '이 가드가 없는 것과 같다.'
+    )
+    missing = [f for f in files if not touched([f])]
+    assert not missing, (
+        '심 get_universe가 쓰는 유니버스 원천인데 돈 경로 목록에 없다: '
+        + ' · '.join(missing)
+        + '\n실전 경로가 이 목록을 그대로 후보로 쓰므로, 틀리면 실주문이 다른 '
+          '종목에 나간다. 주문 엔드포인트도 run_program_trading도 안 거치므로 '
+          '다른 두 규칙에는 걸리지 않는다.'
+    )

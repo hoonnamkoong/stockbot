@@ -172,6 +172,17 @@ class TradeEngineWorker(BaseWorker):
         Returns:
             (final_picks, simulation_results, sell_candidate)
         """
+        # 이 사이클의 시총 유니버스 공유를 **새로 시작한다.** 안 끊으면 다음
+        # 사이클이 지난 목록을 본다(`market_cap_universe._TTL_SEC` 참고).
+        # 지역 import다 — 이 파일의 데이터 모듈 참조가 그렇게 돼 있고
+        # (`_fetch_top100_breadth` 참고), 모듈 최상단에 src import를 더하면
+        # PYTHONPATH 없는 워크플로 스텝이 죽은 이력이 있다.
+        # 사이클 **시작**에 두는 이유: 실전 경로가 먼저 돌아 캐시를 채우고
+        # 페이퍼가 그걸 재사용하는 방향이어야 한다 — `price_override`와 같은
+        # 방향이다. 끝에 두면 실전이 채운 것을 지우고 페이퍼가 다시 받는다.
+        from src.data import market_cap_universe
+        market_cap_universe.reset_top100_cache()
+
         # 신규 버즈 종목이 없어도 계속 간다. 여기서 빠져나가면 전 페이퍼 심이 그
         # 사이클을 통째로 건너뛰고(보유 종목 손절·익절도 안 된다), 버즈 필요 심이
         # 실전이면 **그 사이클의 실전 매매도 사라진다** — 그 경로의 주문 주체는

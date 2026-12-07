@@ -370,12 +370,20 @@ def test_두_워크플로가_서로_다른_runner를_쓴다():
     assert got['trading.yml'] != got['scraper.yml'], got
 
 
-def test_scraper는_trading의_결정_스냅샷을_배포하지_않는다():
+def test_scraper는_남의_결정_스냅샷을_배포하지_않는다():
     """scraper.yml은 `data/*.csv`를 통째로 민다. 제외하지 않으면 이 런이
-    **시작할 때 받아온 사본**으로 trading의 결정 기록을 되돌린다."""
+    **시작할 때 받아온 사본**으로 남의 결정 기록을 되돌린다.
+
+    2026-12-07까지 제외가 `decisions_*_actions-trading.csv` **리터럴 하나**
+    였다. 그래서 새 writer(`actions-eod`·`actions-us`)를 붙이는 순간 그 둘이
+    조용히 레이스에 들어갔다 — 손목록이 또 빠지는 자리다. 지금은 넓은 패턴이
+    전부 막고 자기 것만 먼저 통과한다. 순서 단언은
+    `test_decision_log_deploy.py`에 있다(case는 첫 매치가 이긴다).
+    """
     body = _text('scraper.yml')
-    assert 'decisions_*_actions-trading.csv' in body, (
-        'scraper.yml 제외 목록에 trading의 결정 스냅샷이 없다')
+    assert re.search(r'decisions_\*\.csv\)\s*(:\s*)?continue', body), (
+        'scraper.yml 제외가 남의 결정 스냅샷을 덮지 않는다 — trading·eod·us의 '
+        '기록이 이 런의 옛 사본으로 되돌아갈 수 있다')
 
 
 def test_trading은_자기_결정_스냅샷을_배포_목록에_넣는다():

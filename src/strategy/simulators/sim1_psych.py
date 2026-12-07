@@ -1,4 +1,5 @@
 from src.data import hype_dict, sim_diag
+from src.data.buzz_baseline import SATURATION_POSTS
 
 from .base_simulator import BaseSimulator, DEFAULT_INITIAL_CASH, prior_closes_for
 from src.core import clock
@@ -361,6 +362,15 @@ def _skip_reason(stock, view, code, price, amount, change_rate,
     # `or buzz_count>=500` 삭제. 소형주를 하나도 더 잡지 못하고 평상시
     # 대형주만 통과시키던 OR절이었다.
     if not (buzz_ratio >= BUZZ_RATIO_MIN and f.get('posts', 0) >= BUZZ_COUNT_MIN):
+        # 오늘 글 수가 **수집 상한에 닿았으면** 분자가 절단된 값이고,
+        # 따라서 `buzz_ratio`는 하한이다. 하한이 문턱을 넘으면 진짜 값도
+        # 넘으므로 위 조건이 이미 통과시킨다 — 여기 오는 것은 "안 넘었다"가
+        # 아니라 **"모른다"**다. `buzz`(조건 미달)와 같은 이름으로 묶으면
+        # 그 둘을 영원히 못 가린다. 글 수 자체가 미달인 경우는 절단과
+        # 무관하므로 그대로 `buzz`다.
+        if (f.get('posts', 0) >= SATURATION_POSTS
+                and f.get('posts', 0) >= BUZZ_COUNT_MIN):
+            return 'buzz_saturated'
         return 'buzz'
     if not (CHANGE_MIN <= change_rate <= CHANGE_MAX):
         return 'price_moved'

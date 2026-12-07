@@ -81,6 +81,12 @@ def paths(deploy: bool = False, deploy_scope: bool = False) -> list[str]:
     # (scripts/merge_alert_dedup.py) — 2026-09-01에 이게 왕복하지 않아 결손
     # 알림이 세션 내내 2분 간격으로 나갔다.
     out.append(f'{_DIR}/{alerts.STATE_FILENAME}')
+    # 결정 스냅샷. **범위에만** 넣는다 — 날짜·시가 파일명에 들어가 리터럴
+    # 목록(cp가 한 줄씩 읽는다)에 못 들어가고, 워크플로가 글롭으로 cp한다.
+    # 범위에서 빠지면 clone에 그 경로가 없어 skip-worktree가 걸리고
+    # `git add -A data/`가 **조용히** 그 파일을 빼먹는다.
+    if deploy_scope:
+        out.append(f'{_DIR}/decisions_*')
     return list(dict.fromkeys(out))
 
 

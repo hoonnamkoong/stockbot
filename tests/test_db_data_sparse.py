@@ -215,3 +215,17 @@ def test_배포_범위_생성_실패가_런을_멈춘다():
     """
     body = _trading_yml()
     assert '[Deploy] 배포 범위 생성 실패' in body
+
+
+def test_일봉_패널은_돈_루프_복원_범위에서_빠진다():
+    """비선택 일봉 패널(2026-12-08 신설)은 연구용이고 심이 읽지 않는다.
+
+    이 목록이 생긴 이유가 "루프가 읽지도 않는 계열이 2분마다 따라오는 것"이었다
+    (713MB → 146MB). 월 약 1.6MB씩 **계속 늘어나는** 계열이라 처음부터 빼 둔다 —
+    나중에 무거워진 뒤 빼면 그 사이의 잘린 런은 이미 지나간 일이다.
+    """
+    assert sparse.keeps('daily_bars_2026-12.csv', '20261208') is False
+    assert sparse.keeps('daily_bars_2027-01.csv', '20270115') is False
+    # 가드가 과하게 먹지 않는 것까지 본다 — 심 상태와 top100 종가는 남아야 한다.
+    assert sparse.keeps('sim_psych_state.json', '20261208') is True
+    assert sparse.keeps('ohlcv_top100.csv', '20261208') is True

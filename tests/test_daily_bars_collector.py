@@ -1,0 +1,186 @@
+"""비선택 일봉 패널 수집기 — 가드가 **정상 경로를 막지 않으면서** 조용한 오염을 막는다.
+
+이 산출물의 목적은 하나다: 횡단면 벤치마크로 쓸 수 있는 **비선택** 모집단.
+그래서 지키는 것이 셋이다.
+
+① **모집단이 줄면 쓰지 않는다.** 줄어든 패널은 다른 날과 횡단면 비교가 안 되므로
+   쓰고 넘어가는 것이 안 쓰는 것보다 나쁘다(프리마켓에서 같은 규칙을 썼다).
+② **덮어쓰기다.** `ohlcv_top100`은 가격을 선착순으로 확정해(PR #126) 잠정 바가
+   하룻밤 남은 이력이 있다. 여기서는 늦게 온 값이 이기고, 그래야 cron 드롭·
+   장중 부분 봉이 다음 런에 정정된다.
+③ **확정 전 당일 봉을 쓰지 않는다.** 2026-12-08 11:36 실측에서 야후가 삼성전자
+   당일 종가 185,000 · 거래량 485만(정규장 전량의 약 1/3)을 줬다.
+"""
+import csv
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'scripts')))
+
+import collect_daily_bars as cdb
+
+KST = timezone(timedelta(hours=9))
+
+
+def _read(path):
+    with open(path, encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def _row(date, code, close, *, market='KOSPI', high=None, low=None, volume=None):
+    return {'date': date, 'code': code, 'market': market, 'open': 100.0,
+            'close': float(close), 'high': high, 'low': low, 'volume': volume}
+
+
+# ── ② 덮어쓰기와 누적
+
+def test_같은_날_같은_종목은_늦게_온_값이_이긴다(tmp_path):
+    d = str(tmp_path)
+    cdb.merge_write(d, [_row('20261204', '005930', 188800)])
+    cdb.merge_write(d, [_row('20261204', '005930', 190900)])
+    rows = _read(os.path.join(d, 'daily_bars_2026-12.csv'))
+    assert len(rows) == 1
+    assert rows[0]['close'] == '190900', '선착순이면 이 테스트가 빨강이다'
+
+
+def test_병합은_기존_행을_지우지_않는다(tmp_path):
+    """실패는 일시적이다 — 같은 창을 세 번 돌리니 매번 3종목이 404였는데 매번
+    다른 종목이었다. 둘째 런이 첫 런을 지우면 커버리지가 영원히 안 찬다."""
+    d = str(tmp_path)
+    cdb.merge_write(d, [_row('20261204', '005930', 100),
+                        _row('20261204', '000660', 200)])
+    cdb.merge_write(d, [_row('20261204', '088390', 300)])
+    rows = _read(os.path.join(d, 'daily_bars_2026-12.csv'))
+    assert {r['code'] for r in rows} == {'005930', '000660', '088390'}
+
+
+def test_월별로_갈라_쓴다(tmp_path):
+    d = str(tmp_path)
+    cdb.merge_write(d, [_row('20261130', '005930', 100),
+                        _row('20261201', '005930', 110)])
+    assert os.path.exists(os.path.join(d, 'daily_bars_2026-11.csv'))
+    assert os.path.exists(os.path.join(d, 'daily_bars_2026-12.csv'))
+    assert len(_read(os.path.join(d, 'daily_bars_2026-11.csv'))) == 1
+
+
+def test_결손은_빈_칸이고_0이_아니다(tmp_path):
+    """0으로 채우면 '측정 불가'와 '값이 0'이 같은 값이 된다."""
+    d = str(tmp_path)
+    cdb.merge_write(d, [_row('20261204', '005930', 100,
+                             high=None, low=None, volume=None)])
+    r = _read(os.path.join(d, 'daily_bars_2026-12.csv'))[0]
+    assert r['high'] == '' and r['low'] == '' and r['volume'] == ''
+    assert r['open'] == '100' and r['close'] == '100'
+
+
+def test_산출물은_date_code로_유일하다(tmp_path):
+    d = str(tmp_path)
+    cdb.merge_write(d, [_row('20261204', '005930', 1), _row('20261204', '005930', 2),
+                        _row('20261207', '005930', 3)])
+    rows = _read(os.path.join(d, 'daily_bars_2026-12.csv'))
+    keys = [(r['date'], r['code']) for r in rows]
+    assert len(keys) == len(set(keys)) == 2
+
+
+# ── ③ 확정 전 당일 봉
+
+def test_확정_전에는_당일_봉을_버린다():
+    rows = [_row('20261207', 'A', 1), _row('20261208', 'A', 2)]
+    keep, dropped = cdb.drop_unsettled(rows, datetime(2026, 12, 8, 11, 36, tzinfo=KST))
+    assert dropped == 1
+    assert [r['date'] for r in keep] == ['20261207']
+
+
+def test_확정_뒤에는_당일_봉을_남긴다():
+    rows = [_row('20261207', 'A', 1), _row('20261208', 'A', 2)]
+    keep, dropped = cdb.drop_unsettled(rows, datetime(2026, 12, 8, 16, 10, tzinfo=KST))
+    assert dropped == 0 and len(keep) == 2
+
+
+def test_확정_시각은_정규장_마감_뒤다():
+    """15:30 종료 동시호가가 반영될 여유가 있어야 한다. 15:30 이하로 내리면
+    장 마감 직전 값이 그날 종가로 박제된다."""
+    assert cdb.SETTLE_HHMM > 1530
+
+
+# ── ① 모집단 가드
+
+def _patch(monkeypatch, *, n_kospi, n_kosdaq, fail=0):
+    def stock_list(kind, market, limit, **kw):
+        n = n_kospi if market == 'KOSPI' else n_kosdaq
+        pre = 'A' if market == 'KOSPI' else 'B'
+        return [{'code': f'{pre}{i:05d}', 'name': f'{pre}{i}'} for i in range(n)]
+    monkeypatch.setattr(cdb.naver_api, 'stock_list', stock_list)
+
+    state = {'n': 0}
+
+    def bars(code, market, since, until, **kw):
+        state['n'] += 1
+        if state['n'] <= fail:
+            return None
+        return [{'date': '20261204', 'open': 100.0, 'close': 110.0,
+                 'high': 120.0, 'low': 90.0, 'volume': 1000}]
+    monkeypatch.setattr(cdb.yahoo_daily, 'daily_bars', bars)
+    return state
+
+
+def test_모집단이_설계치보다_작으면_쓰지_않고_실패한다(tmp_path, monkeypatch):
+    called = _patch(monkeypatch, n_kospi=100, n_kosdaq=100)
+    rc = cdb.main(['--data-dir', str(tmp_path), '--since', '20261204',
+                   '--until', '20261205'])
+    assert rc == 1
+    assert called['n'] == 0, '모집단 미달이면 수집도 하지 않는다'
+    assert not list(tmp_path.glob('daily_bars_*.csv'))
+
+
+def test_충분한_모집단은_통과한다(tmp_path, monkeypatch):
+    """가드가 정상 경로를 막지 않는 것까지 본다 — 없으면 '항상 실패하는 가드'도
+    통과한다."""
+    _patch(monkeypatch, n_kospi=700, n_kosdaq=700)
+    rc = cdb.main(['--data-dir', str(tmp_path), '--since', '20261204',
+                   '--until', '20261205', '--workers', '2'])
+    assert rc == 0
+    rows = _read(str(tmp_path / 'daily_bars_2026-12.csv'))
+    assert len(rows) == 1400
+
+
+def test_성공률이_낮으면_쓰지_않는다(tmp_path, monkeypatch):
+    """결손이 많은 날의 횡단면은 기울어 벤치마크가 못 된다. 그런 날을 써 두면
+    그 날만 초과수익이 이상하게 나오고, 원인이 전략으로 보인다."""
+    _patch(monkeypatch, n_kospi=700, n_kosdaq=700, fail=1000)
+    rc = cdb.main(['--data-dir', str(tmp_path), '--since', '20261204',
+                   '--until', '20261205', '--workers', '2'])
+    assert rc == 1
+    assert not list(tmp_path.glob('daily_bars_*.csv'))
+
+
+def test_모집단은_선별하지_않는다():
+    """비선택이 이 산출물의 전부다. 거래대금·시총 상위 N으로 자르면 지금 고치려는
+    문제(KOSPI top100 한정)를 그대로 재생산한다."""
+    src = open(cdb.__file__, encoding='utf-8').read()
+    body = src.split('def population', 1)[1].split('\ndef ', 1)[0]
+    assert "'KOSPI'" in body and "'KOSDAQ'" in body
+    assert '3000' in body, 'limit을 작게 주면 상위 N 선별이 된다'
+    for bad in ('quantTop', '[:100]', '[:30]', 'nlargest'):
+        assert bad not in body, f'모집단을 자르는 코드가 있다: {bad}'
+
+
+# ── 1단계는 수집 전용
+
+def test_심은_이_산출물을_읽지_않는다():
+    """전략 입력 교체는 사람 판정 범위다. 1단계에 섞으면 어느 변경이 효과를
+    냈는지 가릴 수 없다."""
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    hits = []
+    for base in ('src/strategy', 'src/trade', 'src/pipeline'):
+        for dirpath, _, names in os.walk(os.path.join(root, base)):
+            for n in names:
+                if not n.endswith('.py'):
+                    continue
+                p = os.path.join(dirpath, n)
+                txt = open(p, encoding='utf-8').read()
+                if 'daily_bars' in txt or 'yahoo_daily' in txt:
+                    hits.append(os.path.relpath(p, root))
+    assert not hits, f'1단계인데 심·돈 경로가 읽는다: {hits}'

@@ -51,6 +51,28 @@ def breadth_from_csv_text(text: str, expected_date: str) -> float | None:
     curr_cols = lines[-1].split(',')
     if curr_cols[0].strip() != str(expected_date):
         return None  # stale: 오늘 종가 미반영 → 정답 없음
+
+    # 라벨이 오늘이어도 **내용이 전일 복사본이면 '오늘 종가'가 아니다.**
+    # 2026-12-08에 개장 전 런이 만든 당일 행이 전일과 97% 동일한 채 위 날짜
+    # 검사를 통과했고, 두 행이 같으니 c > p가 영원히 거짓이라 breadth가 0.0%로
+    # 기록됐다 — 이 독스트링이 막으려던 바로 그 오염이다. 문턱은 sim0_libero에
+    # 한 곳만 두고 같은 헬퍼를 쓴다(모듈 적재 순환을 피해 지연 import).
+    from src.strategy.simulators.sim0_libero import rows_are_duplicate
+
+    def _closes(cols):
+        out = []
+        for x in cols:
+            try:
+                v = float(x.strip())
+            except ValueError:
+                v = None
+            out.append(v if v and v > 0 else None)
+        return out
+
+    dup, _ratio = rows_are_duplicate(_closes(prev_cols[1:]), _closes(curr_cols[1:]))
+    if dup:
+        return None  # 내용이 전일과 같다 → 하루가 지나지 않았다, 정답 없음
+
     ups, total = 0, 0
     for p_str, c_str in zip(prev_cols[1:], curr_cols[1:]):
         try:

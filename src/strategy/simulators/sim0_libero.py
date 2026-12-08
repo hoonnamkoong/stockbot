@@ -281,8 +281,56 @@ R6_INTRADAY_FROM = '10:00'  # 이 시각 전에는 전일 확정값 유지(설�
 # 전일 종가와 CSV 값의 상대 차이. 표본의 80% 이상이 맞아야 붙인다.
 R6_PREV_CLOSE_TOL = 0.005
 R6_PREV_CLOSE_MIN_RATIO = 0.8
+# 당일 행이 전일 행의 복사본인지 가르는 문턱(둘 다 값이 있는 종목 중 종가가 같은 비율).
+# 신선도를 **날짜 라벨**로만 재면 '라벨은 오늘, 내용은 전일'을 통과시킨다 —
+# 2026-12-08에 개장 전 런이 만든 당일 행이 전일과 97% 동일한 채로 두 가드를 통과했다.
+# 실측으로 정한 값이다: 정상 거래일 99일의 중복비율은 **최대 7.0%**(중앙 2.0%)이고
+# 관측된 결함은 **97.0%**다. 8~97% 구간은 전부 오탐 0/99·탐지 성공으로 결과가 같고,
+# 그 안에서 낮은 쪽을 택했다 — 오탐 비용은 작지만(설계된 실시간가 경로로 떨어진다)
+# 미탐 비용은 크고(국면이 전일로 고정), 결함 모양의 표본이 1건뿐이라 97%에 기대면 안 된다.
+# 0.25는 정상 최대의 3.6배 여유다.
+R6_DUP_ROW_MAX = 0.25
+# 비율을 판정에 쓰기 위한 비교 표본 하한. 위 "정상 최대 7.0%"는 **100종목 기준**이고,
+# 표본이 작으면 같은 비율이 우연히 나온다(4종목에서 1종목만 보합이면 25%다).
+# 프로덕션 종가 CSV는 항상 100열이라 이 하한에 걸리지 않는다.
+R6_DUP_MIN_SAMPLE = 20
 
 _R6_LABEL_BY_LEVEL = {-2: rs.STRONG_BEAR, -1: rs.BEAR, 1: rs.BULL, 2: rs.STRONG_BULL}
+
+
+def rows_are_duplicate(prev_row, curr_row):
+    """두 종가 행이 '하루가 지나지 않은' 복사본인가 -> (판정, 비율).
+
+    비율은 **둘 다 값이 있는** 종목 중 종가가 같은 비율이다. None 칸(빈 값·결손)은
+    비교에서 뺀다 — 결손을 "같다"로 세면 종목이 빠진 날이 중복으로 보인다.
+    비교 표본이 R6_DUP_MIN_SAMPLE 미만이면 **판정하지 않는다**(False, 비율).
+    """
+    pairs = [(p, c) for p, c in zip(prev_row or [], curr_row or []) if p and c]
+    if not pairs:
+        return False, None
+    ratio = sum(1 for p, c in pairs if p == c) / len(pairs)
+    if len(pairs) < R6_DUP_MIN_SAMPLE:
+        return False, ratio
+    return ratio >= R6_DUP_ROW_MAX, ratio
+
+
+def _drop_duplicate_today(closes, today):
+    """마지막 행이 오늘 라벨인데 전일 행의 복사본이면 그 행을 뗀 **사본**을 준다.
+
+    반환 (closes, 중복비율 또는 None). 호출부 dict를 바꾸지 않는다.
+    떼면 `dates[-1] < today`가 되어 기존 장중 실시간가 경로를 그대로 탄다 —
+    분기 체인을 건드리지 않는 것이 이 방식을 고른 이유다.
+    """
+    rows = (closes or {}).get('rows') or []
+    if not closes or len(rows) < 2 or (closes.get('dates') or [None])[-1] != today:
+        return closes, None
+    dup, ratio = rows_are_duplicate(rows[-2], rows[-1])
+    if not dup:
+        return closes, None
+    trimmed = dict(closes)
+    trimmed['dates'] = closes['dates'][:-1]
+    trimmed['rows'] = rows[:-1]
+    return trimmed, ratio
 
 
 def load_top100_closes(path):
@@ -463,6 +511,13 @@ def advance_regime6(prev, closes, live, now):
     base = dict(prev['base']) if prev.get('base') else None
     stored = prev.get('today')
     reasons = []
+
+    # 당일 행이 전일 복사본이면 **없는 것으로 본다.** 라벨만 신선한 행을 오늘로
+    # 믿으면 아래 ②의 첫 분기를 타고 장중 실시간가를 아예 쓰지 않는다.
+    closes, dup_ratio = _drop_duplicate_today(closes, today)
+    if dup_ratio is not None:
+        reasons.append(f'close_csv today row duplicates prev '
+                       f'({dup_ratio * 100:.0f}% >= {R6_DUP_ROW_MAX * 100:.0f}%)')
 
     csv_ok = closes is not None and len(closes.get('rows') or []) >= R6_LOOKBACK_ROWS
     if closes is None:

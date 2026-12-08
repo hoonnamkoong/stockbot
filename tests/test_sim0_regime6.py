@@ -198,7 +198,12 @@ N = 100
 
 
 def _marker_row(d, vol=0.5):
-    return [1000 * (d + 2), vol * 100] + [100.0] * (N - 2)
+    # 채움값이 d에 따라 변해야 한다. 전에는 98열이 전부 100.0 상수여서 **어떤 두 행도
+    # 98% 이상 동일**했고, 2026-12-08에 넣은 "당일 행이 전일 복사본이면 떼어낸다"
+    # 가드(R6_DUP_ROW_MAX)가 모든 픽스처에서 발동했다. 상수성은 우연이었고 이제는
+    # "하루가 지나지 않았다"를 뜻한다. 같은 d는 여전히 같은 행이다 — 중복 가드
+    # 자체를 검증하는 테스트가 그 성질을 쓴다.
+    return [1000 * (d + 2), vol * 100] + [100.0 + d] * (N - 2)
 
 
 def _fake_metrics(rows):
@@ -300,10 +305,39 @@ def test_next_day_uses_last_intraday_if_csv_lacks_yesterday(fake_metrics):
 
 
 def test_csv_row_for_today_wins_over_live(fake_metrics):
-    c = _closes([(1, 0.0), (2, 0.6), (3, 0.6)])
+    # 당일 D를 2일과 **다르게** 준다. 전에는 둘 다 0.6이어서 두 행이 같았고,
+    # 그건 이제 "하루가 지나지 않았다"로 읽힌다(아래 중복 테스트가 그 경우다).
+    # 이 테스트가 보려는 것은 그게 아니라 "당일 행이 있으면 실시간가보다 우선"이다.
+    c = _closes([(1, 0.0), (2, 0.6), (3, 0.7)])
     out = advance_regime6(None, c, _live_from(c, -1.4), _at(3, '17:00'))
     assert out['level'] == 1
     assert out['metrics']['source'] == 'close_csv'
+
+
+def test_중복된_당일_행은_실시간가에_양보한다(fake_metrics):
+    """당일 행이 전일 복사본이면 떼어내고 장중 실시간가 경로를 탄다.
+
+    2026-12-08 실측: 개장 전 런이 만든 당일 행이 전일과 97% 동일했고, 라벨이
+    오늘이라 close_csv 분기를 타 리베로가 장중 실시간가를 **아예 안 썼다**.
+    그날 ret1이 정확히 0.0이 되고 D가 1.18 대신 0.94로 기록됐다.
+    """
+    c = _closes([(1, 0.0), (2, 0.6), (3, 0.6)])   # 2일과 3일이 같은 행
+    out = advance_regime6(None, c, _live_from(c, 0.9), _at(3, '17:00'))
+    assert out['metrics']['source'] == 'live'
+    assert out['metrics']['D'] == pytest.approx(0.9)
+    assert 'duplicates prev' in (out['metrics']['reason'] or '')
+
+
+def test_중복된_당일_행에_실시간가가_없으면_확정값을_지킨다(fake_metrics):
+    """중복 행을 떼고 실시간가도 없으면 전일 확정으로 떨어진다.
+
+    틀린 당일값을 쓰는 것보다 "측정 불가"가 낫다. 떼지 않으면 그 행이
+    오늘 판정으로 쓰인다.
+    """
+    c = _closes([(1, 0.0), (2, 0.6), (3, 0.6)])
+    out = advance_regime6(None, c, None, _at(3, '17:00'))
+    assert out['metrics']['source'] != 'close_csv'
+    assert out['status'] == 'stale'
 
 
 def test_live_failure_keeps_confirmed_and_marks_stale(fake_metrics):

@@ -260,6 +260,10 @@ jobs:
               # 되돌렸다(09-15·16·18). EOD 산출물은 시간대가 안 겹쳐 무사했을 뿐이다.
               #   eod_data.yml — EOD 배치(심9-1·심11)
               kospi_top100_close.csv|ohlcv_top100.csv|minute_*.csv) continue ;;
+              # 비선택 일봉 패널 — writer는 daily_bars.yml(16:10). 제외하지 않으면
+              # 스크래퍼가 런 시작 시점 사본으로 되돌려 그날 수집분이 사라진다.
+              # **글롭이어야 한다**: 월별 분할이라 리터럴 이름은 조용히 안 걸린다.
+              daily_bars_*.csv) continue ;;
               trade_history_sim_donchian.csv) continue ;;
               #   premarket_data.yml — 프리마켓·미국지수·수급
               us_daily.csv|investor_flows.csv|rt_H0NXCNT0_*.csv) continue ;;

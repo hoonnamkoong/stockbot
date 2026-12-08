@@ -1,0 +1,117 @@
+name: Daily Bars Panel
+
+# 비선택 일봉 패널(KOSPI+KOSDAQ 전수)을 db-data에 쌓는다. **수집 전용 — 심은
+# 이 산출물을 읽지 않는다**(tests/test_daily_bars_collector.py가 고정한다).
+#
+# 왜 별도 워크플로인가: eod_data.yml에 스텝으로 얹으면 이 수집이 죽을 때 그
+# 뒤의 EOD 배포가 같이 죽는다(2026-08 사고). 그리고 이쪽은 KIS 토큰을 쓰지
+# 않으므로 토큰 경로와 엮을 이유가 없다.
+#
+# cron 신뢰성: 이 레포는 고빈도 cron이 실제로 0회 발화한 이력이 있고, 일 1회
+# 급도 수 시간 밀린다. 그래서 **발화를 신뢰하지 않는 설계**다 — 매 런이 최근
+# 10일(달력)을 다시 받아 `(date, code)`로 덮어쓰므로, 하루를 건너뛰어도 다음
+# 런이 메우고 두 번 돌아도 결과가 같다.
+
+on:
+  schedule:
+    # 07:10 UTC = 16:10 KST. 정규장 15:30 + 종료 동시호가 반영 여유.
+    # 밀려도 괜찮다(멱등). 당일 봉이 확정 전이면 스크립트가 그 날을 버린다.
+    - cron: '10 7 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      since:
+        description: '백필 시작일 (YYYYMMDD). 비우면 최근 10일만 갱신'
+        required: false
+        type: string
+
+# 겹치면 둘이 같은 월 파일을 쓰고 늦은 쪽이 앞의 결과를 모른 채 덮는다.
+concurrency:
+  group: daily-bars
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    # 실측(2026-12-08): 수집 55초(1,551종목·워커 4·종목당 1콜이므로 창 폭과
+    # 무관). 복원·배포·셋업을 더해 약 2분. 20분은 러너가 느릴 때를 위한 여유다.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Restore previous panel (db-data)
+        # 월 파일만 복원한다 — 병합이 기존 행을 읽어야 커버리지가 누적된다.
+        # 없으면 첫 실행이다(에러가 아니다).
+        run: |
+          git fetch origin db-data --depth=1 || true
+          git checkout origin/db-data -- 'data/daily_bars_*.csv' 2>/dev/null \
+            || echo "기존 패널 없음 — 첫 실행"
+          ls -la data/daily_bars_*.csv 2>/dev/null || true
+
+      - name: 일봉 패널 수집 (KOSPI+KOSDAQ 전수 · 수집 전용)
+        # PYTHONPATH: 스크립트가 `src`를 import한다. 리팩터로 import가 늘면
+        # 이게 없는 스텝이 조용히 죽는 이력이 있다(토큰이 죽고 알림도 같이 죽었다).
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          if [ -n "${{ inputs.since }}" ]; then
+            python scripts/collect_daily_bars.py --since "${{ inputs.since }}"
+          else
+            python scripts/collect_daily_bars.py --recent 10
+          fi
+
+      - name: 커밋 (db-data)
+        # always()를 걸지 않는다 — 앞 스텝이 실패했으면 가드가 "쓰지 않는다"로
+        # 판정한 것이고, 그 판정을 배포가 무르면 안 된다. 성공했을 때만 올린다.
+        run: |
+          git config --global user.name  "StockBot"
+          git config --global user.email "bot@stockbot.com"
+          repo_url="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git clone --depth 1 --branch db-data "$repo_url" db_data_repo || {
+            echo "[Deploy] db-data 클론 실패"; exit 1; }
+          mkdir -p db_data_repo/data
+          # 여러 경로를 한 줄로 add 하면 하나만 없어도 전체가 실패한다(2026-08-05 사고).
+          found=0
+          for f in data/daily_bars_*.csv; do
+            [ -e "$f" ] || continue
+            cp "$f" db_data_repo/data/ && found=1
+          done
+          if [ "$found" = "0" ]; then echo "[Deploy] 올릴 파일이 없다"; exit 1; fi
+          cd db_data_repo
+          git add -A data/
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "data(daily-bars): $(date +%Y-%m-%d) 비선택 일봉 패널 적재"
+          # db-data는 trading.yml이 2분마다 밀고 있어 non-fast-forward가 예외가
+          # 아니라 정상이다. 남의 커밋 위에 내 것을 얹어 다시 시도한다.
+          for i in 1 2 3; do
+            if git push origin db-data; then
+              echo "[Deploy] push 성공 (시도 $i)"; exit 0
+            fi
+            echo "[Deploy] push 충돌 — rebase 후 재시도 ($i/3)"
+            git fetch --unshallow origin db-data 2>/dev/null || git fetch origin db-data
+            git pull --rebase origin db-data || { echo "[Deploy] rebase 실패"; exit 1; }
+          done
+          echo "[Deploy] push 3회 실패"
+          exit 1
+
+      # 조건이 `failure()`가 아닌 이유: 잡 타임아웃의 결론은 cancelled이고
+      # `failure()`는 거기 안 걸린다. 취소된 잡에서도 도는 것이 문서화된 건
+      # `always()`뿐이다.
+      - name: Notify on failure
+        if: always() && job.status != 'success'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WORKFLOW_FILE: daily_bars.yml
+          PYTHONPATH: ${{ github.workspace }}
+        run: python3 scripts/notify_workflow_failure.py

@@ -141,3 +141,16 @@ outputs:
       심3의 TTM 밸류(per_ttm·pbr_ttm)와 심11의 EPS·매출 성장률 원천.
       KIS 종목분석 7종이 2026-11-11에 막혀 이게 유일한 경로가 됐다 —
       멈추면 심3은 판정 전부 no_ttm_val, 심11은 100% no_eps로 **거래가 0이 된다**.
+
+  # 2026-12-08 신설. 비선택 일봉 패널(KOSPI+KOSDAQ 전수) — 연구·백테스트용이고
+  # 심은 읽지 않는다. **글롭이어야 한다**: 월별로 분할돼 있어 리터럴
+  # data/daily_bars.csv는 영원히 낡음으로 뜬다(regime_observations_*가 그랬다).
+  - path: data/daily_bars_*.csv
+    producer: daily_bars.yml
+    calendar: kr
+    max_age_sessions: 1
+    min_bytes: 200000
+    why: |
+      비선택 횡단면 벤치마크의 유일한 원천. 끊기면 ohlcv_top100(KOSPI top100)만
+      남아 코스닥을 포함한 측정이 다시 불가능해진다. 멱등 재수집이라 하루 빠진
+      것은 다음 런이 메우므로, 이게 낡으면 **워크플로가 연속으로 안 돈 것**이다.

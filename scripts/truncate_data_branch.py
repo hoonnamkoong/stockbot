@@ -45,6 +45,7 @@ DB_DATA_WRITERS = {
     'Fast Token Refresh',
     'Monthly Data Archive (월간 아카이브)',
     'DART Fundamentals (심3·심11 재무)',
+    'Daily Bars Panel',
 }
 
 

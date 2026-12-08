@@ -17,6 +17,12 @@ import requests
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+# KST는 src.core.clock 하나만 정의한다(13곳으로 갈라졌던 이력).
+# 워크플로는 PYTHONPATH=. 로 부르지만 직접 실행에도 죽지 않게 경로를 세운다
+# (scripts/merge_ohlcv_bars.py와 같은 방식).
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.core import clock  # noqa: E402
+
 # ── 0. 환경변수 로드 ──────────────────────────────────
 try:
     from dotenv import load_dotenv
@@ -28,6 +34,19 @@ except ImportError:
 APP_KEY    = os.environ.get("KIS_APP_KEY", "").strip()
 APP_SECRET = os.environ.get("KIS_APP_SECRET", "").strip()
 BASE_URL   = "https://openapi.koreainvestment.com:9443"
+
+# 이 시각(KST) 전에는 **당일 봉을 쓰지 않는다.** 2026-12-08 05:40 런이 받은
+# 20261208 봉은 전일 종가 복사본이었고, merge_ohlcv_bars가 오늘 행 가격을
+# 선착순으로 확정하므로 16:01 런이 참값을 가져와도 덮지 못했다. 그 결과
+# 리베로 advance_regime6가 "오늘 라벨 행"을 보고 장중 실시간가를 쓰지 않아
+# 국면이 전일로 고정됐다(80거래일 시뮬에서 19%가 매매에 닿는 값까지 뒤집힌다).
+#
+# 값의 근거: 종가 CSV를 쓴 런 83건은 두 군으로 갈린다 — 개장 전 00:25~05:40,
+# 마감 후 16:01:30~16:01:40(실측). 05:41~16:01 사이 어느 값이든 실데이터로는
+# 결과가 같다. 하한을 15:30(정규장 마감)보다 뒤로 둔 것은 장중 게이트가
+# 바뀌어도 장중 부분봉을 받지 않기 위해서다. 15:30 위로 10분은 종가 전파
+# 여유이고 측정이 아니라 **판단**이다(분봉 15:30은 종가와 137/144만 일치한다).
+SETTLE_HHMM = 1540
 
 if not APP_KEY or not APP_SECRET:
     print("KIS_APP_KEY / KIS_APP_SECRET 환경변수가 없습니다.")
@@ -125,6 +144,20 @@ def _load_previous_universe() -> list[dict]:
         if code.isdigit() and name:
             stocks.append({"code": code, "name": name, "price": "0", "trade_amt": "0"})
     return stocks
+
+
+def settled_dates(dates, now_kst):
+    """확정 시각 전이면 당일 날짜를 뺀다 -> (날짜 목록, 버린 날짜 또는 None).
+
+    순수 함수다(파일·네트워크 없음). 한 자리에서 걸러 두 산출물이 같이
+    막힌다 — ohlcv long CSV의 date_set이 이 결과에서 파생된다.
+    """
+    if now_kst.hour * 100 + now_kst.minute >= SETTLE_HHMM:
+        return list(dates), None
+    today = clock.date_compact(now_kst)
+    if today not in dates:
+        return list(dates), None
+    return [d for d in dates if d != today], today
 
 
 def fetch_top100_by_trade_amount(_token: str) -> list[dict]:
@@ -237,7 +270,13 @@ def main():
             print(f"  {i}/{len(stocks)} 완료...")
         time.sleep(0.06)  # ~17 req/s (20/s 제한 안전 여유)
 
-    sorted_dates = sorted(all_dates)[-100:]  # 최신 100거래일
+    # 확정 전이면 당일 봉을 버린다(위 SETTLE_HHMM 주석). 버린 사실을 로그에
+    # 남긴다 — 스킵과 미발화가 같은 모양이면 안 된다.
+    sorted_dates, dropped = settled_dates(sorted(all_dates), clock.now())
+    if dropped:
+        print(f"[가드] 확정({SETTLE_HHMM // 100:02d}:{SETTLE_HHMM % 100:02d}) 전이라 "
+              f"당일({dropped}) 봉을 버린다 - 전일 종가 복사본일 수 있다")
+    sorted_dates = sorted_dates[-100:]  # 최신 100거래일
 
     # CSV 저장: 행=날짜, 열=종목
     out_path = Path("output/kospi_top100_close.csv")

@@ -1,3 +1,5 @@
+from src.core import clock
+
 from ..regime_state import read_regime, read_regime6_confirmed, to_regime3
 from .base_simulator import (BaseSimulator, get_kst_now, log_funnel,
                              DEFAULT_INITIAL_CASH)
@@ -45,6 +47,8 @@ class Sim10OrchestratorSimulator(BaseSimulator):
 
     def __init__(self, initial_cash=DEFAULT_INITIAL_CASH):
         super().__init__("orchestrator", initial_cash)
+        # 이번 런에서 발생한 실현손익. sell()이 채우고 _log_regime()이 당일 행에 접는다.
+        self._pending = {"realized": 0.0, "crossed": 0.0}
 
     @classmethod
     def needs_buzz(cls, regime: str | None) -> bool:
@@ -112,18 +116,110 @@ class Sim10OrchestratorSimulator(BaseSimulator):
                 return None
         return []
 
+    def _stamp_entry_slots(self, slot, before):
+        """새로 생긴 포지션에 **진입 슬롯**을 박는다.
+
+        2026-12-08. 손익을 슬롯에 귀속할 때 **청산일 슬롯**을 쓰면 전환일 손익이
+        통째로 다음 슬롯에 실린다. 실측으로 눌림목 슬롯에서 산 4종목(KT&G −17,498 ·
+        한국타이어 −18,095 · KT −6,426 · LG유플러스 +3,102)을 단타 규칙이 청산해
+        **−38,917원**이 단타 성적표에 들어가 있었다. 분모 5일이면 −27.6bp/일로,
+        그 슬롯의 측정값을 뒤집을 수 있는 크기다.
+
+        **이미 있던 포지션은 명시적으로 None이다.** 오늘 슬롯을 박으면 창 밖에서
+        들어온 재고가 오늘 슬롯의 성과로 둔갑한다. 모르는 값은 모른다고 적는다.
+        """
+        for code, item in self.state.get("portfolio", {}).items():
+            if "entry_slot" not in item:
+                item["entry_slot"] = slot if code not in before else None
+
+    def _attribute(self, entry_slot, realized):
+        """실현손익을 (진입 슬롯 → 청산 슬롯) 칸에 쌓는다. 비대각이 교차 청산이다."""
+        exit_slot = self.state.get("active_slot")
+        key = "%s->%s" % (entry_slot or "unknown", exit_slot or "unknown")
+        cell = self.state.setdefault("slot_pnl", {}).setdefault(
+            key, {"amount": 0.0, "count": 0})
+        cell["amount"] = round(cell["amount"] + realized, 2)
+        cell["count"] += 1
+        self._pending["realized"] += realized
+        if entry_slot != exit_slot:
+            self._pending["crossed"] += realized
+
+    def sell(self, code, price, quantity=None, reason=""):
+        """기반 클래스의 매도에 **귀속 기록만** 덧붙인다. 매도 로직은 건드리지 않는다.
+
+        실현손익을 다시 계산하지 않고 `sell()`이 현금에 넣은 실수령으로 역산한다
+        (`net − 원가`) — 기반 클래스의 `roi_amount`와 같은 정의다. 원가를 모르면
+        (평단 0) 귀속도 만들지 않는다: 지어낸 0원이 '손익 0'과 섞인다.
+        """
+        item = (self.state.get("portfolio") or {}).get(code)
+        if item is None:
+            return super().sell(code, price, quantity, reason)
+        entry_slot = item.get("entry_slot")
+        avg = item.get("avg_price", 0)
+        q_before = item.get("quantity", 0)
+        cash_before = self.state["cash"]
+        ok = super().sell(code, price, quantity, reason)
+        if not ok:
+            return ok
+        q_after = (self.state.get("portfolio") or {}).get(code, {}).get("quantity", 0)
+        cost_basis = (q_before - q_after) * avg
+        if cost_basis > 0:
+            self._attribute(entry_slot, (self.state["cash"] - cash_before) - cost_basis)
+        return ok
+
     def _log_regime(self, regime, bull_score, regime6, slot):
         """하루 한 행. **regime6·slot을 같이 남긴다** — 2026-11-24 조사에서 이 로그에
         3단계와 bull_score만 있어 "어느 슬롯이 돌았는가"를 코드로 재구성해야 했다.
-        그 사이 53일간 매수 0건의 이유가 로그 어디에도 없었다."""
-        today_str = get_kst_now().strftime("%Y-%m-%d")
+        그 사이 53일간 매수 0건의 이유가 로그 어디에도 없었다.
+
+        **값은 마지막 런이 갱신한다**(2026-12-08). 전에는 첫 런만 쓰고 이후 런이
+        즉시 `return`해서 `nav`가 그날 **09:00~09:05 스냅샷**이었다. 하필 단타의
+        2일 강제청산·갭청산이 그 시각에 터지므로 **전일 손익이 당일 행에 실렸고**,
+        슬롯별 성과를 재면 라벨은 당일인데 값은 전일인 칸이 생겼다. 2026-12-08
+        실측으로 그 끝점 하나가 종가 대비 **224bp**(2,849,628 vs 2,912,850)였고,
+        그것만 고쳐도 단타 슬롯 성과가 −38.1 → +5.5bp/일로 **부호가 바뀐다**.
+
+        라벨(regime·bull_score·regime6·slot)은 **첫 런 것을 유지한다.** 라우팅
+        축인 6단계 확정값은 장중에 바뀌지 않고, 장중에 흔들리는 것은 3단계와
+        bull_score뿐인데 그 둘은 기록용이다. 라벨까지 갱신하면 "그날 어느 슬롯이
+        돌았나"가 마지막 런 시점의 값으로 덮인다.
+
+        `session_complete`는 **판단 마감(15:50)** 기준이다 — 정규장 마감(15:30)으로
+        잡으면 15:30~15:50 사이의 청산이 아직 남아 있는데 행을 '완결'로 표시한다.
+        이 플래그가 없으면 미완결 끝점과 완결된 날을 구분할 수 없고, 위 224bp가
+        조용히 평균에 섞인다.
+        """
+        now = get_kst_now()
+        today_str = now.strftime("%Y-%m-%d")
         log = self.state.setdefault("regime_log", [])
-        if log and log[-1].get("date") == today_str:
-            return
+        row = log[-1] if (log and log[-1].get("date") == today_str) else None
+        if row is None:
+            row = {"date": today_str, "regime": regime, "bull_score": round(bull_score, 1),
+                   "regime6": regime6, "slot": slot}
+            log.append(row)
         nav = self.state["cash"] + self.state.get("invested", 0)
-        log.append({"date": today_str, "regime": regime, "bull_score": round(bull_score, 1),
-                    "regime6": regime6, "slot": slot,
-                    "nav": nav, "holdings": len(self.state.get("portfolio", {}))})
+        row["nav"] = nav
+        row["holdings"] = len(self.state.get("portfolio", {}))
+        row["nav_time"] = now.strftime("%H:%M")
+        row["session_complete"] = (now.hour, now.minute) >= clock.KR_JUDGMENT_CLOSE
+        # 당일 누적이다(런마다 더한다). `crossed`는 **진입 슬롯 ≠ 청산 슬롯**인 몫 —
+        # 이 값을 따로 안 남기면 전환일 손익이 어느 슬롯 것인지 사후에 알 수 없다.
+        row["realized"] = round(row.get("realized", 0) + self._pending["realized"])
+        row["realized_crossed"] = round(row.get("realized_crossed", 0)
+                                        + self._pending["crossed"])
+        self._pending = {"realized": 0.0, "crossed": 0.0}
+        # **경계 재고** = 오늘 슬롯이 고르지 않은 보유분의 원가(진입 슬롯이 다르거나
+        # 모르는 것). 2026-12-08 실측에서 심10과 standalone 심4-1의 성과 갭 108.5bp
+        # 중 114.8bp가 이 재고 하나로 설명됐다 — 종목 선택은 자카드 1.00으로 완전히
+        # 같았고, 다른 것은 경계 재고와 수량뿐이었다. 그래서 전략을 다시 구현하는
+        # 섀도가 아니라 **이 두 숫자**가 비교를 가능하게 만든다.
+        pf = self.state.get("portfolio") or {}
+        row["boundary_cost"] = round(sum(
+            (it.get("quantity") or 0) * (it.get("avg_price") or 0)
+            for it in pf.values() if it.get("entry_slot") != slot))
+        # 사이징 정규화용. nav가 0이면 비율이 없다 — 0으로 채우지 않는다.
+        row["deployed_pct"] = (round(self.state.get("invested", 0) / nav * 100, 1)
+                               if nav > 0 else None)
         if len(log) > 200:
             self.state["regime_log"] = log[-200:]
 
@@ -135,6 +231,7 @@ class Sim10OrchestratorSimulator(BaseSimulator):
         # 심10 행이 **0건**이었다(같은 기간 매수는 28건). 깔때기가 비면
         # "조건 미달"과 "안 돌았다"가 같은 모양이 된다.
         funnel: list = []
+        self._pending = {"realized": 0.0, "crossed": 0.0}
         regime, bull_score = self._read_regime()
         # 라우팅 축. 전일 확정값이라 심5·Sim14와 같고 룩어헤드가 없다. 장중
         # `regime6`는 안 본다(10시 이후 오늘 판정이 섞여 백테스트와 다른 게이트가 된다).
@@ -180,7 +277,9 @@ class Sim10OrchestratorSimulator(BaseSimulator):
         # 원장 귀속 태그는 이 값을 읽는다(program_trader._resolve_active_tag).
         self.state["active_slot"] = slot
 
+        before = set(self.state.get("portfolio") or {})
         self._apply(orders, current_prices)
+        self._stamp_entry_slots(slot, before)
         # 라벨에 심10을 박는다 — 하위 전략 라벨로 남기면 심10의 결정이 심4-1·
         # 심5 행에 섞여 귀속이 깨진다(두 심은 자기 후보로 따로 돈다).
         log_funnel(f'오케스트레이터/{slot}', candidates, funnel, orders, regime=regime6)

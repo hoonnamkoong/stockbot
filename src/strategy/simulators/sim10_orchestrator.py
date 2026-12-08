@@ -1,3 +1,5 @@
+from src.core import clock
+
 from ..regime_state import read_regime, read_regime6_confirmed, to_regime3
 from .base_simulator import (BaseSimulator, get_kst_now, log_funnel,
                              DEFAULT_INITIAL_CASH)
@@ -115,15 +117,38 @@ class Sim10OrchestratorSimulator(BaseSimulator):
     def _log_regime(self, regime, bull_score, regime6, slot):
         """하루 한 행. **regime6·slot을 같이 남긴다** — 2026-11-24 조사에서 이 로그에
         3단계와 bull_score만 있어 "어느 슬롯이 돌았는가"를 코드로 재구성해야 했다.
-        그 사이 53일간 매수 0건의 이유가 로그 어디에도 없었다."""
-        today_str = get_kst_now().strftime("%Y-%m-%d")
+        그 사이 53일간 매수 0건의 이유가 로그 어디에도 없었다.
+
+        **값은 마지막 런이 갱신한다**(2026-12-08). 전에는 첫 런만 쓰고 이후 런이
+        즉시 `return`해서 `nav`가 그날 **09:00~09:05 스냅샷**이었다. 하필 단타의
+        2일 강제청산·갭청산이 그 시각에 터지므로 **전일 손익이 당일 행에 실렸고**,
+        슬롯별 성과를 재면 라벨은 당일인데 값은 전일인 칸이 생겼다. 2026-12-08
+        실측으로 그 끝점 하나가 종가 대비 **224bp**(2,849,628 vs 2,912,850)였고,
+        그것만 고쳐도 단타 슬롯 성과가 −38.1 → +5.5bp/일로 **부호가 바뀐다**.
+
+        라벨(regime·bull_score·regime6·slot)은 **첫 런 것을 유지한다.** 라우팅
+        축인 6단계 확정값은 장중에 바뀌지 않고, 장중에 흔들리는 것은 3단계와
+        bull_score뿐인데 그 둘은 기록용이다. 라벨까지 갱신하면 "그날 어느 슬롯이
+        돌았나"가 마지막 런 시점의 값으로 덮인다.
+
+        `session_complete`는 **판단 마감(15:50)** 기준이다 — 정규장 마감(15:30)으로
+        잡으면 15:30~15:50 사이의 청산이 아직 남아 있는데 행을 '완결'로 표시한다.
+        이 플래그가 없으면 미완결 끝점과 완결된 날을 구분할 수 없고, 위 224bp가
+        조용히 평균에 섞인다.
+        """
+        now = get_kst_now()
+        today_str = now.strftime("%Y-%m-%d")
         log = self.state.setdefault("regime_log", [])
-        if log and log[-1].get("date") == today_str:
-            return
+        row = log[-1] if (log and log[-1].get("date") == today_str) else None
+        if row is None:
+            row = {"date": today_str, "regime": regime, "bull_score": round(bull_score, 1),
+                   "regime6": regime6, "slot": slot}
+            log.append(row)
         nav = self.state["cash"] + self.state.get("invested", 0)
-        log.append({"date": today_str, "regime": regime, "bull_score": round(bull_score, 1),
-                    "regime6": regime6, "slot": slot,
-                    "nav": nav, "holdings": len(self.state.get("portfolio", {}))})
+        row["nav"] = nav
+        row["holdings"] = len(self.state.get("portfolio", {}))
+        row["nav_time"] = now.strftime("%H:%M")
+        row["session_complete"] = (now.hour, now.minute) >= clock.KR_JUDGMENT_CLOSE
         if len(log) > 200:
             self.state["regime_log"] = log[-200:]
 

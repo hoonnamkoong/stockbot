@@ -133,3 +133,110 @@ def test_날이_바뀌면_행이_새로_생긴다():
         assert len(sim.state['regime_log']) == 2
         assert sim.state['regime_log'][0]['session_complete'] is True
         assert sim.state['regime_log'][1]['session_complete'] is False
+
+
+# ── ② 손익은 진입 슬롯에 귀속된다 ────────────────────────────────────────
+
+def _set_r6(tmpdir, r6):
+    with open(os.path.join(tmpdir, 'sim_libero_state.json'), 'w', encoding='utf-8') as f:
+        json.dump({'current_regime': 'SIDEWAYS', 'bull_score': 50.0,
+                   'regime6_state': {'base': _BASE6[r6], 'today': None}}, f)
+
+
+def _buy(code='005930', price=1000, qty=100):
+    return [{'action': 'BUY', 'code': code, 'name': code, 'price': price,
+             'quantity': qty, 'reason': 'test'}]
+
+
+def _sell(code='005930', price=1100):
+    return [{'action': 'SELL', 'code': code, 'price': price,
+             'quantity': None, 'reason': 'test'}]
+
+
+def test_교차_청산은_진입_슬롯_칸에_쌓인다():
+    """회귀: 눌림목이 산 종목을 단타 규칙이 청산한 −38,917원이 단타 성적표에 있었다."""
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')                        # 눌림목 슬롯
+        _run(sim, _at((9, 1), '2026-12-07'), orders=_buy(), prices={'005930': 1000})
+        assert sim.state['portfolio']['005930']['entry_slot'] == 'sideways'
+        _set_r6(d, 'BULL')                              # 단타 슬롯으로 전환
+        _run(sim, _at((9, 1), '2026-12-08'), orders=_sell(), prices={'005930': 1100})
+        mat = sim.state['slot_pnl']
+        assert 'sideways->daytrade' in mat, mat
+        assert 'daytrade->daytrade' not in mat
+        assert mat['sideways->daytrade']['amount'] > 0
+        assert mat['sideways->daytrade']['count'] == 1
+
+
+def test_같은_슬롯_청산은_비대각에_들어가지_않는다():
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        _run(sim, _at((9, 1), '2026-12-07'), orders=_buy(), prices={'005930': 1000})
+        _run(sim, _at((9, 1), '2026-12-08'), orders=_sell(), prices={'005930': 1100})
+        assert list(sim.state['slot_pnl']) == ['sideways->sideways']
+        assert sim.state['regime_log'][-1]['realized_crossed'] == 0
+        assert sim.state['regime_log'][-1]['realized'] > 0
+
+
+def test_당일_행이_교차_몫을_따로_남긴다():
+    """이 값이 없으면 전환일 손익이 어느 슬롯 것인지 사후에 알 수 없다."""
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        _run(sim, _at((9, 1), '2026-12-07'), orders=_buy(), prices={'005930': 1000})
+        _set_r6(d, 'BULL')
+        _run(sim, _at((9, 1), '2026-12-08'), orders=_sell(), prices={'005930': 1100})
+        row = sim.state['regime_log'][-1]
+        assert row['slot'] == 'daytrade'
+        assert row['realized_crossed'] == row['realized'] != 0, (
+            '단타 슬롯 날인데 손익은 전부 눌림목이 산 것이다')
+
+
+def test_창_밖_재고는_모른다로_남는다():
+    """변경 전부터 있던 포지션에 오늘 슬롯을 박으면 창 밖 재고가 오늘 슬롯의
+    성과로 둔갑한다. 실측 갭 162,021원(114.8bp/일)의 정체가 이 재고였다."""
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        sim.state['portfolio']['000660'] = {        # entry_slot 키가 없는 옛 포지션
+            'name': '하이닉스', 'quantity': 10, 'avg_price': 1000,
+            'entry_date': '2026-11-20', 'peak_price': 1000, 'is_scaled_out': False}
+        sim.state['invested'] = 10_000
+        _run(sim, _at((9, 1), '2026-12-07'))
+        assert sim.state['portfolio']['000660']['entry_slot'] is None
+        _run(sim, _at((9, 1), '2026-12-08'),
+             orders=_sell('000660', 1100), prices={'000660': 1100})
+        assert 'unknown->sideways' in sim.state['slot_pnl']
+
+
+def test_귀속_합이_원장과_맞는다():
+    """검산. 2026-12-08에 나는 손익을 날짜에 배분하다 당일 청산 65조각을 떨어뜨리고도
+    모르고 정반대 결론을 냈다 — 잡은 것은 합계 검산 한 줄이었다."""
+    import csv as _csv
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        _run(sim, _at((9, 1), '2026-12-02'), orders=_buy('005930', 1000, 100),
+             prices={'005930': 1000})
+        _run(sim, _at((9, 1), '2026-12-03'), orders=_buy('000660', 2000, 50),
+             prices={'000660': 2000})
+        _set_r6(d, 'BULL')
+        _run(sim, _at((9, 1), '2026-12-04'), orders=_sell('005930', 1100),
+             prices={'005930': 1100})
+        _run(sim, _at((9, 1), '2026-12-07'), orders=_sell('000660', 1800),
+             prices={'000660': 1800})
+        mat_sum = sum(c['amount'] for c in sim.state['slot_pnl'].values())
+        with open(sim.csv_file, encoding='utf-8-sig') as f:
+            ledger = sum(int(r['roi_amount']) for r in _csv.DictReader(f)
+                         if r['action'] == 'SELL' and r['roi_amount'])
+        assert mat_sum == pytest.approx(ledger, abs=1.0), (mat_sum, ledger)
+        assert sum(c['count'] for c in sim.state['slot_pnl'].values()) == 2
+
+
+def test_평단을_모르면_귀속을_만들지_않는다():
+    """0원을 쌓으면 '손익 0'과 '측정 불가'가 같은 모양이 된다."""
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        sim.state['portfolio']['000660'] = {
+            'name': '하이닉스', 'quantity': 10, 'avg_price': 0,
+            'entry_date': '2026-11-20', 'peak_price': 0, 'is_scaled_out': False}
+        _run(sim, _at((9, 1), '2026-12-08'),
+             orders=_sell('000660', 1100), prices={'000660': 1100})
+        assert sim.state.get('slot_pnl', {}) == {}

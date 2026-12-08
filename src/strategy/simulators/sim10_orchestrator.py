@@ -208,6 +208,18 @@ class Sim10OrchestratorSimulator(BaseSimulator):
         row["realized_crossed"] = round(row.get("realized_crossed", 0)
                                         + self._pending["crossed"])
         self._pending = {"realized": 0.0, "crossed": 0.0}
+        # **경계 재고** = 오늘 슬롯이 고르지 않은 보유분의 원가(진입 슬롯이 다르거나
+        # 모르는 것). 2026-12-08 실측에서 심10과 standalone 심4-1의 성과 갭 108.5bp
+        # 중 114.8bp가 이 재고 하나로 설명됐다 — 종목 선택은 자카드 1.00으로 완전히
+        # 같았고, 다른 것은 경계 재고와 수량뿐이었다. 그래서 전략을 다시 구현하는
+        # 섀도가 아니라 **이 두 숫자**가 비교를 가능하게 만든다.
+        pf = self.state.get("portfolio") or {}
+        row["boundary_cost"] = round(sum(
+            (it.get("quantity") or 0) * (it.get("avg_price") or 0)
+            for it in pf.values() if it.get("entry_slot") != slot))
+        # 사이징 정규화용. nav가 0이면 비율이 없다 — 0으로 채우지 않는다.
+        row["deployed_pct"] = (round(self.state.get("invested", 0) / nav * 100, 1)
+                               if nav > 0 else None)
         if len(log) > 200:
             self.state["regime_log"] = log[-200:]
 

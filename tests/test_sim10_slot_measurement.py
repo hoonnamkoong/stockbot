@@ -240,3 +240,50 @@ def test_평단을_모르면_귀속을_만들지_않는다():
         _run(sim, _at((9, 1), '2026-12-08'),
              orders=_sell('000660', 1100), prices={'000660': 1100})
         assert sim.state.get('slot_pnl', {}) == {}
+
+
+# ── ③ 경계 재고와 배치 비율 ──────────────────────────────────────────────
+
+def test_경계_재고는_교차_보유만_센다():
+    """심10 vs standalone 심4-1의 갭 108.5bp 중 114.8bp가 이 재고 하나였다."""
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        _run(sim, _at((9, 1), '2026-12-07'), orders=_buy('005930', 1000, 100),
+             prices={'005930': 1000})
+        row = sim.state['regime_log'][-1]
+        assert row['boundary_cost'] == 0, '오늘 슬롯이 산 것은 경계 재고가 아니다'
+        _set_r6(d, 'BULL')
+        _run(sim, _at((9, 1), '2026-12-08'), prices={'005930': 1000})
+        row = sim.state['regime_log'][-1]
+        assert row['slot'] == 'daytrade'
+        assert row['boundary_cost'] == 100_000, '눌림목이 산 10만원이 단타 날의 재고다'
+
+
+def test_진입_슬롯을_모르는_재고도_경계다():
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        sim.state['portfolio']['000660'] = {
+            'name': '하이닉스', 'quantity': 10, 'avg_price': 2000,
+            'entry_date': '2026-11-20', 'peak_price': 2000, 'is_scaled_out': False}
+        sim.state['invested'] = 20_000
+        _run(sim, _at((9, 1), '2026-12-08'), prices={'000660': 2000})
+        assert sim.state['regime_log'][-1]['boundary_cost'] == 20_000
+
+
+def test_배치_비율이_남는다():
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        _run(sim, _at((9, 1)), orders=_buy('005930', 1000, 300),
+             prices={'005930': 1000})
+        row = sim.state['regime_log'][-1]
+        # 매수 30만 + 수수료만큼 현금이 줄었다 → nav ≈ 300만, 투자 30만
+        assert row['deployed_pct'] == pytest.approx(10.0, abs=0.1)
+
+
+def test_nav가_0이면_비율을_지어내지_않는다():
+    with tempfile.TemporaryDirectory() as d:
+        sim = _sim(d, r6='BEAR')
+        sim.state['cash'] = 0
+        sim.state['invested'] = 0
+        _run(sim, _at((9, 1)))
+        assert sim.state['regime_log'][-1]['deployed_pct'] is None

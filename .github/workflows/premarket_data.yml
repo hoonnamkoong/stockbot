@@ -170,11 +170,16 @@ jobs:
       #
       # 실패해도 뒤 스텝(배포)을 막지 않는다 — 네이버 장애로 버즈를 못 받은 날에
       # 이미 받아 둔 NXT 체결까지 잃으면 그날 창은 영원히 못 받는다.
-      - name: 개장 전 야간 버즈 선별 (08:50 · 수집 전용 · 급증배수 30 ∪ 거래대금 70)
+      # 거래대금 축은 2026-12-08에 뺐다. `quantTop`이 **당일 누적** 기준이라 08:50에
+      # 빈 목록을 주고(장 마감 후에 검증하고 개장 전에 쓴 내 잘못), 대안인 전일
+      # 거래대금은 대형주를 데려와 야간 순위 1·2위를 차지해 **실제 누락 종목을
+      # 가린다**(삼성전자 1,785글 · SK하이닉스 1,702 > 그날 1위 코오롱티슈진 1,226).
+      # 자세한 측정은 `scripts/premarket_buzz.py` 머리말.
+      - name: 개장 전 야간 버즈 선별 (08:50 · 수집 전용 · 급증배수 상위 30)
         if: steps.gate.outputs.open == 'true'
         continue-on-error: true
         run: |
-          python scripts/premarket_buzz.py             --universe data/premarket_universe.csv --top-amount 70 --workers 8
+          python scripts/premarket_buzz.py             --universe data/premarket_universe.csv --workers 8
 
       - name: NXT 산출물 넘기기 (intraday 잡으로)
         if: always() && steps.gate.outputs.open == 'true'

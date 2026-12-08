@@ -134,11 +134,20 @@ def test_야간_버즈_산출물이_배포된다():
         f'premarket_buzz 산출물이 배포 목록에 없다: {globs}')
 
 
+# 아래 둘은 **호출부**(`python scripts/premarket_buzz.py`)에 고정한다. 파일명만 찾으면
+# 주석에서 그 스크립트를 언급하는 순간 거기가 먼저 걸린다 — 2026-12-08에 실제로
+# 그랬다(거래대금 축을 뺀 이유를 주석에 적었더니 `find`가 주석을 가리켜
+# `continue-on-error` 검사가 엉뚱한 구간을 봤다). 문자열 검사가 설명을 금지하면
+# 설명을 지우게 되므로, 검사 쪽을 좁힌다(`test_1단계는_유니버스를_바꾸지_않는다`의
+# AST 전환과 같은 판단).
+_INVOKE = 'python scripts/premarket_buzz.py'
+
+
 def test_버즈_스텝은_NXT_수집_뒤에_있다():
     """앞에 두면 07:30에 돌아 07:30~08:50 글을 놓친다(잡은 07:20에 깬다)."""
     body = _body()
     nxt = body.find('--tr H0NXCNT0')
-    buzz = body.find('scripts/premarket_buzz.py')
+    buzz = body.find(_INVOKE)
     assert nxt > 0 and buzz > 0, '두 스텝 중 하나를 못 찾았다'
     assert buzz > nxt, '버즈 선별이 NXT 수집보다 앞에 있다 — 야간 창이 잘린다'
 
@@ -146,7 +155,8 @@ def test_버즈_스텝은_NXT_수집_뒤에_있다():
 def test_버즈_스텝은_배포를_막지_않는다():
     """네이버 장애로 버즈를 못 받은 날에 이미 받아 둔 NXT 체결까지 잃으면 안 된다."""
     body = _body()
-    i = body.find('scripts/premarket_buzz.py')
+    i = body.find(_INVOKE)
+    assert i > 0, '버즈 스텝 호출부를 못 찾았다'
     head = body.rfind('- name:', 0, i)
     assert 'continue-on-error: true' in body[head:i], (
         '버즈 스텝에 continue-on-error가 없다 — 실패가 배포 스텝까지 막는다')

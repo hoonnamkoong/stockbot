@@ -1,16 +1,8 @@
 {
   "initial_cash": 20000,
-  "cash": 1117.8219999999937,
-  "invested": 17820.975,
+  "cash": 1026.916999999993,
+  "invested": 17785.065,
   "portfolio": {
-    "RGA": {
-      "name": "Reinsurance Group of America, Incorporated Common Stock",
-      "quantity": 13,
-      "avg_price": 274.455,
-      "entry_date": "2026-11-11",
-      "peak_price": 280.25,
-      "is_scaled_out": false
-    },
     "NDAQ": {
       "name": "Nasdaq, Inc. Common Stock",
       "quantity": 34,
@@ -41,6 +33,14 @@
       "avg_price": 183.26,
       "entry_date": "2026-11-25",
       "peak_price": 196.51,
+      "is_scaled_out": false
+    },
+    "PLTR": {
+      "name": "Palantir Technologies Inc. Class A Common Stock",
+      "quantity": 19,
+      "avg_price": 185.895,
+      "entry_date": "2026-12-10",
+      "peak_price": 185.895,
       "is_scaled_out": false
     }
   },
@@ -97,10 +97,14 @@
     {
       "date": "2026-11-21",
       "is_win": false
+    },
+    {
+      "date": "2026-12-10",
+      "is_win": false
     }
   ],
   "cooldown_codes": {
-    "RGA": "2026-09-21",
+    "RGA": "2026-12-13",
     "VG": "2026-09-24",
     "ANET": "2026-10-18",
     "DINO": "2026-11-02",
@@ -114,38 +118,38 @@
     "HNGE": "2026-11-24"
   },
   "raw_stats": {
-    "cash": 1117.8219999999937,
-    "total_asset": 19462.79199999999,
-    "profit_rate": -2.686040000000048,
+    "cash": 1026.916999999993,
+    "total_asset": 19446.321999999993,
+    "profit_rate": -2.7683900000000357,
     "holdings_count": 5,
-    "win_rate": 25.0,
-    "profit_factor": 0.4712170724903354,
-    "mdd": 16.37494689861947,
-    "turnover": 5.407508,
-    "frequency": 0.27358490566037735,
+    "win_rate": 23.076923076923077,
+    "profit_factor": 0.4432313898949948,
+    "mdd": 16.445712933861458,
+    "turnover": 5.7561635,
+    "frequency": 0.29245283018867924,
     "total_fees": 7.344450000000001,
     "current_prices": {
-      "PLTR": 185.99,
-      "LYV": 193.17,
-      "OMC": 94.22,
-      "BTSG": 68.265,
+      "PLTR": 185.895,
+      "LYV": 193.1,
+      "CPAY": 460.46,
+      "KDP": 33.82,
+      "U": 53.535,
+      "GKOS": 251.88,
+      "RGA": 264.7,
+      "TOST": 34.75,
+      "FAST": 53.105,
+      "MET": 97.96,
+      "NDAQ": 115.37,
       "BTSGU": 224.45,
-      "U": 53.4,
-      "TOST": 34.76,
-      "CPAY": 459.865,
-      "FAST": 53.01,
-      "MET": 97.91,
-      "RGA": 265.58,
-      "KDP": 33.835,
-      "NDAQ": 115.28,
-      "GKOS": 252.42
+      "OMC": 94.24,
+      "BTSG": 68.295
     }
   },
   "normalized_stats": {
-    "승률": 25.0,
-    "수익팩터": 9.424341449806708,
-    "MDD": 50.87515930414159,
-    "거래빈도": 1.3679245283018868,
-    "자본회전율": 10.815016
+    "승률": 23.076923076923077,
+    "수익팩터": 8.864627797899896,
+    "MDD": 50.66286119841563,
+    "거래빈도": 1.4622641509433962,
+    "자본회전율": 11.512327
   }
 }

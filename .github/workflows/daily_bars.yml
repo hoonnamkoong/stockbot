@@ -23,6 +23,11 @@ on:
         description: '백필 시작일 (YYYYMMDD). 비우면 최근 10일만 갱신'
         required: false
         type: string
+      refresh_delisted:
+        description: '폐지 종목 목록을 KIND에서 다시 받는다 (연 1회 알림을 받았을 때)'
+        required: false
+        default: false
+        type: boolean
 
 # 겹치면 둘이 같은 월 파일을 쓰고 늦은 쪽이 앞의 결과를 모른 채 덮는다.
 concurrency:
@@ -55,7 +60,17 @@ jobs:
           git fetch origin db-data --depth=1 || true
           git checkout origin/db-data -- 'data/daily_bars_*.csv' 2>/dev/null \
             || echo "기존 패널 없음 — 첫 실행"
-          ls -la data/daily_bars_*.csv 2>/dev/null || true
+          # 폐지 목록은 `generated` 열이 유일한 상태다. 복원하지 않으면 매 런이
+          # "한 번도 수집하지 않았다"로 보여 갱신 알림이 매일 나간다.
+          git checkout origin/db-data -- 'data/delisted_kind.csv' 2>/dev/null \
+            || echo "폐지 목록 없음 — 첫 실행"
+          ls -la data/daily_bars_*.csv data/delisted_kind.csv 2>/dev/null || true
+
+      - name: 폐지 종목 목록 갱신 (사람이 명령했을 때만)
+        if: inputs.refresh_delisted
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: python scripts/refresh_delisted.py
 
       - name: 일봉 패널 수집 (KOSPI+KOSDAQ 전수 · 수집 전용)
         # PYTHONPATH: 스크립트가 `src`를 import한다. 리팩터로 import가 늘면
@@ -86,6 +101,8 @@ jobs:
             cp "$f" db_data_repo/data/ && found=1
           done
           if [ "$found" = "0" ]; then echo "[Deploy] 올릴 파일이 없다"; exit 1; fi
+          # 복원 목록과 배포 목록이 갈리면 상태가 매 런 초기화된다 — 같이 올린다.
+          if [ -e data/delisted_kind.csv ]; then cp data/delisted_kind.csv db_data_repo/data/; fi
           cd db_data_repo
           git add -A data/
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
@@ -102,6 +119,16 @@ jobs:
           done
           echo "[Deploy] push 3회 실패"
           exit 1
+
+      - name: 폐지 목록 신선도 점검 (1년 지나면 텔레그램)
+        # always(): 수집이나 배포가 실패한 런에서도 알림은 나가야 한다. 이 점검은
+        # 네트워크를 쓰지 않고 파일의 `generated` 열만 본다.
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: python scripts/refresh_delisted.py --check
 
       # 조건이 `failure()`가 아닌 이유: 잡 타임아웃의 결론은 cancelled이고
       # `failure()`는 거기 안 걸린다. 취소된 잡에서도 도는 것이 문서화된 건

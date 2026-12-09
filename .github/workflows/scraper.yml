@@ -264,6 +264,10 @@ jobs:
               # 스크래퍼가 런 시작 시점 사본으로 되돌려 그날 수집분이 사라진다.
               # **글롭이어야 한다**: 월별 분할이라 리터럴 이름은 조용히 안 걸린다.
               daily_bars_*.csv) continue ;;
+              # 폐지 종목 목록도 daily_bars.yml이 유일 writer다. 이 파일의
+              # `generated` 열이 "연 1회 갱신 알림"의 유일한 상태이므로, 되돌리면
+              # 갱신 직후에도 다시 낡은 날짜가 되고 알림이 매일 나간다.
+              delisted_kind.csv) continue ;;
               trade_history_sim_donchian.csv) continue ;;
               #   premarket_data.yml — 프리마켓·미국지수·수급
               us_daily.csv|investor_flows.csv|rt_H0NXCNT0_*.csv) continue ;;

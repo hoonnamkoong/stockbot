@@ -389,3 +389,29 @@ def notify_dart_apply_outage(applied: int, total: int, now, log=print,
         data_dir=data_dir,
         log=log,
     )
+
+
+# 쿨다운을 쓰지 않는다. 이 알림은 daily_bars.yml(하루 1회 cron)에서만 나가고,
+# 그 워크플로에는 alert_dedup.json 복원·배포 배선이 없다 — `send_alert_once`를
+# 쓰면 상태가 매 런 초기화돼 "억제하는 척"만 하게 된다. 하루 1건은 그대로 둔다.
+def notify_delisted_stale(generated: str | None, age: int | None, count: int,
+                          now, log=print) -> bool:
+    """폐지 목록이 1년을 넘겼다 — 일봉 패널의 생존편향이 그만큼 낡았다는 신호.
+
+    갱신을 자동으로 하지 않는 이유는 `src/data/delisted.py` 문서에 있다: KIND
+    응답 포맷이 바뀌면 조용히 빈 목록을 쓰게 되고, 그러면 "생존편향을 고쳤다"는
+    기록만 남고 실제로는 안 고친 상태가 된다. 사람이 갱신 시점을 정한다.
+    """
+    when = generated or '없음(한 번도 수집하지 않았다)'
+    aged = f'{age}일 전' if age is not None else '측정 불가'
+    return send_alert(
+        f"<b>폐지 종목 목록 갱신이 필요합니다</b>\n\n"
+        f"마지막 수집: {when} ({aged})\n"
+        f"현재 보유: {count}종목\n\n"
+        f"이 목록은 일봉 패널의 <b>생존편향</b>을 고치는 모집단입니다 — "
+        f"낡으면 최근 폐지 종목이 과거 횡단면에서 빠집니다.\n\n"
+        f"갱신 방법: Actions → <b>Daily Bars Panel</b> → Run workflow →\n"
+        f"<code>refresh_delisted</code>를 true로 두고 실행",
+        log=log,
+        title=NOTICE_TITLE,
+    )

@@ -49,10 +49,24 @@ from src.data import naver_api, yahoo_daily          # noqa: E402
 
 COLUMNS = ('date', 'code', 'market', 'open', 'high', 'low', 'close', 'volume')
 
-# 모집단 하한. 실측 1,552종목(KOSPI 575 + KOSDAQ 977)이고, 이보다 한참 작으면
-# `stock_list`가 부분 응답을 준 것이다. 줄어든 패널은 다른 날과 횡단면 비교가
-# 안 되므로 **쓰고 넘어가는 것이 안 쓰는 것보다 나쁘다.**
-MIN_POPULATION = 1_200
+# 전수를 받으려면 페이지 상한을 올려야 한다 — 기본 10페이지는 시장당 raw 1,000행에서
+# 끊겨 KOSPI 575/908 · KOSDAQ 975/1,763만 들어왔다(2026-12-09 실측). 실측 소요
+# 페이지는 KOSPI 25 · KOSDAQ 19이고, 40은 상장 증가 여유다.
+LIST_MAX_PAGES = 40
+
+# `stock_only=True`가 ETF·ETN을 전부 버리므로(KOSPI에 1,213종목) 매매 대상인 것만
+# 명시적으로 더한다. **인버스 하나뿐이다** — 사용자 결정(2026-12-09): 인버스 외
+# ETF는 매매 대상이 아니다. 114800은 야후에 상장일(2009-09-16)부터 4,209행 있다.
+ETF_CODES = {'114800': 'KOSPI'}      # KODEX 인버스
+
+# 모집단 하한. 이보다 한참 작으면 `stock_list`가 부분 응답을 준 것이다. 줄어든
+# 패널은 다른 날과 횡단면 비교가 안 되므로 **쓰고 넘어가는 것이 안 쓰는 것보다 나쁘다.**
+#
+# 2026-12-09에 값을 고쳤다. 옛 값 1_200은 **절단된 모집단**(1,552 = KOSPI 575 +
+# KOSDAQ 977)을 기준으로 잡은 것이어서, 페이지 상한을 풀어 전수 2,672종목
+# (KOSPI 908 + KOSDAQ 1,763 + ETF 1)이 된 뒤에는 절반이 사라져도 발동하지 않는다.
+# 가드가 한 번도 발동하지 못하는 값이면 가드가 아니다.
+MIN_POPULATION = 2_400
 
 # 수집 성공률 하한. 이보다 낮으면 그날 횡단면이 기울어 벤치마크가 못 된다.
 MIN_SUCCESS_RATE = 0.90
@@ -74,13 +88,18 @@ def _session():
 
 
 def population() -> dict:
-    """`{code: market}` — KOSPI+KOSDAQ 전수. 선별하지 않는 것이 요점이다."""
+    """`{code: market}` — KOSPI+KOSDAQ 전수 + 매매 대상 ETF. 선별하지 않는 것이 요점이다."""
     pop = {}
     for market in ('KOSPI', 'KOSDAQ'):
-        rows = naver_api.stock_list('marketValue', market, 3000) or []
+        rows = naver_api.stock_list('marketValue', market, 3000,
+                                    max_pages=LIST_MAX_PAGES) or []
         for r in rows:
             pop.setdefault(r['code'], market)
         print(f'[daily-bars] {market} {len(rows)}종목')
+    # 목록 뒤에 더한다 — setdefault가 아니라 update인 이유는 없다(코드가 겹치지
+    # 않는다). 겹치면 시장 표기가 ETF 쪽으로 통일되는 편이 안전하다.
+    pop.update(ETF_CODES)
+    print(f'[daily-bars] ETF {len(ETF_CODES)}종목 (매매 대상만)')
     return pop
 
 

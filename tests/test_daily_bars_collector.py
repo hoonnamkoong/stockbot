@@ -107,6 +107,11 @@ def test_확정_시각은_정규장_마감_뒤다():
 
 # ── ① 모집단 가드
 
+# 시장당 모집단 크기. 두 시장 합이 MIN_POPULATION을 넘어야 "정상 경로"다.
+# 리터럴로 두면 하한을 올릴 때 이 테스트만 조용히 깨진다 — 실제로 깨졌다.
+_ENOUGH = cdb.MIN_POPULATION // 2 + 50
+
+
 def _patch(monkeypatch, *, n_kospi, n_kosdaq, fail=0):
     def stock_list(kind, market, limit, **kw):
         n = n_kospi if market == 'KOSPI' else n_kosdaq
@@ -138,18 +143,19 @@ def test_모집단이_설계치보다_작으면_쓰지_않고_실패한다(tmp_p
 def test_충분한_모집단은_통과한다(tmp_path, monkeypatch):
     """가드가 정상 경로를 막지 않는 것까지 본다 — 없으면 '항상 실패하는 가드'도
     통과한다."""
-    _patch(monkeypatch, n_kospi=700, n_kosdaq=700)
+    _patch(monkeypatch, n_kospi=_ENOUGH, n_kosdaq=_ENOUGH)
     rc = cdb.main(['--data-dir', str(tmp_path), '--since', '20261204',
                    '--until', '20261205', '--workers', '2'])
     assert rc == 0
     rows = _read(str(tmp_path / 'daily_bars_2026-12.csv'))
-    assert len(rows) == 1400
+    # ETF_CODES(매매 대상 인버스)가 목록 뒤에 더해진다
+    assert len(rows) == _ENOUGH * 2 + len(cdb.ETF_CODES)
 
 
 def test_성공률이_낮으면_쓰지_않는다(tmp_path, monkeypatch):
     """결손이 많은 날의 횡단면은 기울어 벤치마크가 못 된다. 그런 날을 써 두면
     그 날만 초과수익이 이상하게 나오고, 원인이 전략으로 보인다."""
-    _patch(monkeypatch, n_kospi=700, n_kosdaq=700, fail=1000)
+    _patch(monkeypatch, n_kospi=_ENOUGH, n_kosdaq=_ENOUGH, fail=1000)
     rc = cdb.main(['--data-dir', str(tmp_path), '--since', '20261204',
                    '--until', '20261205', '--workers', '2'])
     assert rc == 1

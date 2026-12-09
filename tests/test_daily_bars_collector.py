@@ -190,3 +190,45 @@ def test_심은_이_산출물을_읽지_않는다():
                 if 'daily_bars' in txt or 'yahoo_daily' in txt:
                     hits.append(os.path.relpath(p, root))
     assert not hits, f'1단계인데 심·돈 경로가 읽는다: {hits}'
+
+
+def test_심이_선언한_ETF는_수집_목록에_있다():
+    """손으로 고른 목록은 빠진다(레슨: 손목록은 네 번 빠졌다). 그래서 목록을
+    넓히는 대신 **규칙을 넓힌다** — 심 코드의 모듈 레벨 상수에서 6자리 코드를
+    AST로 되유도해, 하나라도 ETF_CODES에 없으면 여기서 깨진다.
+
+    AST를 쓰는 이유: 주석·docstring의 코드를 세면 거짓 양성이 난다. 할당문의
+    값만 본다. 범위를 세 심으로 좁히는 이유: ETF를 선언하는 심이 그 셋이고,
+    전체를 훑으면 개별 종목 코드까지 걸려 이 가드가 무의미해진다."""
+    import ast
+    import re
+
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    targets = [
+        'src/strategy/simulators/sim6_bear_hedge.py',
+        'src/strategy/simulators/sim15_adm.py',
+        'src/strategy/simulators/sim16_adm_leveraged.py',
+    ]
+    six = re.compile(r'^\d{6}$')
+    declared = {}
+    files = []
+    for rel in targets:
+        p = os.path.join(root, rel)
+        if not os.path.exists(p):
+            continue
+        files.append(rel)
+        tree = ast.parse(open(p, encoding='utf-8').read())
+        for node in tree.body:                      # 모듈 레벨만
+            if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+                continue
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Constant) and isinstance(sub.value, str) \
+                        and six.match(sub.value):
+                    declared.setdefault(sub.value, []).append(rel)
+
+    # 0건 구멍을 막는다 — 경로가 바뀌어 아무것도 안 읽히면 이 테스트가 조용히 통과한다
+    assert len(files) == len(targets), f'심 파일을 못 찾았다: {set(targets) - set(files)}'
+    assert len(declared) >= 9, f'선언 코드가 너무 적다(되유도 실패?): {declared}'
+
+    missing = {c: v for c, v in declared.items() if c not in cdb.ETF_CODES}
+    assert not missing, f'심이 선언했는데 수집하지 않는 ETF: {missing}'

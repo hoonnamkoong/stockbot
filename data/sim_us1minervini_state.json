@@ -1,7 +1,7 @@
 {
   "initial_cash": 20000,
-  "cash": 12500.869999999999,
-  "invested": 7499.13,
+  "cash": 16177.669999999998,
+  "invested": 3795.69,
   "portfolio": {
     "U": {
       "name": "Unity Software Inc. Common Stock",
@@ -10,14 +10,6 @@
       "entry_date": "2026-12-10",
       "peak_price": 56.03,
       "is_scaled_out": false
-    },
-    "SHOP": {
-      "name": "Shopify Inc. Class A Subordinate Voting Shares",
-      "quantity": 24,
-      "avg_price": 154.31,
-      "entry_date": "2026-12-10",
-      "peak_price": 155.11,
-      "is_scaled_out": false
     }
   },
   "peak_nav": 20089.58,
@@ -25,40 +17,47 @@
   "history": [
     20000
   ],
-  "daily_trades": [],
-  "cooldown_codes": {},
+  "daily_trades": [
+    {
+      "date": "2026-12-10",
+      "is_win": false
+    }
+  ],
+  "cooldown_codes": {
+    "SHOP": "2026-12-13"
+  },
   "raw_stats": {
-    "cash": 12500.869999999999,
-    "total_asset": 20040.374,
-    "profit_rate": 0.20186999999999897,
-    "holdings_count": 2,
-    "win_rate": 0,
-    "profit_factor": 1.0,
-    "mdd": 0.24493294533784152,
-    "turnover": 0.3749565,
-    "frequency": 2.0,
+    "cash": 16177.669999999998,
+    "total_asset": 19994.059999999998,
+    "profit_rate": -0.02970000000001164,
+    "holdings_count": 1,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "mdd": 0.4754703682207596,
+    "turnover": 0.5587965,
+    "frequency": 3.0,
     "total_fees": 3.79569,
     "current_prices": {
-      "FAST": 52.838,
-      "CPAY": 456.21,
-      "U": 55.68,
-      "TOST": 33.94,
-      "SHOP": 154.066,
-      "OMC": 92.745,
-      "PLTR": 190.99,
-      "BBIO": 88.37,
-      "GKOS": 263.65,
-      "NDAQ": 115.17,
+      "NDAQ": 114.815,
+      "GKOS": 263.835,
+      "BTSG": 67.25,
+      "BBIO": 88.27,
+      "CPAY": 455.93,
+      "SHOP": 153.2,
+      "LYV": 192.96,
+      "U": 55.31,
+      "PLTR": 190.305,
+      "OMC": 92.35,
+      "TOST": 33.575,
       "BTSGU": 223.49,
-      "BTSG": 67.47,
-      "LYV": 193.61
+      "FAST": 52.71
     }
   },
   "normalized_stats": {
     "승률": 0,
-    "수익팩터": 20.0,
-    "MDD": 99.26520116398648,
-    "거래빈도": 10.0,
-    "자본회전율": 0.749913
+    "수익팩터": 0.0,
+    "MDD": 98.57358889533772,
+    "거래빈도": 15.0,
+    "자본회전율": 1.117593
   }
 }

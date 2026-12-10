@@ -1,73 +1,13 @@
 {
   "initial_cash": 3000000,
-  "cash": 18298.676999999676,
-  "invested": 2372810,
-  "portfolio": {
-    "148070": {
-      "name": "KIWOOM 국고채10년",
-      "quantity": 22,
-      "avg_price": 107855,
-      "entry_date": "2026-11-02",
-      "peak_price": 110625,
-      "is_scaled_out": false
-    }
-  },
-  "peak_nav": 3001121.718,
-  "total_fees": 1141.3229999999999,
+  "cash": 3000000,
+  "invested": 0,
+  "portfolio": {},
+  "peak_nav": 3000000,
+  "total_fees": 0,
   "history": [
     3000000
   ],
-  "daily_trades": [
-    {
-      "date": "2026-11-02",
-      "is_win": false
-    }
-  ],
-  "cooldown_codes": {},
-  "adm_rebalanced_month": "202612",
-  "adm_last_decision": {
-    "date": "2026-12-01 09:05",
-    "scores": {
-      "069500": {
-        "close": 81665.0,
-        "r1": -0.1006,
-        "r3": -0.2401,
-        "r6": -0.3922,
-        "score": -0.7328352222096121
-      },
-      "133690": {
-        "close": 158870.0,
-        "r1": -0.0681,
-        "r3": -0.1091,
-        "r6": -0.2112,
-        "score": -0.3883127151894079
-      }
-    },
-    "winner": null,
-    "target": "148070"
-  },
-  "raw_stats": {
-    "cash": 18298.676999999676,
-    "total_asset": 2445338.6769999997,
-    "profit_rate": -18.488710766666678,
-    "holdings_count": 1,
-    "win_rate": 0.0,
-    "profit_factor": 0.0,
-    "mdd": 18.519176935295505,
-    "turnover": 2.5362733333333334,
-    "frequency": 0.045454545454545456,
-    "total_fees": 1141.3229999999999,
-    "current_prices": {
-      "069500": 83695,
-      "133690": 155000,
-      "148070": 110320
-    }
-  },
-  "normalized_stats": {
-    "승률": 0,
-    "수익팩터": 0.0,
-    "MDD": 44.442469194113485,
-    "거래빈도": 0.2272727272727273,
-    "자본회전율": 5.072546666666667
-  }
+  "daily_trades": [],
+  "cooldown_codes": {}
 }

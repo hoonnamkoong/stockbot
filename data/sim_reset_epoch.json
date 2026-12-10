@@ -1,17 +1,17 @@
 {
-  "reset_id": "2026-09-21T13:06:46.176Z",
+  "reset_id": "2026-12-10T13:07:44.859Z",
   "cash": 3000000,
   "files": [
     "sim_psych_state.json",
     "trade_history_sim_psych.csv",
-    "sim_spillover_state.json",
-    "trade_history_sim_spillover.csv",
     "sim_risk_state.json",
     "trade_history_sim_risk.csv",
     "sim_bull_state.json",
     "trade_history_sim_bull.csv",
     "sim_bulldaytrade_state.json",
     "trade_history_sim_bulldaytrade.csv",
+    "sim_bullride_state.json",
+    "trade_history_sim_bullride.csv",
     "sim_sideways_state.json",
     "trade_history_sim_sideways.csv",
     "sim_bear_state.json",
@@ -26,9 +26,9 @@
     "trade_history_sim_orchestrator.csv",
     "sim_minervini_state.json",
     "trade_history_sim_minervini.csv",
-    "sim_regimedual_state.json",
-    "trade_history_sim_regimedual.csv",
-    "sim_themecascade_state.json",
-    "trade_history_sim_themecascade.csv"
+    "sim_adm_state.json",
+    "trade_history_sim_adm.csv",
+    "sim_admlev_state.json",
+    "trade_history_sim_admlev.csv"
   ]
 }

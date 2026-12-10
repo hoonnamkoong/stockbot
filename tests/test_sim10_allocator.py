@@ -59,14 +59,28 @@ def test_bull_universe_is_fluctuation_rank(tmp_path, monkeypatch):
     assert called.get('hit') and uni[0]['code'] == '999'
 
 
-def test_bear_universe_is_market_cap_top100(tmp_path, monkeypatch):
-    """눌림목 슬롯은 심5와 같은 중립 풀을 받아야 한다. 여기서 3단계 축이 남아
-    있으면(옛 코드: BEAR → 빈 목록) 호출부가 `if not own_universe`로 **파이프라인
-    버즈 후보로 폴백**해서, 라우팅을 고쳐도 눌림목이 엉뚱한 풀을 먹는다."""
+def test_bear_universe_is_fluctuation_rank(tmp_path, monkeypatch):
+    """하락계도 2026-12-10부터 단타 풀(등락률 상위)이다 — 전에는 눌림목용 시총
+    상위 100이었다(하락계 40거래일 실측: 눌림목 +2.6bp/일 vs 단타 +12.4bp/일).
+
+    **유니버스를 슬롯과 같이 안 바꾸면 측정한 전략과 다른 전략이 된다** — 단타
+    로직에 중립 풀을 먹이면 진입 게이트(당일등락>0·tick_power)가 거의 안 걸려
+    조용히 0건이 된다. 여기서 3단계 축이 남아 있으면 호출부가
+    `if not own_universe`로 **파이프라인 버즈 후보로 폴백**하는 것도 그대로다."""
     s = _sim(tmp_path, 'BEAR', regime3='BEAR')
-    monkeypatch.setattr('src.data.market_cap_universe.fetch_top100',
-                        lambda limit: [{'code': '005930', 'name': '삼성전자'}])
-    assert [x['code'] for x in s.get_universe()] == ['005930']
+    called = {}
+    class _FakeKIS:
+        def get_fluctuation_rank(self, market, sort, limit):
+            called['limit'] = limit
+            return [{'code': '999', 'name': '급등주'}]
+    monkeypatch.setattr('src.trade.kis_data_provider.KISDataProvider', lambda: _FakeKIS())
+    # 되돌리면 걸리는 쪽: 시총 상위 100을 부르면 터뜨린다(조용한 폴백 금지).
+    def _no(limit):
+        raise AssertionError('하락계가 아직 시총 상위 100을 쓴다')
+    monkeypatch.setattr('src.data.market_cap_universe.fetch_top100', _no)
+
+    assert [x['code'] for x in s.get_universe()] == ['999']
+    assert called['limit'] == 30
 
 
 def test_sideways_universe_is_empty(tmp_path):

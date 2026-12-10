@@ -11,6 +11,9 @@
     decide_bull_daytrade(view, candidates, current_prices, funnel=None)
     decide_sideways(view, candidates, current_prices, funnel=None, *, allow_entry)
 
+(2026-12-10에 하락계가 눌림목 → 단타로 바뀌어 심10은 더는 `decide_sideways`를
+부르지 않는다. 위 서술은 공백이 생긴 당시의 구조다.)
+
 심10이 그걸 **안 넘겼을 뿐**이다. 그래서 탈락 사유가 하위 전략 라벨로도,
 심10 라벨로도 남지 않았다 — 혼입이 아니라 완전한 공백이다.
 
@@ -34,7 +37,7 @@ from src.strategy.simulators.sim10_orchestrator import Sim10OrchestratorSimulato
 
 # 6단계 라벨을 만드는 확정 상태. 라우팅 축은 `regime6_state.base` 하나다.
 _BASE6 = {
-    'STRONG_BEAR': {'level': -2, 'vol10': 1.0},     # → 눌림목(sideways)
+    'STRONG_BEAR': {'level': -2, 'vol10': 1.0},     # → 하락계 단타(bear_daytrade)
     'WEAK_SIDEWAYS': {'level': 0, 'vol10': 0.5},    # → 현금(cash)
     'STRONG_BULL': {'level': 2, 'vol10': 1.0},      # → 단타(daytrade)
 }
@@ -71,18 +74,16 @@ def _run_capturing(sim, candidates=_CANDS):
     with mock.patch.object(sim10_orchestrator, 'log_funnel', fake_log_funnel), \
          mock.patch.object(sim10_orchestrator, 'decide_bull_daytrade',
                            return_value=[]) as bull, \
-         mock.patch.object(sim10_orchestrator, 'decide_sideways',
-                           return_value=[]) as side, \
          mock.patch.object(sim10_orchestrator, 'decide_bear_cash',
                            return_value=[]) as cash:
         sim.run(list(candidates), current_prices={'005930': 70000, '000660': 200000})
-    return seen, {'daytrade': bull, 'sideways': side, 'cash': cash}
+    return seen, {'daytrade': bull, 'bear_daytrade': bull, 'cash': cash}
 
 
 # ── 핵심: 깔때기를 하위 전략에 넘긴다 ────────────────────────────────────
 
 @pytest.mark.parametrize('r6,slot', [('STRONG_BULL', 'daytrade'),
-                                     ('STRONG_BEAR', 'sideways')])
+                                     ('STRONG_BEAR', 'bear_daytrade')])
 def test_후보를_보는_슬롯은_깔때기를_넘긴다(r6, slot):
     """이게 변경의 핵심이다 — 안 넘기면 탈락 사유가 어디에도 안 남는다."""
     with tempfile.TemporaryDirectory() as d:

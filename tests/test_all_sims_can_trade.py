@@ -202,13 +202,15 @@ def test_sim3_value_can_buy(tmp_path):
 
 # ── 심10 오케스트레이터 (국면별 위임) ────────────────────────────────
 
-@pytest.mark.parametrize('regime6, maker', [('BEAR', _box), ('BULL', _momentum)])
+@pytest.mark.parametrize('regime6, maker', [('BEAR', _momentum), ('BULL', _momentum)])
 def test_sim10_can_buy_in_each_regime(tmp_path, monkeypatch, regime6, maker):
     """심10은 자체 진입 로직이 없다 — 국면에 따라 하위 전략을 그대로 부른다.
     그래서 하위 전략이 막히면 심10도 같이 막힌다(8월 0건이 그랬다).
 
-    **라우팅 축은 전일 확정 6단계다**(2026-11-24). 하락계=눌림목(심5 게이트가
-    열리는 국면), 상승계=단타. 축 자체는 test_sim10_regime_gate.py가 본다."""
+    **라우팅 축은 전일 확정 6단계다**(2026-11-24). 2026-12-10부터 하락계도
+    상승계와 같은 단타다(그래서 두 칸이 같은 후보 메이커를 쓴다) — 하락계
+    40거래일에서 눌림목 +2.6bp/일, 단타 +12.4bp/일이었다. 하락계가 박스권
+    저점을 더는 안 산다는 회귀 방향은 test_sim10_regime_gate.py가 지킨다."""
     from src.strategy.simulators import sim10_orchestrator
     from src.strategy.simulators.sim10_orchestrator import Sim10OrchestratorSimulator
     monkeypatch.setattr(sim10_orchestrator, 'read_regime6_confirmed', lambda *a, **k: regime6)

@@ -21,6 +21,11 @@ MTM-리셋 설계가 지키던 '턴별 손익 합 = 누적 실현손익' 불변�
 # 그 지점에서 갈려 앞뒤를 비교할 수 없게 된다.
 SLOT_TAG = {
     'daytrade': 'sim4_bull_daytrading',
+    # 2026-12-10: 하락계 슬롯이 눌림목 → 단타로 바뀌었다. 전략이 같으므로 태그도
+    # 같다 — 슬롯 이름만 국면 귀속을 위해 다르다(sim10_orchestrator 독스트링).
+    'bear_daytrade': 'sim4_bull_daytrading',
+    # 'sideways'는 2026-12-10 이전 스냅샷·원장이 쓰는 값이다. 지우면 그때의 턴을
+    # 거슬러 읽을 수 없다.
     'sideways': 'sim5_sideways',
     'cash': 'sim6',
 }

@@ -1,120 +1,13 @@
 {
   "initial_cash": 20000,
-  "cash": 1928.1569999999992,
-  "invested": 15950.947999999997,
-  "portfolio": {
-    "MU": {
-      "name": "Micron Technology, Inc. Common Stock",
-      "quantity": 4,
-      "avg_price": 938.84,
-      "entry_date": "2026-08-27",
-      "peak_price": 1107.02,
-      "is_scaled_out": false
-    },
-    "NVDA": {
-      "name": "NVIDIA Corporation Common Stock",
-      "quantity": 18,
-      "avg_price": 210.25,
-      "entry_date": "2026-08-27",
-      "peak_price": 242.961,
-      "is_scaled_out": false
-    },
-    "AMD": {
-      "name": "Advanced Micro Devices, Inc. Common Stock",
-      "quantity": 6,
-      "avg_price": 431.07,
-      "entry_date": "2026-11-30",
-      "peak_price": 492.23,
-      "is_scaled_out": false
-    },
-    "AAPL": {
-      "name": "Apple Inc. Common Stock",
-      "quantity": 8,
-      "avg_price": 357.765,
-      "entry_date": "2026-11-30",
-      "peak_price": 358.4,
-      "is_scaled_out": false
-    },
-    "MSFT": {
-      "name": "Microsoft Corporation Common Stock",
-      "quantity": 6,
-      "avg_price": 493.758,
-      "entry_date": "2026-11-30",
-      "peak_price": 495.25,
-      "is_scaled_out": false
-    }
-  },
-  "peak_nav": 22118.74,
-  "total_fees": 17.7648,
+  "cash": 20000,
+  "invested": 0,
+  "portfolio": {},
+  "peak_nav": 20000,
+  "total_fees": 0,
   "history": [
     20000
   ],
-  "daily_trades": [
-    {
-      "date": "2026-09-25",
-      "is_win": true
-    },
-    {
-      "date": "2026-10-24",
-      "is_win": true
-    },
-    {
-      "date": "2026-11-30",
-      "is_win": false
-    },
-    {
-      "date": "2026-11-30",
-      "is_win": true
-    },
-    {
-      "date": "2026-11-30",
-      "is_win": false
-    }
-  ],
-  "cooldown_codes": {},
-  "rebalance": {
-    "elapsed": 7,
-    "last_seen": "20261209"
-  },
-  "raw_stats": {
-    "cash": 1928.1569999999992,
-    "total_asset": 15465.656599999998,
-    "profit_rate": -22.671717000000008,
-    "holdings_count": 5,
-    "win_rate": 60.0,
-    "profit_factor": 0.27162304168355117,
-    "mdd": 30.07894391814363,
-    "turnover": 2.419137,
-    "frequency": 0.14150943396226415,
-    "total_fees": 17.7648,
-    "current_prices": {
-      "SNDK": 93.46,
-      "NBIS": 99.96,
-      "META": 651.11,
-      "INTC": 57.475,
-      "DELL": 354.02,
-      "AMZN": 257.47,
-      "MRVL": 153.69,
-      "PANW": 455.18,
-      "TSM": 341.19,
-      "AAPL": 352.42,
-      "TSLA": 349.24,
-      "CRWV": 46.965,
-      "LLY": 1407.02,
-      "GOOG": 278.64,
-      "NVDA": 132.675,
-      "AMD": 437.945,
-      "MU": 738.9399,
-      "MSFT": 457.76,
-      "AVGO": 316.7,
-      "GOOGL": 282.72
-    }
-  },
-  "normalized_stats": {
-    "승률": 60.0,
-    "수익팩터": 5.432460833671024,
-    "MDD": 9.763168245569119,
-    "거래빈도": 0.7075471698113207,
-    "자본회전율": 4.838274
-  }
+  "daily_trades": [],
+  "cooldown_codes": {}
 }

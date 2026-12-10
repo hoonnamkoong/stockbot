@@ -16,7 +16,7 @@
       "quantity": 5,
       "avg_price": 748.19,
       "entry_date": "2026-12-10",
-      "peak_price": 764.86,
+      "peak_price": 772.58,
       "is_scaled_out": false
     },
     "AMD": {
@@ -24,7 +24,7 @@
       "quantity": 8,
       "avg_price": 435.535,
       "entry_date": "2026-12-10",
-      "peak_price": 439.0,
+      "peak_price": 442.44,
       "is_scaled_out": false
     },
     "AAPL": {
@@ -32,7 +32,7 @@
       "quantity": 10,
       "avg_price": 349.56,
       "entry_date": "2026-12-10",
-      "peak_price": 350.87,
+      "peak_price": 351.27,
       "is_scaled_out": false
     },
     "MSFT": {
@@ -40,11 +40,11 @@
       "quantity": 8,
       "avg_price": 456.17,
       "entry_date": "2026-12-10",
-      "peak_price": 460.78,
+      "peak_price": 462.4,
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20184.289999999994,
+  "peak_nav": 20261.35,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -57,8 +57,8 @@
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 20184.289999999994,
-    "profit_rate": 0.9214499999999679,
+    "total_asset": 20261.35,
+    "profit_rate": 1.3067499999999925,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
@@ -67,26 +67,26 @@
     "frequency": 5.0,
     "total_fees": 18.05191,
     "current_prices": {
-      "PANW": 457.06,
-      "MSFT": 460.78,
-      "NBIS": 98.45,
-      "INTC": 56.5,
-      "AVGO": 340.79,
-      "DELL": 353.86,
-      "AAPL": 350.87,
-      "CRWV": 46.36,
-      "SNDK": 94.75,
-      "MRVL": 155.353,
-      "LLY": 1404.035,
-      "META": 664.42,
-      "TSM": 338.04,
-      "GOOGL": 280.93,
-      "MU": 764.86,
-      "AMZN": 257.06,
-      "NVDA": 132.32,
-      "TSLA": 354.261,
-      "AMD": 439.0,
-      "GOOG": 276.94
+      "TSLA": 356.645,
+      "MSFT": 462.4,
+      "MU": 772.58,
+      "TSM": 339.175,
+      "AAPL": 351.27,
+      "PANW": 456.525,
+      "DELL": 357.11,
+      "AMD": 442.44,
+      "NVDA": 132.105,
+      "MRVL": 156.15,
+      "LLY": 1400.01,
+      "CRWV": 46.437,
+      "SNDK": 96.04,
+      "AVGO": 338.51,
+      "NBIS": 99.035,
+      "META": 667.57,
+      "GOOGL": 281.935,
+      "INTC": 56.925,
+      "GOOG": 278.145,
+      "AMZN": 258.205
     }
   },
   "normalized_stats": {

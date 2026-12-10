@@ -49,10 +49,51 @@ from src.data import naver_api, yahoo_daily          # noqa: E402
 
 COLUMNS = ('date', 'code', 'market', 'open', 'high', 'low', 'close', 'volume')
 
-# 모집단 하한. 실측 1,552종목(KOSPI 575 + KOSDAQ 977)이고, 이보다 한참 작으면
-# `stock_list`가 부분 응답을 준 것이다. 줄어든 패널은 다른 날과 횡단면 비교가
-# 안 되므로 **쓰고 넘어가는 것이 안 쓰는 것보다 나쁘다.**
-MIN_POPULATION = 1_200
+# 전수를 받으려면 페이지 상한을 올려야 한다 — 기본 10페이지는 시장당 raw 1,000행에서
+# 끊겨 KOSPI 575/908 · KOSDAQ 975/1,763만 들어왔다(2026-12-09 실측). 실측 소요
+# 페이지는 KOSPI 25 · KOSDAQ 19이고, 40은 상장 증가 여유다.
+LIST_MAX_PAGES = 40
+
+# `stock_only=True`가 ETF·ETN을 전부 버리므로(KOSPI에 1,213종목) 매매 대상인 것만
+# 명시적으로 더한다. **전수 수집은 효용이 0이다** — 1,213종목을 받아도 심이 고를
+# 수 있는 건 아래 10종뿐이다.
+#
+# 목록의 근거는 "선언된 유니버스"다. 매매 대상이냐가 아니라 **심 코드가 코드로
+# 적어 둔 종목이냐**로 고른다 — 심6·15·16이 지금 `tradeable: false`라서 하나도
+# 사지 않지만, 성과를 재지 못하면 존치/폐기를 판정할 수 없고 그 판정에 일봉이
+# 필요하다(사용자 결정 2026-12-09: "ETF 9종만 지정 수집해 측정부터").
+#   sim6_bear_hedge.ASSETS + CASH_ETF → 069500·360750·148070·411060·305080·357870
+#   sim15_adm.JUDGE_ASSETS + SAFE_ASSET → 133690 (069500·148070은 위와 겹침)
+#   sim16_adm_leveraged.LEVERAGED_FOR  → 122630·418660
+# 여기에 인버스 114800을 더해 10종. 이 목록을 늘릴 때는 심 코드의 상수에서
+# 뽑을 것 — 손으로 고르면 빠진다(레슨: 손목록은 네 번 빠졌다).
+#
+# 9종 전부 야후에 adjclose까지 있다(2026-12-09 실측). 다만 **창이 갈린다** —
+# 069500은 4,903행(2007-01-29~)인데 357870은 840행(2023-06-29~)뿐이다. 심6
+# GTAA 6종이 모두 존재하는 구간은 2023-06-29 이후이므로, 그 전 구간의 성과는
+# 대리 연장 없이는 측정할 수 없다. 창을 확인하지 않고 전구간 백테스트를 돌리면
+# 짧은 자산이 조용히 빠진 채 결과가 나온다.
+ETF_CODES = {
+    '114800': 'KOSPI',   # KODEX 인버스 (상장 2009-09-16, 4,209행)
+    '069500': 'KOSPI',   # KODEX 200                      4,903행 2007-01-29~
+    '122630': 'KOSPI',   # KODEX 레버리지                  4,132행 2010-02-22~
+    '133690': 'KOSPI',   # TIGER 미국나스닥100             3,969행 2010-10-18~
+    '148070': 'KOSPI',   # KIWOOM 국고채10년               3,718행 2011-10-20~
+    '305080': 'KOSPI',   # TIGER 미국채10년선물            2,028행 2018-08-30~
+    '360750': 'KOSPI',   # TIGER 미국S&P500                1,551행 2020-08-07~
+    '411060': 'KOSPI',   # ACE KRX금현물                   1,217행 2021-12-15~
+    '418660': 'KOSPI',   # TIGER 미국나스닥100레버리지(합성) 1,173행 2022-02-22~
+    '357870': 'KOSPI',   # TIGER CD금리투자KIS               840행 2023-06-29~
+}
+
+# 모집단 하한. 이보다 한참 작으면 `stock_list`가 부분 응답을 준 것이다. 줄어든
+# 패널은 다른 날과 횡단면 비교가 안 되므로 **쓰고 넘어가는 것이 안 쓰는 것보다 나쁘다.**
+#
+# 2026-12-09에 값을 고쳤다. 옛 값 1_200은 **절단된 모집단**(1,552 = KOSPI 575 +
+# KOSDAQ 977)을 기준으로 잡은 것이어서, 페이지 상한을 풀어 전수 2,672종목
+# (KOSPI 908 + KOSDAQ 1,763 + ETF 10)이 된 뒤에는 절반이 사라져도 발동하지 않는다.
+# 가드가 한 번도 발동하지 못하는 값이면 가드가 아니다.
+MIN_POPULATION = 2_400
 
 # 수집 성공률 하한. 이보다 낮으면 그날 횡단면이 기울어 벤치마크가 못 된다.
 MIN_SUCCESS_RATE = 0.90
@@ -74,13 +115,18 @@ def _session():
 
 
 def population() -> dict:
-    """`{code: market}` — KOSPI+KOSDAQ 전수. 선별하지 않는 것이 요점이다."""
+    """`{code: market}` — KOSPI+KOSDAQ 전수 + 매매 대상 ETF. 선별하지 않는 것이 요점이다."""
     pop = {}
     for market in ('KOSPI', 'KOSDAQ'):
-        rows = naver_api.stock_list('marketValue', market, 3000) or []
+        rows = naver_api.stock_list('marketValue', market, 3000,
+                                    max_pages=LIST_MAX_PAGES) or []
         for r in rows:
             pop.setdefault(r['code'], market)
         print(f'[daily-bars] {market} {len(rows)}종목')
+    # 목록 뒤에 더한다 — setdefault가 아니라 update인 이유는 없다(코드가 겹치지
+    # 않는다). 겹치면 시장 표기가 ETF 쪽으로 통일되는 편이 안전하다.
+    pop.update(ETF_CODES)
+    print(f'[daily-bars] ETF {len(ETF_CODES)}종목 (매매 대상만)')
     return pop
 
 

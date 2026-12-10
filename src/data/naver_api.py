@@ -91,7 +91,8 @@ def _signed_rate(item):
     return rate
 
 
-def stock_list(kind, market, limit, *, stock_only=True, policy=net.BULK):
+def stock_list(kind, market, limit, *, stock_only=True, policy=net.BULK,
+               max_pages=None):
     """순위 목록. kind: 'marketValue'(시총) | 'quantTop'(거래량). market: 'KOSPI' | 'KOSDAQ'.
 
     stock_only: ETF·ETN을 뺀다. 시총 목록은 옛 sise_market_sum과 달리 ETF가 섞여
@@ -99,9 +100,17 @@ def stock_list(kind, market, limit, *, stock_only=True, policy=net.BULK):
 
     행: code, name, price, change_rate(%, 부호 있음), volume(주), amount(원),
         market_cap(억원). 한 페이지라도 실패하면 None — 부분 목록을 전체처럼 쓰지 않는다.
+
+    max_pages: 페이지 상한. 기본값 `_MAX_LIST_PAGES`(10)는 100행×10 = **1,000행**에서
+        목록을 자른다. 그래서 `limit`을 3000으로 줘도 KOSPI는 raw 1,000행에서 멈추고
+        `stock_only` 필터를 지나면 575종목만 남는다(전수는 908). 2026-12-09에 그
+        절단을 실측했다 — 전수에는 KOSPI 25페이지·KOSDAQ 19페이지가 필요하다.
+        **기본값을 올리지 않는 이유**는 이 함수를 심 유니버스가 쓰기 때문이다
+        (`market_cap_universe` · `run_eod_sims` · `trade_engine`). 전수가 필요한
+        수집 경로만 명시적으로 올린다.
     """
     rows, seen = [], set()
-    for page in range(1, _MAX_LIST_PAGES + 1):
+    for page in range(1, (max_pages or _MAX_LIST_PAGES) + 1):
         d = _json(f'{_BASE}/api/stocks/{kind}/{market}?page={page}&pageSize={_PAGE_SIZE}',
                   policy=policy, target='naver')
         batch = d.get('stocks') if isinstance(d, dict) else None

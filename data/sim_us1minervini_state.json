@@ -8,7 +8,7 @@
       "quantity": 69,
       "avg_price": 55.01,
       "entry_date": "2026-12-10",
-      "peak_price": 55.01,
+      "peak_price": 55.345,
       "is_scaled_out": false
     },
     "SHOP": {
@@ -16,11 +16,11 @@
       "quantity": 24,
       "avg_price": 154.31,
       "entry_date": "2026-12-10",
-      "peak_price": 154.31,
+      "peak_price": 154.492,
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20000,
+  "peak_nav": 20027.483,
   "total_fees": 3.79569,
   "history": [
     20000
@@ -29,35 +29,35 @@
   "cooldown_codes": {},
   "raw_stats": {
     "cash": 12500.869999999999,
-    "total_asset": 19979.989999999998,
-    "profit_rate": -0.10005000000001017,
+    "total_asset": 20027.483,
+    "profit_rate": 0.13741500000000087,
     "holdings_count": 2,
     "win_rate": 0,
     "profit_factor": 1.0,
-    "mdd": 0.10005000000001017,
+    "mdd": 0.0,
     "turnover": 0.3749565,
     "frequency": 2.0,
     "total_fees": 3.79569,
     "current_prices": {
-      "BTSG": 67.76,
-      "SHOP": 154.31,
-      "TOST": 34.395,
-      "BBIO": 89.74,
-      "U": 54.72,
-      "GKOS": 264.005,
-      "NDAQ": 115.835,
-      "LYV": 193.82,
-      "FAST": 52.92,
-      "PLTR": 189.59,
-      "CPAY": 458.12,
-      "OMC": 93.7,
-      "BTSGU": 223.49
+      "TOST": 34.256,
+      "LYV": 194.03,
+      "PLTR": 189.52,
+      "FAST": 52.945,
+      "BTSGU": 223.49,
+      "CPAY": 457.337,
+      "OMC": 93.625,
+      "SHOP": 154.492,
+      "NDAQ": 115.95,
+      "U": 55.345,
+      "GKOS": 261.1,
+      "BTSG": 67.51,
+      "BBIO": 89.017
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
-    "MDD": 99.69984999999997,
+    "MDD": 100.0,
     "거래빈도": 10.0,
     "자본회전율": 0.749913
   }

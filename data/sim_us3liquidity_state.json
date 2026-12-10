@@ -8,7 +8,7 @@
       "quantity": 28,
       "avg_price": 131.49,
       "entry_date": "2026-12-10",
-      "peak_price": 131.82,
+      "peak_price": 132.32,
       "is_scaled_out": false
     },
     "MU": {
@@ -16,7 +16,7 @@
       "quantity": 5,
       "avg_price": 748.19,
       "entry_date": "2026-12-10",
-      "peak_price": 751.74,
+      "peak_price": 764.86,
       "is_scaled_out": false
     },
     "AMD": {
@@ -24,7 +24,7 @@
       "quantity": 8,
       "avg_price": 435.535,
       "entry_date": "2026-12-10",
-      "peak_price": 435.535,
+      "peak_price": 439.0,
       "is_scaled_out": false
     },
     "AAPL": {
@@ -32,7 +32,7 @@
       "quantity": 10,
       "avg_price": 349.56,
       "entry_date": "2026-12-10",
-      "peak_price": 350.41,
+      "peak_price": 350.87,
       "is_scaled_out": false
     },
     "MSFT": {
@@ -40,11 +40,11 @@
       "quantity": 8,
       "avg_price": 456.17,
       "entry_date": "2026-12-10",
-      "peak_price": 460.314,
+      "peak_price": 460.78,
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20052.761999999995,
+  "peak_nav": 20184.289999999994,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -57,8 +57,8 @@
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 20052.761999999995,
-    "profit_rate": 0.26380999999997584,
+    "total_asset": 20184.289999999994,
+    "profit_rate": 0.9214499999999679,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
@@ -67,26 +67,26 @@
     "frequency": 5.0,
     "total_fees": 18.05191,
     "current_prices": {
-      "NVDA": 131.82,
-      "MSFT": 460.314,
-      "AMD": 433.55,
-      "TSLA": 351.17,
-      "PANW": 456.13,
-      "CRWV": 45.498,
-      "MRVL": 153.856,
-      "TSM": 335.73,
-      "AVGO": 334.12,
-      "AAPL": 350.41,
-      "LLY": 1400.87,
-      "INTC": 56.211,
-      "AMZN": 255.915,
-      "GOOGL": 280.04,
-      "META": 660.765,
-      "GOOG": 276.3,
-      "NBIS": 95.838,
-      "DELL": 348.56,
-      "MU": 751.74,
-      "SNDK": 93.71
+      "PANW": 457.06,
+      "MSFT": 460.78,
+      "NBIS": 98.45,
+      "INTC": 56.5,
+      "AVGO": 340.79,
+      "DELL": 353.86,
+      "AAPL": 350.87,
+      "CRWV": 46.36,
+      "SNDK": 94.75,
+      "MRVL": 155.353,
+      "LLY": 1404.035,
+      "META": 664.42,
+      "TSM": 338.04,
+      "GOOGL": 280.93,
+      "MU": 764.86,
+      "AMZN": 257.06,
+      "NVDA": 132.32,
+      "TSLA": 354.261,
+      "AMD": 439.0,
+      "GOOG": 276.94
     }
   },
   "normalized_stats": {

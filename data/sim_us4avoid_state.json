@@ -24,7 +24,7 @@
       "quantity": 2,
       "avg_price": 152.77,
       "entry_date": "2026-12-10",
-      "peak_price": 152.77,
+      "peak_price": 153.935,
       "is_scaled_out": false
     },
     "ADI": {
@@ -40,7 +40,7 @@
       "quantity": 1,
       "avg_price": 188.58,
       "entry_date": "2026-12-10",
-      "peak_price": 188.58,
+      "peak_price": 190.78,
       "is_scaled_out": false
     },
     "TMUS": {
@@ -72,7 +72,7 @@
       "quantity": 2,
       "avg_price": 154.385,
       "entry_date": "2026-12-10",
-      "peak_price": 154.385,
+      "peak_price": 155.44,
       "is_scaled_out": false
     },
     "AMT": {
@@ -88,7 +88,7 @@
       "quantity": 1,
       "avg_price": 178.7,
       "entry_date": "2026-12-10",
-      "peak_price": 178.7,
+      "peak_price": 179.015,
       "is_scaled_out": false
     },
     "ABBV": {
@@ -128,7 +128,7 @@
       "quantity": 4,
       "avg_price": 83.5,
       "entry_date": "2026-12-10",
-      "peak_price": 83.5,
+      "peak_price": 83.53,
       "is_scaled_out": false
     },
     "DELL": {
@@ -152,7 +152,7 @@
       "quantity": 4,
       "avg_price": 93.31,
       "entry_date": "2026-12-10",
-      "peak_price": 93.31,
+      "peak_price": 93.485,
       "is_scaled_out": false
     },
     "WM": {
@@ -160,7 +160,7 @@
       "quantity": 1,
       "avg_price": 242.23,
       "entry_date": "2026-12-10",
-      "peak_price": 242.23,
+      "peak_price": 244.105,
       "is_scaled_out": false
     },
     "NFLX": {
@@ -168,7 +168,7 @@
       "quantity": 8,
       "avg_price": 59.516,
       "entry_date": "2026-12-10",
-      "peak_price": 59.516,
+      "peak_price": 60.39,
       "is_scaled_out": false
     },
     "CMCSA": {
@@ -200,7 +200,7 @@
       "quantity": 3,
       "avg_price": 188.17,
       "entry_date": "2026-12-10",
-      "peak_price": 188.17,
+      "peak_price": 189.35,
       "is_scaled_out": false
     },
     "GLW": {
@@ -216,7 +216,7 @@
       "quantity": 1,
       "avg_price": 314.585,
       "entry_date": "2026-12-10",
-      "peak_price": 314.585,
+      "peak_price": 314.845,
       "is_scaled_out": false
     },
     "MU": {
@@ -224,7 +224,7 @@
       "quantity": 1,
       "avg_price": 746.44,
       "entry_date": "2026-12-10",
-      "peak_price": 746.44,
+      "peak_price": 751.26,
       "is_scaled_out": false
     },
     "SPCX": {
@@ -232,7 +232,7 @@
       "quantity": 10,
       "avg_price": 139.596,
       "entry_date": "2026-12-10",
-      "peak_price": 139.596,
+      "peak_price": 141.59,
       "is_scaled_out": false
     },
     "SNOW": {
@@ -240,7 +240,7 @@
       "quantity": 1,
       "avg_price": 295.815,
       "entry_date": "2026-12-10",
-      "peak_price": 295.815,
+      "peak_price": 296.97,
       "is_scaled_out": false
     },
     "MRNA": {
@@ -248,7 +248,7 @@
       "quantity": 1,
       "avg_price": 249.26,
       "entry_date": "2026-12-10",
-      "peak_price": 249.26,
+      "peak_price": 249.44,
       "is_scaled_out": false
     },
     "CB": {
@@ -256,7 +256,7 @@
       "quantity": 1,
       "avg_price": 370.0,
       "entry_date": "2026-12-10",
-      "peak_price": 370.0,
+      "peak_price": 370.755,
       "is_scaled_out": false
     },
     "CRM": {
@@ -264,7 +264,7 @@
       "quantity": 2,
       "avg_price": 172.235,
       "entry_date": "2026-12-10",
-      "peak_price": 172.235,
+      "peak_price": 173.405,
       "is_scaled_out": false
     },
     "MDLZ": {
@@ -272,7 +272,7 @@
       "quantity": 4,
       "avg_price": 65.915,
       "entry_date": "2026-12-10",
-      "peak_price": 65.915,
+      "peak_price": 66.1,
       "is_scaled_out": false
     },
     "DIS": {
@@ -288,7 +288,7 @@
       "quantity": 3,
       "avg_price": 186.56,
       "entry_date": "2026-12-10",
-      "peak_price": 186.56,
+      "peak_price": 187.52,
       "is_scaled_out": false
     },
     "AVGO": {
@@ -296,7 +296,7 @@
       "quantity": 3,
       "avg_price": 330.305,
       "entry_date": "2026-12-10",
-      "peak_price": 330.305,
+      "peak_price": 334.14,
       "is_scaled_out": false
     },
     "LRCX": {
@@ -320,11 +320,11 @@
       "quantity": 1,
       "avg_price": 670.97,
       "entry_date": "2026-12-10",
-      "peak_price": 670.97,
+      "peak_price": 672.575,
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20000.000000000004,
+  "peak_nav": 20039.779999999988,
   "total_fees": 16.112849999999998,
   "history": [
     20000
@@ -334,102 +334,62 @@
   "rebalance_month": "202612",
   "raw_stats": {
     "cash": 3887.1469999999917,
-    "total_asset": 19999.99999999999,
-    "profit_rate": -5.456968210637569e-14,
+    "total_asset": 20039.779999999988,
+    "profit_rate": 0.19889999999993963,
     "holdings_count": 40,
     "win_rate": 0,
     "profit_factor": 1.0,
-    "mdd": 7.275957614183425e-14,
+    "mdd": 0.0,
     "turnover": 0.8056424999999999,
     "frequency": 40.0,
     "total_fees": 16.112849999999998,
     "current_prices": {
-      "ADBE": 199.622,
-      "UBER": 61.1,
-      "ABBV": 290.905,
-      "MA": 670.97,
-      "COF": 172.56,
-      "CRM": 172.235,
-      "FTNT": 178.7,
-      "HCA": 473.49,
-      "ABNB": 188.58,
-      "AAPL": 349.53,
-      "TMUS": 161.57,
-      "NFLX": 59.516,
-      "SCHW": 93.31,
-      "PLTR": 188.17,
-      "CB": 370.0,
-      "MMM": 190.455,
-      "BKNG": 154.385,
-      "SPGI": 471.35,
-      "MDLZ": 65.915,
-      "CVX": 213.08,
-      "MU": 746.44,
-      "COP": 137.17,
-      "MPC": 363.105,
-      "ADI": 340.15,
-      "GEV": 723.83,
-      "WFC": 78.58,
-      "SHOP": 152.77,
-      "SPCX": 139.596,
-      "APP": 433.53,
-      "TJX": 135.75,
-      "PM": 186.56,
-      "SNDK": 93.35,
-      "WM": 242.23,
-      "UNH": 358.495,
-      "V": 436.12,
-      "SBUX": 106.71,
-      "MRK": 141.69,
-      "NEM": 113.145,
-      "WMB": 73.29,
-      "AXP": 308.1,
-      "EMR": 159.12,
-      "EQIX": 1019.9,
-      "CSCO": 119.715,
-      "CAT": 552.06,
-      "STX": 534.82,
-      "NVDA": 131.2,
-      "MRNA": 249.26,
-      "MCO": 493.098,
-      "AMT": 190.48,
-      "CSX": 49.18,
-      "LMT": 619.085,
-      "SHW": 351.992,
-      "CME": 322.57,
-      "TXN": 280.365,
-      "AMD": 434.12,
-      "VLO": 346.515,
-      "PSX": 248.559,
-      "GLW": 107.057,
-      "MDT": 92.2,
-      "DIS": 132.57,
-      "ORCL": 100.585,
-      "WDC": 314.585,
-      "BA": 160.025,
-      "DELL": 352.43,
-      "GE": 343.105,
-      "AVGO": 330.305,
-      "SNOW": 295.815,
-      "MAR": 420.34,
-      "BAC": 45.89,
-      "LRCX": 188.301,
-      "ANET": 195.0,
-      "ACN": 241.268,
-      "MSFT": 457.36,
-      "KLAC": 141.301,
-      "CVS": 83.5,
-      "CRWD": 247.095,
-      "CMCSA": 26.98,
-      "INTC": 56.495,
-      "MCD": 281.78,
-      "REGN": 1052.61
+      "ABBV": 290.149,
+      "AMT": 190.09,
+      "ADI": 336.855,
+      "SHOP": 153.935,
+      "GLW": 106.58,
+      "CVS": 83.53,
+      "CMCSA": 26.97,
+      "CVX": 212.38,
+      "PSX": 247.7,
+      "MA": 672.575,
+      "NEM": 112.16,
+      "MCD": 281.235,
+      "TMUS": 160.91,
+      "MU": 751.26,
+      "WDC": 314.845,
+      "UNH": 357.755,
+      "WM": 244.105,
+      "PM": 187.52,
+      "DIS": 132.5,
+      "MDT": 91.735,
+      "ANET": 194.775,
+      "SPCX": 141.59,
+      "CSX": 49.11,
+      "AVGO": 334.14,
+      "SNOW": 296.97,
+      "MRNA": 249.44,
+      "LRCX": 187.73,
+      "NFLX": 60.39,
+      "CB": 370.755,
+      "CRM": 173.405,
+      "SCHW": 93.485,
+      "FTNT": 179.015,
+      "COF": 172.245,
+      "ABNB": 190.78,
+      "DELL": 348.69,
+      "PLTR": 189.35,
+      "BKNG": 155.44,
+      "COP": 136.78,
+      "TXN": 277.72,
+      "MDLZ": 66.1
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
-    "MDD": 99.99999999999979,
+    "MDD": 100.0,
     "거래빈도": 100,
     "자본회전율": 1.6112849999999999
   }

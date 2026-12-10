@@ -1,7 +1,7 @@
 {
   "initial_cash": 20000,
-  "cash": 16204.31,
-  "invested": 3795.69,
+  "cash": 12500.869999999999,
+  "invested": 7499.13,
   "portfolio": {
     "U": {
       "name": "Unity Software Inc. Common Stock",
@@ -9,6 +9,14 @@
       "avg_price": 55.01,
       "entry_date": "2026-12-10",
       "peak_price": 55.01,
+      "is_scaled_out": false
+    },
+    "SHOP": {
+      "name": "Shopify Inc. Class A Subordinate Voting Shares",
+      "quantity": 24,
+      "avg_price": 154.31,
+      "entry_date": "2026-12-10",
+      "peak_price": 154.31,
       "is_scaled_out": false
     }
   },
@@ -20,37 +28,37 @@
   "daily_trades": [],
   "cooldown_codes": {},
   "raw_stats": {
-    "cash": 16204.31,
-    "total_asset": 20000.0,
-    "profit_rate": 0.0,
-    "holdings_count": 1,
+    "cash": 12500.869999999999,
+    "total_asset": 19979.989999999998,
+    "profit_rate": -0.10005000000001017,
+    "holdings_count": 2,
     "win_rate": 0,
     "profit_factor": 1.0,
-    "mdd": 0.0,
-    "turnover": 0.1897845,
-    "frequency": 1.0,
+    "mdd": 0.10005000000001017,
+    "turnover": 0.3749565,
+    "frequency": 2.0,
     "total_fees": 3.79569,
     "current_prices": {
-      "FAST": 52.915,
-      "U": 55.01,
-      "BTSG": 67.02,
-      "BTSGU": 223.49,
-      "BBIO": 89.25,
-      "GKOS": 266.785,
-      "NDAQ": 115.22,
-      "OMC": 93.34,
-      "TOST": 34.315,
-      "SHOP": 152.64,
-      "PLTR": 188.14,
-      "LYV": 192.69,
-      "CPAY": 460.07
+      "BTSG": 67.76,
+      "SHOP": 154.31,
+      "TOST": 34.395,
+      "BBIO": 89.74,
+      "U": 54.72,
+      "GKOS": 264.005,
+      "NDAQ": 115.835,
+      "LYV": 193.82,
+      "FAST": 52.92,
+      "PLTR": 189.59,
+      "CPAY": 458.12,
+      "OMC": 93.7,
+      "BTSGU": 223.49
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
-    "MDD": 100.0,
-    "거래빈도": 5.0,
-    "자본회전율": 0.379569
+    "MDD": 99.69984999999997,
+    "거래빈도": 10.0,
+    "자본회전율": 0.749913
   }
 }

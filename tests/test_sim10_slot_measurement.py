@@ -36,7 +36,7 @@ from src.strategy.simulators.sim10_orchestrator import Sim10OrchestratorSimulato
 # 6단계 확정 상태 → 슬롯. 라벨 규칙의 정본은 sim0_libero.regime6_label이고
 # test_sim10_regime_gate.py가 그 픽스처를 직접 검증한다.
 _BASE6 = {
-    'BEAR': {'level': -1, 'vol10': 1.0},          # → 눌림목
+    'BEAR': {'level': -1, 'vol10': 1.0},          # → 하락계 단타(bear_daytrade)
     'WEAK_SIDEWAYS': {'level': 0, 'vol10': 0.5},  # → 현금
     'BULL': {'level': 1, 'vol10': 1.0},           # → 단타
 }
@@ -65,7 +65,6 @@ def _run(sim, at, orders=None, prices=None):
     """하위 전략 결정을 고정한 채 run(). 시계도 고정한다."""
     with mock.patch.object(sim10_orchestrator, 'get_kst_now', return_value=at), \
          mock.patch.object(sim10_orchestrator, 'decide_bull_daytrade', return_value=orders or []), \
-         mock.patch.object(sim10_orchestrator, 'decide_sideways', return_value=orders or []), \
          mock.patch.object(sim10_orchestrator, 'decide_bear_cash', return_value=orders or []):
         sim.run([], current_prices=prices or {})
 
@@ -154,18 +153,23 @@ def _sell(code='005930', price=1100):
 
 
 def test_교차_청산은_진입_슬롯_칸에_쌓인다():
-    """회귀: 눌림목이 산 종목을 단타 규칙이 청산한 −38,917원이 단타 성적표에 있었다."""
+    """회귀: 눌림목이 산 종목을 단타 규칙이 청산한 −38,917원이 단타 성적표에 있었다.
+
+    2026-12-10에 하락계가 눌림목→단타로 바뀌어 **전략 자체는 같아졌지만**, 슬롯
+    이름이 다르므로 귀속은 여전히 비대각으로 가야 한다 — 국면별 성과를 가르는
+    축이 이 이름 하나다.
+    """
     with tempfile.TemporaryDirectory() as d:
-        sim = _sim(d, r6='BEAR')                        # 눌림목 슬롯
+        sim = _sim(d, r6='BEAR')                        # 하락계 단타 슬롯
         _run(sim, _at((9, 1), '2026-12-07'), orders=_buy(), prices={'005930': 1000})
-        assert sim.state['portfolio']['005930']['entry_slot'] == 'sideways'
+        assert sim.state['portfolio']['005930']['entry_slot'] == 'bear_daytrade'
         _set_r6(d, 'BULL')                              # 단타 슬롯으로 전환
         _run(sim, _at((9, 1), '2026-12-08'), orders=_sell(), prices={'005930': 1100})
         mat = sim.state['slot_pnl']
-        assert 'sideways->daytrade' in mat, mat
+        assert 'bear_daytrade->daytrade' in mat, mat
         assert 'daytrade->daytrade' not in mat
-        assert mat['sideways->daytrade']['amount'] > 0
-        assert mat['sideways->daytrade']['count'] == 1
+        assert mat['bear_daytrade->daytrade']['amount'] > 0
+        assert mat['bear_daytrade->daytrade']['count'] == 1
 
 
 def test_같은_슬롯_청산은_비대각에_들어가지_않는다():
@@ -173,7 +177,7 @@ def test_같은_슬롯_청산은_비대각에_들어가지_않는다():
         sim = _sim(d, r6='BEAR')
         _run(sim, _at((9, 1), '2026-12-07'), orders=_buy(), prices={'005930': 1000})
         _run(sim, _at((9, 1), '2026-12-08'), orders=_sell(), prices={'005930': 1100})
-        assert list(sim.state['slot_pnl']) == ['sideways->sideways']
+        assert list(sim.state['slot_pnl']) == ['bear_daytrade->bear_daytrade']
         assert sim.state['regime_log'][-1]['realized_crossed'] == 0
         assert sim.state['regime_log'][-1]['realized'] > 0
 
@@ -204,7 +208,7 @@ def test_창_밖_재고는_모른다로_남는다():
         assert sim.state['portfolio']['000660']['entry_slot'] is None
         _run(sim, _at((9, 1), '2026-12-08'),
              orders=_sell('000660', 1100), prices={'000660': 1100})
-        assert 'unknown->sideways' in sim.state['slot_pnl']
+        assert 'unknown->bear_daytrade' in sim.state['slot_pnl']
 
 
 def test_귀속_합이_원장과_맞는다():

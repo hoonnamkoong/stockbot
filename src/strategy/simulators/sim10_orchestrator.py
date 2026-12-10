@@ -4,7 +4,6 @@ from ..regime_state import read_regime, read_regime6_confirmed, to_regime3
 from .base_simulator import (BaseSimulator, get_kst_now, log_funnel,
                              DEFAULT_INITIAL_CASH)
 from .sim4_bull_daytrading import decide_bull_daytrade
-from .sim5_sideways_swing import decide_sideways, entry_allowed
 
 
 def decide_bear_cash(view, current_prices):
@@ -27,13 +26,30 @@ class Sim10OrchestratorSimulator(BaseSimulator):
 
     라우팅 축은 **전일 확정 6단계 하나**다(2026-11-24 사용자 결정 A안):
 
-        상승·매우상승 → Sim4-1(단타)
-        하락·매우하락 → Sim5(눌림목)        ← 심5 진입 게이트가 열리는 국면
-        약한횡보·강한횡보 → 현금 대기
+        상승·매우상승 → Sim4-1(단타)        slot='daytrade'
+        하락·매우하락 → Sim4-1(단타)        slot='bear_daytrade'
+        약한횡보·강한횡보 → 현금 대기        slot='cash'
+
+    **하락계도 단타다(2026-12-10 사용자 결정).** 전에는 Sim5(눌림목)였다. 측정창
+    2026-08-14~12-10에서 진입일 국면별로 자본 300만원당 일일 기여를 재니 하락계
+    40거래일에서 눌림목이 **+2.6bp/일**, 단타가 **+12.4bp/일**(83건)이었다. 이유는
+    한 줄이다 — **급등 종목의 다음날 수익이 상승계 +0.17%·하락계 +0.30%인데 횡보계만
+    −0.64%**다(상위10 대 나머지 −0.54%p, t=−2.00). 단타는 추세가 있으면 방향을
+    가리지 않고 벌고 횡보에서만 잃는다. ⚠ 일별 클러스터 t는 |t|<2.78로 전부 "못
+    봤다"이고, 부호와 표본 크기(40일·83건, 가장 큼)로 고른 결정이다.
+
+    **슬롯 이름을 둘로 두는 이유.** 전략은 같지만 `regime_log.slot`과 `slot_pnl`이
+    국면별 성과를 가르는 **유일한 축**이다. 한 이름으로 합치면 "상승계에서 번 것"과
+    "하락계에서 번 것"을 사후에 분리할 수 없고, 이 결정을 되돌릴 근거도 못 만든다.
+
+    부수 효과로 상승계↔하락계 전환이 **전략 전환이 아니게 된다** — 전 슬롯이 산
+    재고를 다음 슬롯의 다른 규칙이 청산하는 경계 재고 문제가 그 경계에서 사라진다
+    (2026-12-08 실측에서 갭 108.5bp 중 114.8bp가 경계 재고였다).
 
     자체 종목 선정을 하지 않는다. 300만원 독립 운용.
 
-    **왜 한 축인가.** 2026-11-24까지는 슬롯을 **오늘의 3단계**로 골랐다. 그런데
+    **왜 한 축인가.** 2026-11-24까지는 슬롯을 **오늘의 3단계**로 골랐다. 아래는
+    그때 고친 결함의 이력이다(지금은 눌림목 슬롯 자체가 없다). 그런데
     SIDEWAYS 슬롯이 부르는 `decide_sideways`의 진입 게이트는 전일 확정 6단계가
     하락·매우하락일 때만 열리고(심5 `ALLOWED_REGIMES6`), 그 6단계는 3단계로
     BEAR다 — 그리고 3단계 BEAR는 현금 슬롯이었다. 전략이 든 슬롯과 그 전략이
@@ -86,35 +102,32 @@ class Sim10OrchestratorSimulator(BaseSimulator):
     def get_universe(self):
         """슬롯 연동 유니버스. **run()과 같은 축(전일 확정 6단계)으로 고른다.**
 
-        상승계 = 등락률 상위 30(단타), 하락계 = 시총 상위 100(눌림목 — 심5와
-        같은 중립 풀), 횡보계 = 빈 목록(현금 대기).
+        상승계·하락계 = 등락률 상위 30(단타), 횡보계 = 빈 목록(현금 대기).
 
-        축을 반드시 run()과 맞춰야 한다. 3단계로 고르면 하락계(=3단계 BEAR)에서
-        빈 목록이 나오는데, 호출부는 `if not own_universe: return candidates`라
-        **빈 목록이 '후보 없음'이 아니라 '파이프라인(버즈) 후보로 폴백'**이다.
-        그러면 눌림목이 버즈 풀을 먹는다 — 거기엔 "박스권 저점"이 한 종목도
-        없다(2026-08-14 실측: 저점에 가장 가까운 종목조차 저점 대비 +24%,
-        기준은 +3%). 라우팅만 고치고 여기를 두면 수정이 무효가 된다.
+        **입력이 슬롯을 따라와야 한다.** 2026-12-10에 하락계를 눌림목에서 단타로
+        바꾸면서 여기도 시총 상위 100 → 등락률 상위 30으로 옮겼다. 전략만 바꾸고
+        풀을 두면 "등락률 상위 30을 사는 전략"에 중립 풀을 먹이는 꼴이고, 그러면
+        하락계 +12.4bp/일을 만든 그 전략이 아니다(심4-1 standalone이 쓰는 풀과
+        같아야 재현된다).
+
+        축을 반드시 run()과 맞춰야 한다. 어긋나면 빈 목록이 나오는데, 호출부는
+        `if not own_universe: return candidates`라 **빈 목록이 '후보 없음'이 아니라
+        '파이프라인(버즈) 후보로 폴백'**이다. 그러면 슬롯이 엉뚱한 풀을 먹는다.
 
         횡보계의 빈 목록도 같은 이유로 파이프라인 후보로 폴백되지만, 현금 슬롯은
         후보를 보지 않으므로 무해하다. 판정 불가·조회 실패는 None이다.
         """
         regime6 = read_regime6_confirmed(self.data_dir)
-        if regime6 is None:
+        route3 = to_regime3(regime6)
+        if route3 is None:
             return None
-        if to_regime3(regime6) == "BULL":
-            try:
-                from src.trade.kis_data_provider import KISDataProvider
-                return KISDataProvider().get_fluctuation_rank(market='0001', sort='0', limit=30)
-            except Exception:
-                return None
-        if entry_allowed(regime6):
-            try:
-                from src.data.market_cap_universe import fetch_top100
-                return fetch_top100(limit=100)
-            except Exception:
-                return None
-        return []
+        if route3 == "SIDEWAYS":
+            return []
+        try:
+            from src.trade.kis_data_provider import KISDataProvider
+            return KISDataProvider().get_fluctuation_rank(market='0001', sort='0', limit=30)
+        except Exception:
+            return None
 
     def _stamp_entry_slots(self, slot, before):
         """새로 생긴 포지션에 **진입 슬롯**을 박는다.
@@ -236,8 +249,12 @@ class Sim10OrchestratorSimulator(BaseSimulator):
         # 라우팅 축. 전일 확정값이라 심5·Sim14와 같고 룩어헤드가 없다. 장중
         # `regime6`는 안 본다(10시 이후 오늘 판정이 섞여 백테스트와 다른 게이트가 된다).
         regime6 = read_regime6_confirmed(self.data_dir)
+        # **3단계 변환 실패도 판단 불가다.** 2026-12-10 분기를 뒤집으면서 생긴
+        # 함정: 전에는 `else`가 현금(청산)이라 모르는 라벨이 와도 안전한 쪽으로
+        # 떨어졌는데, 이제 `else`가 단타(매수)다. 모르는 라벨로 **사게 된다**.
+        route3 = to_regime3(regime6)
         self.update_peak_prices(current_prices)
-        if regime is None or regime6 is None:
+        if regime is None or regime6 is None or route3 is None:
             # 판단 불가 — 하위 전략을 돌리지 않고 다음 사이클을 기다린다.
             # 귀속 태그(active_regime·active_slot)도 덮어쓰지 않는다: 지어낸
             # 국면에 손익이 붙는다.
@@ -253,19 +270,11 @@ class Sim10OrchestratorSimulator(BaseSimulator):
         self.state["active_regime"] = regime
         self.state["active_bull_score"] = round(bull_score, 1)
 
-        if to_regime3(regime6) == "BULL":
-            slot = "daytrade"
-            orders = decide_bull_daytrade(self._view(current_prices), candidates,
-                                          current_prices, funnel)
-        elif entry_allowed(regime6):
-            # **이 분기 조건이 곧 심5의 진입 게이트다.** 그래서 allow_entry는 여기서
-            # 항상 True다 — 눌림목을 '살 수 없는 상태'로 돌리는 경우가 없어진다.
-            # 소유자는 심5(ALLOWED_REGIMES6)이고, 심5가 허용 집합을 바꾸면 이
-            # 라우팅이 따라 움직인다. 청산은 국면과 무관하게 항상 나간다.
-            slot = "sideways"
-            orders = decide_sideways(self._view(current_prices), candidates, current_prices,
-                                     funnel, allow_entry=True)
-        else:  # 횡보계: 현금 대기 — 신규 진입 없음, 보유분 전량 청산(10-01 결정을 이 축으로)
+        if route3 == "SIDEWAYS":
+            # 횡보계: 현금 대기 — 신규 진입 없음, 보유분 전량 청산(10-01 결정을 이 축으로).
+            # 2026-12-10 재측정에서도 유지: 그 22일에 9개 심 전부 음수였고 시장이
+            # −1.62%라 현금이 가장 좋았다. 유일하게 양수가 아닌 칸(급락 5분위 1일
+            # 보유 +0.154%)조차 왕복 비용 0.21%에 미달한다.
             slot = "cash"
             orders = decide_bear_cash(self._view(current_prices), current_prices)
             # 현금 대기는 **안 산 이유**다. 비워 두면 log_funnel이
@@ -274,6 +283,12 @@ class Sim10OrchestratorSimulator(BaseSimulator):
             for s in candidates or []:
                 if (s or {}).get('code'):
                     funnel.append({'code': s['code'], 'reason': 'cash_regime'})
+        else:
+            # 상승계·하락계 모두 단타. 전략은 하나고 **슬롯 이름만 가른다** —
+            # 국면별 귀속(regime_log.slot·slot_pnl)이 이 이름 하나에 걸려 있다.
+            slot = "daytrade" if route3 == "BULL" else "bear_daytrade"
+            orders = decide_bull_daytrade(self._view(current_prices), candidates,
+                                          current_prices, funnel)
         # 원장 귀속 태그는 이 값을 읽는다(program_trader._resolve_active_tag).
         self.state["active_slot"] = slot
 

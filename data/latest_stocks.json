@@ -3,11 +3,11 @@
     "code": "005930",
     "name": "삼성전자",
     "market": "KOSPI",
-    "price": 176500,
+    "price": 176300,
     "recent_posts_count": 800,
-    "unique_posters": 531,
-    "fact_score": 0.1,
-    "total_likes": 2360,
+    "unique_posters": 528,
+    "fact_score": 0.0,
+    "total_likes": 2457,
     "foreign_rate": 45.98,
     "foreign_change": 0.01,
     "inst_net_buy": 31607,
@@ -16,16 +16,16 @@
     "day_high": 179300,
     "day_low": 176200,
     "prev_foreign_rate": 45.97,
-    "posts_summary": "정부 정책 비판과 시장 불안감 표출. 특정 정치인 관련 부정적 언급.",
+    "posts_summary": "정치적 불만 표출 및 정부 정책 비판. 주가 하락에 대한 정치적 책임론 제기.",
     "sentiment": "-8",
     "top_keywords": [],
     "consecutive_days": 24,
     "status": "활성",
-    "change_rate": "-5.56%",
+    "change_rate": "-5.67%",
     "signal": null,
-    "current_price": 176500,
-    "volume": 8258451,
-    "amount": 1466348782900,
+    "current_price": 176300,
+    "volume": 8444170,
+    "amount": 1499113945500,
     "posts": [
       {
         "nid": "433719036",
@@ -83,6 +83,11 @@
         "likes": 14
       },
       {
+        "nid": "433723539",
+        "title": "청와대 앞으로 갑시다!!",
+        "likes": 13
+      },
+      {
         "nid": "433722339",
         "title": "탄핵으로 지지율 5%하락했네 ㅋㅋ",
         "likes": 13
@@ -138,6 +143,11 @@
         "likes": 13
       },
       {
+        "nid": "433723385",
+        "title": "탄핵 역풍 잘보고 있습니다.",
+        "likes": 12
+      },
+      {
         "nid": "433721777",
         "title": "🤣코스피 급등에 불안했다 - 이재명 대통령 -🤣",
         "likes": 12
@@ -163,18 +173,8 @@
         "likes": 12
       },
       {
-        "nid": "433722413",
-        "title": "증시안정기금 ",
-        "likes": 11
-      },
-      {
-        "nid": "433719505",
-        "title": "어제도 공매도 어마어마하네요 이재명 흐뭇해할듯",
-        "likes": 11
-      },
-      {
-        "nid": "433717850",
-        "title": "대한민국",
+        "nid": "433723715",
+        "title": "좌파들아 정치를잘해서 주가가오랐다면서,,,",
         "likes": 11
       }
     ],
@@ -302,8 +302,8 @@
       2142849062400,
       4696463331100
     ],
-    "tick_power": 112.69,
-    "bid_ask_ratio": 0.17846106027005865,
+    "tick_power": 113.4,
+    "bid_ask_ratio": 0.08098646315934409,
     "frgn_fake_ntby_qty": -2804000,
     "orgn_fake_ntby_qty": -93000,
     "sum_fake_ntby_qty": -2897000,
@@ -317,46 +317,46 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 26.89,
-    "pbr": 2.76,
+    "per": 26.86,
+    "pbr": 2.75,
     "eps": 6564,
     "bps": 63997,
     "w52_hgpr": 374500,
     "w52_lwpr": 102700,
-    "mkt_cap": 10318682,
+    "mkt_cap": 10306989,
     "keywords": [
-      "정부 정책",
-      "시장 불안",
-      "정치인"
+      "정치",
+      "정부",
+      "주가"
     ]
   },
   {
     "code": "005935",
     "name": "삼성전자우",
     "market": "KOSPI",
-    "price": 148600,
+    "price": 148300,
     "recent_posts_count": 56,
     "unique_posters": 41,
     "fact_score": 0.0,
-    "total_likes": 84,
+    "total_likes": 90,
     "foreign_rate": 74.87,
     "foreign_change": -0.04,
     "inst_net_buy": -124839,
     "prev_close": 158700,
     "open_price": 150800,
     "day_high": 151700,
-    "day_low": 148500,
+    "day_low": 148300,
     "prev_foreign_rate": 74.91,
     "posts_summary": "미국 CPI 발표 및 금리 인상 관련 리스크 언급. 배당 관련 기대와 우려 공존. 데이터센터 악재 가능성.",
     "sentiment": "-7",
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "추적",
-    "change_rate": "-6.36%",
+    "change_rate": "-6.55%",
     "signal": null,
-    "current_price": 148600,
-    "volume": 2215258,
-    "amount": 331626234500,
+    "current_price": 148300,
+    "volume": 2286743,
+    "amount": 342236817100,
     "posts": [],
     "price_history": [
       {
@@ -482,8 +482,8 @@
       322616483000,
       601273387800
     ],
-    "tick_power": 54.55,
-    "bid_ask_ratio": 0.10775838884918897,
+    "tick_power": 53.63,
+    "bid_ask_ratio": 0.10443705531123744,
     "frgn_fake_ntby_qty": -906000,
     "orgn_fake_ntby_qty": -12000,
     "sum_fake_ntby_qty": -918000,
@@ -503,7 +503,7 @@
     "bps": 0,
     "w52_hgpr": 243500,
     "w52_lwpr": 79500,
-    "mkt_cap": 1192324,
+    "mkt_cap": 1189916,
     "keywords": [
       "CPI",
       "금리",
@@ -517,8 +517,8 @@
     "price": 1173000,
     "recent_posts_count": 800,
     "unique_posters": 507,
-    "fact_score": 0.1,
-    "total_likes": 1943,
+    "fact_score": 0.0,
+    "total_likes": 1930,
     "foreign_rate": 49.29,
     "foreign_change": -0.05,
     "inst_net_buy": 84115,
@@ -527,7 +527,7 @@
     "day_high": 1198000,
     "day_low": 1172000,
     "prev_foreign_rate": 49.34,
-    "posts_summary": "현 정권의 주식 시장 개입 및 부정적 영향에 대한 강한 비판. 특정 정치인 언급.",
+    "posts_summary": "정부 정책 및 특정 정치인에 대한 강한 불신과 비난. 증시 개입 및 개인 투자자 손실에 대한 불만 고조.",
     "sentiment": "-9",
     "top_keywords": [],
     "consecutive_days": 24,
@@ -535,13 +535,13 @@
     "change_rate": "-7.49%",
     "signal": null,
     "current_price": 1173000,
-    "volume": 1442870,
-    "amount": 1707308584500,
+    "volume": 1476621,
+    "amount": 1746912362500,
     "posts": [
       {
         "nid": "433719645",
         "title": "마이너스 난 애들 봐라",
-        "likes": 20
+        "likes": 21
       },
       {
         "nid": "433716362",
@@ -564,11 +564,6 @@
         "likes": 16
       },
       {
-        "nid": "433712936",
-        "title": "더불어 민주당과 이재명 탄핵",
-        "likes": 16
-      },
-      {
         "nid": "433721479",
         "title": "나는 내 주식이 마이너스 되는 것보다",
         "likes": 15
@@ -579,18 +574,8 @@
         "likes": 15
       },
       {
-        "nid": "433713480",
-        "title": "이재명이 한것은 김용범 등용후 레버리지 만들어 .ㅡ전국민 .ㅡ거지만든것 뿐이다 .ㅡ",
-        "likes": 15
-      },
-      {
         "nid": "433720609",
         "title": "집팔아서 주식사세요 찢은합니다 주식내리차 내가언제",
-        "likes": 13
-      },
-      {
-        "nid": "433712117",
-        "title": "더불어민주당과 이재명을 지지한 4050좌파들의 최후",
         "likes": 13
       },
       {
@@ -601,11 +586,6 @@
       {
         "nid": "433715589",
         "title": "민주당이라는 정치세력에는 대한민국 시스템이란 없다. ",
-        "likes": 12
-      },
-      {
-        "nid": "433713011",
-        "title": "현 정권 수장이란 작자가 리딩 해서 주가 거품 만들고 내리니 조정 이라고 웃는 모습이 참 어이가 없더라",
         "likes": 12
       },
       {
@@ -639,21 +619,6 @@
         "likes": 11
       },
       {
-        "nid": "433712655",
-        "title": "우리나라 대통령이 국민들에게 ㅡ한게 뭐있읍니까 .ㅡ삼전닉스 회사를대표한것 밖에 없네요 .ㅡ두회사돈벌어서 주주나 국밐들께 ",
-        "likes": 11
-      },
-      {
-        "nid": "433712610",
-        "title": "이재명과 민주당",
-        "likes": 11
-      },
-      {
-        "nid": "433712512",
-        "title": "독재자 이재명을 당장 끌어내리자",
-        "likes": 11
-      },
-      {
         "nid": "433719919",
         "title": "집팔아서 주식사세요 찢은합니다 주식내리차 내가언제 ",
         "likes": 10
@@ -674,6 +639,11 @@
         "likes": 10
       },
       {
+        "nid": "433723362",
+        "title": "범죄자선택",
+        "likes": 9
+      },
+      {
         "nid": "433720354",
         "title": "연기금포함 주식관련자들 재판~",
         "likes": 9
@@ -687,6 +657,36 @@
         "nid": "433718574",
         "title": "대법원장  탄핵  초유사태발생   대한민국 사망한날",
         "likes": 9
+      },
+      {
+        "nid": "433724005",
+        "title": "외인",
+        "likes": 8
+      },
+      {
+        "nid": "433721749",
+        "title": "하닉 자사주매입을 수십조씩 하는데",
+        "likes": 8
+      },
+      {
+        "nid": "433721711",
+        "title": "재명이한테 선동당했다 하는 분?   🖐🖐🖐",
+        "likes": 8
+      },
+      {
+        "nid": "433721596",
+        "title": "시장논리",
+        "likes": 8
+      },
+      {
+        "nid": "433721116",
+        "title": "이렇게 잃어도",
+        "likes": 8
+      },
+      {
+        "nid": "433719427",
+        "title": "몇개월 동안 정말 대단한 국내 주식시장임을 느낍니다. 아무런 대책없는 정부도 대단",
+        "likes": 8
       }
     ],
     "price_history": [
@@ -813,8 +813,8 @@
       2698019632000,
       4147929947000
     ],
-    "tick_power": 77.45,
-    "bid_ask_ratio": 0.3415483087273407,
+    "tick_power": 77.32,
+    "bid_ask_ratio": 0.1295987815905954,
     "frgn_fake_ntby_qty": -363000,
     "orgn_fake_ntby_qty": 17000,
     "sum_fake_ntby_qty": -346000,
@@ -836,9 +836,9 @@
     "w52_lwpr": 525000,
     "mkt_cap": 8290753,
     "keywords": [
-      "주식 시장",
-      "정부 개입",
-      "정치인"
+      "정부",
+      "증시",
+      "투자자"
     ]
   },
   {
@@ -846,10 +846,10 @@
     "name": "LG씨엔에스",
     "market": "KOSPI",
     "price": 91900,
-    "recent_posts_count": 188,
-    "unique_posters": 88,
+    "recent_posts_count": 189,
+    "unique_posters": 89,
     "fact_score": 0.3,
-    "total_likes": 691,
+    "total_likes": 704,
     "foreign_rate": 6.08,
     "foreign_change": 0.08,
     "inst_net_buy": 349683,
@@ -866,13 +866,13 @@
     "change_rate": "-3.67%",
     "signal": null,
     "current_price": 91900,
-    "volume": 1004376,
-    "amount": 92170046500,
+    "volume": 1019882,
+    "amount": 93595708350,
     "posts": [
       {
         "nid": "433691230",
         "title": "주주여러분 여유를 가지고 성투하세요!!",
-        "likes": 46
+        "likes": 47
       },
       {
         "nid": "433691042",
@@ -1144,8 +1144,8 @@
       244045636800,
       284938435600
     ],
-    "tick_power": 89.79,
-    "bid_ask_ratio": 0.6557977435170418,
+    "tick_power": 88.92,
+    "bid_ask_ratio": 0.1610347238405966,
     "frgn_fake_ntby_qty": -8000,
     "orgn_fake_ntby_qty": -1000,
     "sum_fake_ntby_qty": -9000,
@@ -1176,29 +1176,29 @@
     "code": "009900",
     "name": "명신산업",
     "market": "KOSPI",
-    "price": 6820,
-    "recent_posts_count": 70,
-    "unique_posters": 42,
+    "price": 6860,
+    "recent_posts_count": 68,
+    "unique_posters": 41,
     "fact_score": 0.0,
-    "total_likes": 143,
+    "total_likes": 142,
     "foreign_rate": 6.34,
     "foreign_change": 0.03,
     "inst_net_buy": -6404,
     "prev_close": 6680,
     "open_price": 7180,
     "day_high": 7320,
-    "day_low": 6820,
+    "day_low": 6800,
     "prev_foreign_rate": 6.31,
     "posts_summary": "PBR, PER 등 재무 지표 언급과 함께 명신산업의 핵심 자회사 상장 이슈에 대한 논의가 있음.",
     "sentiment": "1",
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "추적",
-    "change_rate": "+2.10%",
+    "change_rate": "+2.69%",
     "signal": null,
-    "current_price": 6820,
-    "volume": 968108,
-    "amount": 6805443140,
+    "current_price": 6860,
+    "volume": 982437,
+    "amount": 6903289255,
     "posts": [],
     "price_history": [
       {
@@ -1324,8 +1324,8 @@
       1234183450,
       862605420
     ],
-    "tick_power": 58.35,
-    "bid_ask_ratio": 0.11866163051108065,
+    "tick_power": 58.72,
+    "bid_ask_ratio": 0.12527140564523742,
     "frgn_fake_ntby_qty": -331000,
     "orgn_fake_ntby_qty": 0,
     "sum_fake_ntby_qty": -331000,
@@ -1339,13 +1339,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 5.24,
-    "pbr": 0.47,
+    "per": 5.27,
+    "pbr": 0.48,
     "eps": 1302,
     "bps": 14406,
     "w52_hgpr": 14940,
     "w52_lwpr": 5390,
-    "mkt_cap": 3578,
+    "mkt_cap": 3599,
     "keywords": [
       "PBR",
       "PER",
@@ -1356,11 +1356,11 @@
     "code": "126640",
     "name": "화신정공",
     "market": "KOSDAQ",
-    "price": 3580,
-    "recent_posts_count": 103,
-    "unique_posters": 62,
+    "price": 3555,
+    "recent_posts_count": 106,
+    "unique_posters": 63,
     "fact_score": 0.5,
-    "total_likes": 312,
+    "total_likes": 317,
     "foreign_rate": 4.76,
     "foreign_change": -0.28,
     "inst_net_buy": 10494,
@@ -1374,11 +1374,11 @@
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "활성",
-    "change_rate": "+17.76%",
+    "change_rate": "+16.94%",
     "signal": null,
-    "current_price": 3580,
-    "volume": 16070795,
-    "amount": 57846473137,
+    "current_price": 3555,
+    "volume": 16158696,
+    "amount": 58158705351,
     "posts": [
       {
         "nid": "433693441",
@@ -1655,8 +1655,8 @@
       3802528370,
       26230039500
     ],
-    "tick_power": 85.02,
-    "bid_ask_ratio": 0.33547360273838206,
+    "tick_power": 85.06,
+    "bid_ask_ratio": 0.21402492760921565,
     "frgn_fake_ntby_qty": -395000,
     "orgn_fake_ntby_qty": -4000,
     "sum_fake_ntby_qty": -399000,
@@ -1670,13 +1670,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 49.72,
-    "pbr": 1.2,
+    "per": 49.38,
+    "pbr": 1.19,
     "eps": 72,
     "bps": 2991,
     "w52_hgpr": 7880,
     "w52_lwpr": 1245,
-    "mkt_cap": 1255,
+    "mkt_cap": 1246,
     "keywords": [
       "로봇 관련주",
       "저평가",
@@ -1687,11 +1687,11 @@
     "code": "125490",
     "name": "한라캐스트",
     "market": "KOSDAQ",
-    "price": 14950,
-    "recent_posts_count": 73,
-    "unique_posters": 51,
+    "price": 14980,
+    "recent_posts_count": 72,
+    "unique_posters": 50,
     "fact_score": 0.0,
-    "total_likes": 165,
+    "total_likes": 169,
     "foreign_rate": 3.76,
     "foreign_change": 1.31,
     "inst_net_buy": 54429,
@@ -1705,11 +1705,11 @@
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "추적",
-    "change_rate": "+3.10%",
+    "change_rate": "+3.31%",
     "signal": null,
-    "current_price": 14950,
-    "volume": 9700356,
-    "amount": 146551604985,
+    "current_price": 14980,
+    "volume": 9762881,
+    "amount": 147487059640,
     "posts": [],
     "price_history": [
       {
@@ -1835,8 +1835,8 @@
       18523260000,
       226796627220
     ],
-    "tick_power": 86.19,
-    "bid_ask_ratio": 0.18830293016825708,
+    "tick_power": 86.5,
+    "bid_ask_ratio": 0.18790767686904164,
     "frgn_fake_ntby_qty": -209000,
     "orgn_fake_ntby_qty": 8000,
     "sum_fake_ntby_qty": -201000,
@@ -1850,13 +1850,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 127.78,
-    "pbr": 5.17,
+    "per": 128.03,
+    "pbr": 5.18,
     "eps": 117,
     "bps": 2892,
     "w52_hgpr": 25350,
     "w52_lwpr": 6060,
-    "mkt_cap": 5457,
+    "mkt_cap": 5468,
     "keywords": [
       "마그네슘 다이캐스팅",
       "테슬라",
@@ -1867,11 +1867,11 @@
     "code": "041460",
     "name": "한국전자인증",
     "market": "KOSDAQ",
-    "price": 4780,
-    "recent_posts_count": 45,
-    "unique_posters": 36,
+    "price": 4790,
+    "recent_posts_count": 46,
+    "unique_posters": 37,
     "fact_score": 0.0,
-    "total_likes": 103,
+    "total_likes": 105,
     "foreign_rate": 2.48,
     "foreign_change": 0.4,
     "inst_net_buy": 141509,
@@ -1885,11 +1885,11 @@
     "top_keywords": [],
     "consecutive_days": 3,
     "status": "추적",
-    "change_rate": "-7.00%",
+    "change_rate": "-6.81%",
     "signal": null,
-    "current_price": 4780,
-    "volume": 7709149,
-    "amount": 40986952098,
+    "current_price": 4790,
+    "volume": 7743220,
+    "amount": 41149860998,
     "posts": [],
     "price_history": [
       {
@@ -2015,8 +2015,8 @@
       130632678400,
       81579219750
     ],
-    "tick_power": 77.02,
-    "bid_ask_ratio": 0.25441594698254494,
+    "tick_power": 77.09,
+    "bid_ask_ratio": 0.17725317233650265,
     "frgn_fake_ntby_qty": -51000,
     "orgn_fake_ntby_qty": 0,
     "sum_fake_ntby_qty": -51000,
@@ -2030,13 +2030,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 19.43,
+    "per": 19.47,
     "pbr": 1.36,
     "eps": 246,
     "bps": 3523,
     "w52_hgpr": 5790,
     "w52_lwpr": 2805,
-    "mkt_cap": 881,
+    "mkt_cap": 883,
     "keywords": [
       "보안주",
       "해킹",
@@ -2047,11 +2047,11 @@
     "code": "203650",
     "name": "드림시큐리티",
     "market": "KOSDAQ",
-    "price": 3670,
-    "recent_posts_count": 45,
-    "unique_posters": 27,
+    "price": 3680,
+    "recent_posts_count": 46,
+    "unique_posters": 28,
     "fact_score": 0.0,
-    "total_likes": 99,
+    "total_likes": 101,
     "foreign_rate": 3.31,
     "foreign_change": 0.36,
     "inst_net_buy": 1438406,
@@ -2065,11 +2065,11 @@
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "추적",
-    "change_rate": "-0.54%",
+    "change_rate": "-0.27%",
     "signal": null,
-    "current_price": 3670,
-    "volume": 6898903,
-    "amount": 25653363780,
+    "current_price": 3680,
+    "volume": 6945377,
+    "amount": 25824226225,
     "posts": [],
     "price_history": [
       {
@@ -2195,8 +2195,8 @@
       25572588840,
       58957362450
     ],
-    "tick_power": 80.52,
-    "bid_ask_ratio": 1.4599829295515725,
+    "tick_power": 80.6,
+    "bid_ask_ratio": 0.9831897715281357,
     "frgn_fake_ntby_qty": 154000,
     "orgn_fake_ntby_qty": -11000,
     "sum_fake_ntby_qty": 143000,
@@ -2210,13 +2210,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 43.69,
-    "pbr": 2.95,
+    "per": 43.81,
+    "pbr": 2.96,
     "eps": 84,
     "bps": 1244,
     "w52_hgpr": 4810,
     "w52_lwpr": 1400,
-    "mkt_cap": 3733,
+    "mkt_cap": 3743,
     "keywords": [
       "사이버 보안",
       "양자내성암호",
@@ -2227,11 +2227,11 @@
     "code": "950160",
     "name": "코오롱티슈진",
     "market": "KOSDAQ",
-    "price": 11250,
-    "recent_posts_count": 303,
+    "price": 11300,
+    "recent_posts_count": 306,
     "unique_posters": 166,
     "fact_score": 0.2,
-    "total_likes": 706,
+    "total_likes": 713,
     "foreign_rate": 4.02,
     "foreign_change": 1.43,
     "inst_net_buy": 29554,
@@ -2240,16 +2240,16 @@
     "day_high": 13450,
     "day_low": 10990,
     "prev_foreign_rate": 2.59,
-    "posts_summary": "공매도 관련 언급과 주가 변동성에 대한 의견 교환. 임상 재시도 의지에 대한 기대.",
-    "sentiment": "0",
+    "posts_summary": "공매도 척결 및 임상 재시도 의지에 대한 기대감. 주가 반등 가능성에 대한 언급.",
+    "sentiment": "3",
     "top_keywords": [],
     "consecutive_days": 3,
     "status": "활성",
-    "change_rate": "-15.16%",
+    "change_rate": "-14.78%",
     "signal": null,
-    "current_price": 11250,
-    "volume": 6813422,
-    "amount": 81398216295,
+    "current_price": 11300,
+    "volume": 6872466,
+    "amount": 82061252095,
     "posts": [
       {
         "nid": "433693763",
@@ -2377,6 +2377,11 @@
         "likes": 6
       },
       {
+        "nid": "433722948",
+        "title": "다음주는 올라  애네들도 올리기 위해 빼는거야 너무 염려 안해도 돼",
+        "likes": 5
+      },
+      {
         "nid": "433719658",
         "title": "안밀릴려고 버티는거 보니 ",
         "likes": 5
@@ -2394,11 +2399,6 @@
       {
         "nid": "433707840",
         "title": "1000억 자금확보하면 뭐한디",
-        "likes": 5
-      },
-      {
-        "nid": "433707258",
-        "title": "거래정지~~~",
         "likes": 5
       }
     ],
@@ -2526,8 +2526,8 @@
       192124450850,
       158174827200
     ],
-    "tick_power": 62.88,
-    "bid_ask_ratio": 0.10079174450671649,
+    "tick_power": 62.73,
+    "bid_ask_ratio": 0.08696946499957472,
     "frgn_fake_ntby_qty": -330000,
     "orgn_fake_ntby_qty": -28000,
     "sum_fake_ntby_qty": -358000,
@@ -2541,28 +2541,28 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": -25.92,
-    "pbr": 6.13,
+    "per": -26.04,
+    "pbr": 6.16,
     "eps": -434,
     "bps": 1834,
     "w52_hgpr": 149000,
     "w52_lwpr": 8050,
-    "mkt_cap": 9559,
+    "mkt_cap": 9602,
     "keywords": [
       "공매도",
-      "주가 변동성",
-      "임상"
+      "임상",
+      "반등"
     ]
   },
   {
     "code": "010170",
     "name": "대한광통신",
     "market": "KOSDAQ",
-    "price": 15220,
-    "recent_posts_count": 180,
-    "unique_posters": 112,
+    "price": 15290,
+    "recent_posts_count": 187,
+    "unique_posters": 114,
     "fact_score": 0.5,
-    "total_likes": 741,
+    "total_likes": 778,
     "foreign_rate": 4.62,
     "foreign_change": -3.31,
     "inst_net_buy": 8071249,
@@ -2576,16 +2576,16 @@
     "top_keywords": [],
     "consecutive_days": 2,
     "status": "활성",
-    "change_rate": "-9.83%",
+    "change_rate": "-9.42%",
     "signal": null,
-    "current_price": 15220,
-    "volume": 5745028,
-    "amount": 90395300510,
+    "current_price": 15290,
+    "volume": 5866128,
+    "amount": 92240504610,
     "posts": [
       {
         "nid": "433695804",
         "title": "애들아~~~ 초심",
-        "likes": 87
+        "likes": 88
       },
       {
         "nid": "433693345",
@@ -2857,8 +2857,8 @@
       40498612810,
       544503536850
     ],
-    "tick_power": 52.38,
-    "bid_ask_ratio": 0.30314950765453136,
+    "tick_power": 53.19,
+    "bid_ask_ratio": 0.37548115801390913,
     "frgn_fake_ntby_qty": -676000,
     "orgn_fake_ntby_qty": -89000,
     "sum_fake_ntby_qty": -765000,
@@ -2872,13 +2872,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": -62.89,
-    "pbr": 31.0,
+    "per": -63.18,
+    "pbr": 31.14,
     "eps": -242,
     "bps": 491,
     "w52_hgpr": 31500,
     "w52_lwpr": 2120,
-    "mkt_cap": 23665,
+    "mkt_cap": 23774,
     "keywords": [
       "특수광",
       "기관 매수",
@@ -2889,29 +2889,29 @@
     "code": "443670",
     "name": "에스피소프트",
     "market": "KOSDAQ",
-    "price": 8100,
-    "recent_posts_count": 70,
-    "unique_posters": 43,
+    "price": 8090,
+    "recent_posts_count": 75,
+    "unique_posters": 47,
     "fact_score": 0.0,
-    "total_likes": 150,
+    "total_likes": 154,
     "foreign_rate": 1.2,
     "foreign_change": -0.44,
     "inst_net_buy": 1583,
     "prev_close": 8970,
     "open_price": 8910,
     "day_high": 9430,
-    "day_low": 8080,
+    "day_low": 8040,
     "prev_foreign_rate": 1.64,
     "posts_summary": "주가 흐름에 대한 불만과 대주주 매도 신호 가능성 제기. 5일선 붕괴 및 역겨운 종목이라는 부정적 평가.",
     "sentiment": "-6",
     "top_keywords": [],
     "consecutive_days": 5,
     "status": "추적",
-    "change_rate": "-9.70%",
+    "change_rate": "-9.81%",
     "signal": null,
-    "current_price": 8100,
-    "volume": 4563028,
-    "amount": 40302689865,
+    "current_price": 8090,
+    "volume": 4621376,
+    "amount": 40773343410,
     "posts": [],
     "price_history": [
       {
@@ -3038,7 +3038,7 @@
       52634644400
     ],
     "tick_power": 64.79,
-    "bid_ask_ratio": 0.060523093433127416,
+    "bid_ask_ratio": 0.02966033731847849,
     "frgn_fake_ntby_qty": -84000,
     "orgn_fake_ntby_qty": -17000,
     "sum_fake_ntby_qty": -101000,
@@ -3052,13 +3052,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 52.26,
+    "per": 52.19,
     "pbr": 2.92,
     "eps": 155,
     "bps": 2772,
     "w52_hgpr": 10100,
     "w52_lwpr": 2520,
-    "mkt_cap": 1945,
+    "mkt_cap": 1942,
     "keywords": [
       "주가 흐름",
       "대주주 매도",
@@ -3070,10 +3070,10 @@
     "name": "인텔리빅스",
     "market": "KOSDAQ",
     "price": 10280,
-    "recent_posts_count": 83,
-    "unique_posters": 45,
-    "fact_score": 0.6,
-    "total_likes": 112,
+    "recent_posts_count": 87,
+    "unique_posters": 48,
+    "fact_score": 0.7,
+    "total_likes": 122,
     "foreign_rate": 2.24,
     "foreign_change": 0.24,
     "inst_net_buy": -1,
@@ -3082,7 +3082,7 @@
     "day_high": 10280,
     "day_low": 7360,
     "prev_foreign_rate": 2.0,
-    "posts_summary": "엔비디아와의 협업 및 로봇/드론 AI 두뇌 공급 관련 긍정적 뉴스 기반 전망.",
+    "posts_summary": "AI 두뇌 솔루션 개발 및 엔비디아와 협업 논의. 로봇 및 드론 AI 시장에서의 기술력 부각. 목표가 제시.",
     "sentiment": "7",
     "top_keywords": [],
     "consecutive_days": 1,
@@ -3090,8 +3090,8 @@
     "change_rate": "+29.96%",
     "signal": null,
     "current_price": 10280,
-    "volume": 2355899,
-    "amount": 23219960250,
+    "volume": 2359987,
+    "amount": 23261984890,
     "posts": [
       {
         "nid": "433717333",
@@ -3105,7 +3105,7 @@
       },
       {
         "nid": "433722107",
-        "title": "11월 25일 이미 로봇 시연했음...그리고 엔비디아와는 협업중...드론까지 확장을 검토중이라고 하는거임",
+        "title": "11월 25일 이미 로봇 시연했음...그리고 엔비디아와는 협업중",
         "likes": 4
       },
       {
@@ -3119,8 +3119,28 @@
         "likes": 4
       },
       {
+        "nid": "433721371",
+        "title": "기사보니까 뭐 아무것도 안했네",
+        "likes": 3
+      },
+      {
+        "nid": "433720658",
+        "title": "공모가 9천원",
+        "likes": 3
+      },
+      {
+        "nid": "433720623",
+        "title": "수많은 로봇 기업중 기술 최고, 실적도 호조",
+        "likes": 3
+      },
+      {
         "nid": "433720319",
         "title": "쩜상 !",
+        "likes": 3
+      },
+      {
+        "nid": "433720172",
+        "title": "₩₩₩ㅡ품절주 ㅡ초대박주 ㅡ",
         "likes": 3
       },
       {
@@ -3154,28 +3174,28 @@
         "likes": 3
       },
       {
-        "nid": "433721371",
-        "title": "기사보니까 뭐 아무것도 안했네",
+        "nid": "433723823",
+        "title": "두뇌 공급 검토 ",
         "likes": 2
       },
       {
-        "nid": "433720658",
-        "title": "공모가 9천원",
+        "nid": "433723264",
+        "title": "상 단단한데 풀릴거같다하면서",
         "likes": 2
       },
       {
-        "nid": "433720623",
-        "title": "수많은 로봇 기업중 기술 최고, 실적도 호조",
+        "nid": "433721187",
+        "title": "내일 쩜상 조심스럽게 예측합니다.",
+        "likes": 2
+      },
+      {
+        "nid": "433721180",
+        "title": "기술",
         "likes": 2
       },
       {
         "nid": "433720392",
         "title": "장기로 가져가야 할 종목~",
-        "likes": 2
-      },
-      {
-        "nid": "433720172",
-        "title": "₩₩₩ㅡ품절주 ㅡ초대박주 ㅡ",
         "likes": 2
       },
       {
@@ -3221,26 +3241,6 @@
       {
         "nid": "433716779",
         "title": "오늘 예정인 ",
-        "likes": 2
-      },
-      {
-        "nid": "433716691",
-        "title": "엔비디아와vss협업진행",
-        "likes": 2
-      },
-      {
-        "nid": "433716492",
-        "title": "스피어 저리가라지",
-        "likes": 2
-      },
-      {
-        "nid": "433715841",
-        "title": "어제 2000주 손절했는데",
-        "likes": 2
-      },
-      {
-        "nid": "433715764",
-        "title": "ㅠㅠ 이래도 아직 멀엇엉 ㅠㅠ ",
         "likes": 2
       }
     ],
@@ -3368,7 +3368,7 @@
       1550093000,
       1767191400
     ],
-    "tick_power": 62.12,
+    "tick_power": 61.95,
     "bid_ask_ratio": 0.0,
     "frgn_fake_ntby_qty": 12000,
     "orgn_fake_ntby_qty": -10000,
@@ -3391,8 +3391,8 @@
     "w52_lwpr": 6260,
     "mkt_cap": 1165,
     "keywords": [
+      "AI",
       "엔비디아",
-      "AI 두뇌",
       "로봇"
     ]
   },
@@ -3401,10 +3401,10 @@
     "name": "서연이화",
     "market": "KOSPI",
     "price": 10620,
-    "recent_posts_count": 75,
+    "recent_posts_count": 77,
     "unique_posters": 46,
     "fact_score": 0.0,
-    "total_likes": 102,
+    "total_likes": 103,
     "foreign_rate": 7.78,
     "foreign_change": 0.03,
     "inst_net_buy": -903,
@@ -3421,8 +3421,8 @@
     "change_rate": "+13.95%",
     "signal": null,
     "current_price": 10620,
-    "volume": 902772,
-    "amount": 9870214275,
+    "volume": 906744,
+    "amount": 9912400070,
     "posts": [],
     "price_history": [
       {
@@ -3548,8 +3548,8 @@
       312135900,
       265601180
     ],
-    "tick_power": 73.94,
-    "bid_ask_ratio": 0.13338907045679108,
+    "tick_power": 73.78,
+    "bid_ask_ratio": 1.3165352030382704,
     "frgn_fake_ntby_qty": -121000,
     "orgn_fake_ntby_qty": -51000,
     "sum_fake_ntby_qty": -172000,
@@ -3580,11 +3580,11 @@
     "code": "187660",
     "name": "페니트리움바이오",
     "market": "KOSDAQ",
-    "price": 7160,
-    "recent_posts_count": 83,
+    "price": 7130,
+    "recent_posts_count": 84,
     "unique_posters": 49,
     "fact_score": 0.5,
-    "total_likes": 490,
+    "total_likes": 496,
     "foreign_rate": 0.24,
     "foreign_change": 0.0,
     "inst_net_buy": 0,
@@ -3593,16 +3593,16 @@
     "day_high": 7780,
     "day_low": 7100,
     "prev_foreign_rate": 0.24,
-    "posts_summary": "항암제 개발 집중, 30억 특허 계약 공시 등 호재 기반 사업권 반환 결정.",
+    "posts_summary": "항암제 개발 전념을 위한 사업권 반환 및 30억 특허 계약 체결. 빅파마 투자설 및 바이오주 수급 개선 기대.",
     "sentiment": "6",
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "활성",
-    "change_rate": "+3.77%",
+    "change_rate": "+3.33%",
     "signal": null,
-    "current_price": 7160,
-    "volume": 1594589,
-    "amount": 11809581830,
+    "current_price": 7130,
+    "volume": 1614992,
+    "amount": 11955494510,
     "posts": [
       {
         "nid": "433695890",
@@ -3640,6 +3640,11 @@
         "likes": 16
       },
       {
+        "nid": "433718031",
+        "title": "●●페니트리움바이오, 류마티스관절염 사업권 반환…항암제 개발 전념●●",
+        "likes": 15
+      },
+      {
         "nid": "433706209",
         "title": "치료목적 사용승인..받음",
         "likes": 14
@@ -3650,23 +3655,18 @@
         "likes": 14
       },
       {
-        "nid": "433718031",
-        "title": "●●페니트리움바이오, 류마티스관절염 사업권 반환…항암제 개발 전념●●",
-        "likes": 13
-      },
-      {
         "nid": "433716252",
         "title": "류마티스 사업권 넘기고 페니트리움에집중",
         "likes": 11
       },
       {
-        "nid": "433702610",
-        "title": "빅파마  대규모 투자설입니다 뉴스뜨면",
-        "likes": 10
-      },
-      {
         "nid": "433699880",
         "title": "결과가 좋으니",
+        "likes": 11
+      },
+      {
+        "nid": "433702610",
+        "title": "빅파마  대규모 투자설입니다 뉴스뜨면",
         "likes": 10
       },
       {
@@ -3730,8 +3730,18 @@
         "likes": 6
       },
       {
+        "nid": "433719216",
+        "title": "류마티스관절염 사업권을 반환하고 항암 신약 개발 전문기업으로 사업구조를 재편한다. ",
+        "likes": 5
+      },
+      {
         "nid": "433714503",
         "title": "감사합니다",
+        "likes": 5
+      },
+      {
+        "nid": "433709761",
+        "title": "씨앤팜과 30억원 규모의 항암제 특허 기술도입 ",
         "likes": 5
       },
       {
@@ -3742,16 +3752,6 @@
       {
         "nid": "433699925",
         "title": "무한상한가스타트 ",
-        "likes": 5
-      },
-      {
-        "nid": "433698194",
-        "title": "현바주주들 난리군",
-        "likes": 5
-      },
-      {
-        "nid": "433697454",
-        "title": "현바주주들아 정신차리자",
         "likes": 5
       }
     ],
@@ -3879,8 +3879,8 @@
       4898503200,
       4806179820
     ],
-    "tick_power": 91.46,
-    "bid_ask_ratio": 0.21192815268892043,
+    "tick_power": 90.85,
+    "bid_ask_ratio": 0.10216220787641304,
     "frgn_fake_ntby_qty": 66000,
     "orgn_fake_ntby_qty": 0,
     "sum_fake_ntby_qty": 66000,
@@ -3894,24 +3894,24 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": -16.42,
-    "pbr": 47.11,
+    "per": -16.35,
+    "pbr": 46.91,
     "eps": -436,
     "bps": 152,
     "w52_hgpr": 21500,
     "w52_lwpr": 2325,
-    "mkt_cap": 4580,
+    "mkt_cap": 4561,
     "keywords": [
-      "항암제 개발",
-      "특허 계약",
-      "사업권 반환"
+      "항암제",
+      "특허",
+      "투자"
     ]
   },
   {
     "code": "158430",
     "name": "아톤",
     "market": "KOSDAQ",
-    "price": 9230,
+    "price": 9190,
     "recent_posts_count": 58,
     "unique_posters": 43,
     "fact_score": 0.0,
@@ -3929,11 +3929,11 @@
     "top_keywords": [],
     "consecutive_days": 6,
     "status": "추적",
-    "change_rate": "-4.65%",
+    "change_rate": "-5.06%",
     "signal": null,
-    "current_price": 9230,
-    "volume": 1986911,
-    "amount": 18399956720,
+    "current_price": 9190,
+    "volume": 2003907,
+    "amount": 18556099270,
     "posts": [],
     "price_history": [
       {
@@ -4059,8 +4059,8 @@
       198839468740,
       242909622690
     ],
-    "tick_power": 63.97,
-    "bid_ask_ratio": 0.8891956728375504,
+    "tick_power": 63.75,
+    "bid_ask_ratio": 0.8683295724827712,
     "frgn_fake_ntby_qty": -9000,
     "orgn_fake_ntby_qty": 91000,
     "sum_fake_ntby_qty": 82000,
@@ -4074,13 +4074,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 146.51,
-    "pbr": 2.18,
+    "per": 145.87,
+    "pbr": 2.17,
     "eps": 63,
     "bps": 4240,
     "w52_hgpr": 11370,
     "w52_lwpr": 3300,
-    "mkt_cap": 2260,
+    "mkt_cap": 2250,
     "keywords": [
       "보안주",
       "기관매수",
@@ -4091,11 +4091,11 @@
     "code": "028050",
     "name": "삼성E&A",
     "market": "KOSPI",
-    "price": 66200,
+    "price": 66400,
     "recent_posts_count": 45,
     "unique_posters": 24,
     "fact_score": 0.0,
-    "total_likes": 179,
+    "total_likes": 180,
     "foreign_rate": 40.68,
     "foreign_change": 0.1,
     "inst_net_buy": -380710,
@@ -4109,11 +4109,11 @@
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "추적",
-    "change_rate": "-0.15%",
+    "change_rate": "+0.15%",
     "signal": null,
-    "current_price": 66200,
-    "volume": 774347,
-    "amount": 51279997550,
+    "current_price": 66400,
+    "volume": 793426,
+    "amount": 52544982850,
     "posts": [],
     "price_history": [
       {
@@ -4239,8 +4239,8 @@
       96127312000,
       119448946500
     ],
-    "tick_power": 116.93,
-    "bid_ask_ratio": 2.6359856722527826,
+    "tick_power": 117.84,
+    "bid_ask_ratio": 2.8868917704455,
     "frgn_fake_ntby_qty": -19000,
     "orgn_fake_ntby_qty": -7000,
     "sum_fake_ntby_qty": -26000,
@@ -4254,13 +4254,13 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 21.02,
-    "pbr": 2.74,
+    "per": 21.08,
+    "pbr": 2.75,
     "eps": 3150,
     "bps": 24187,
     "w52_hgpr": 70300,
     "w52_lwpr": 23150,
-    "mkt_cap": 129752,
+    "mkt_cap": 130144,
     "keywords": [
       "공매도",
       "외인",
@@ -4271,11 +4271,11 @@
     "code": "042700",
     "name": "한미반도체",
     "market": "KOSPI",
-    "price": 157700,
-    "recent_posts_count": 226,
-    "unique_posters": 105,
-    "fact_score": 0.3,
-    "total_likes": 535,
+    "price": 157600,
+    "recent_posts_count": 233,
+    "unique_posters": 106,
+    "fact_score": 0.1,
+    "total_likes": 558,
     "foreign_rate": 7.39,
     "foreign_change": -0.43,
     "inst_net_buy": 7562,
@@ -4284,16 +4284,16 @@
     "day_high": 162400,
     "day_low": 153000,
     "prev_foreign_rate": 7.82,
-    "posts_summary": "정부 정책 및 공매도 관련 비판과 주가 하락에 대한 불만 표출. 일부 긍정적 전망 포함.",
+    "posts_summary": "정치적 이슈와 맞물린 주가 하락에 대한 불만. 공매도 및 외인 매도세에 대한 비판. 주주 환원 부족 지적.",
     "sentiment": "-6",
     "top_keywords": [],
     "consecutive_days": 2,
     "status": "활성",
-    "change_rate": "-7.45%",
+    "change_rate": "-7.51%",
     "signal": null,
-    "current_price": 157700,
-    "volume": 808691,
-    "amount": 126366197750,
+    "current_price": 157600,
+    "volume": 827716,
+    "amount": 129366855200,
     "posts": [
       {
         "nid": "433704885",
@@ -4371,6 +4371,11 @@
         "likes": 7
       },
       {
+        "nid": "433721595",
+        "title": "[애널킴] 한미 15만 원대, 악재 공시는 없다. 어제 외국인 32만 주가 만든 자리다",
+        "likes": 6
+      },
+      {
         "nid": "433719166",
         "title": "곽 대장님 화이팅❤️",
         "likes": 6
@@ -4416,6 +4421,11 @@
         "likes": 6
       },
       {
+        "nid": "433710816",
+        "title": "영광",
+        "likes": 6
+      },
+      {
         "nid": "433701685",
         "title": "에휴 힌트 하나 더 준다",
         "likes": 6
@@ -4434,16 +4444,6 @@
         "nid": "433697313",
         "title": "개잡주 표본이 되었네! 주주환원은 아닥!",
         "likes": 6
-      },
-      {
-        "nid": "433721595",
-        "title": "[애널킴] 한미 15만 원대, 악재 공시는 없다. 어제 외국인 32만 주가 만든 자리다",
-        "likes": 5
-      },
-      {
-        "nid": "433719467",
-        "title": "증안자금",
-        "likes": 5
       }
     ],
     "price_history": [
@@ -4570,8 +4570,8 @@
       91888913200,
       193636875000
     ],
-    "tick_power": 174.21,
-    "bid_ask_ratio": 1.0687811831789022,
+    "tick_power": 173.72,
+    "bid_ask_ratio": 1.859867652783184,
     "frgn_fake_ntby_qty": -391000,
     "orgn_fake_ntby_qty": 3000,
     "sum_fake_ntby_qty": -388000,
@@ -4585,17 +4585,17 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 70.62,
-    "pbr": 21.67,
+    "per": 70.58,
+    "pbr": 21.65,
     "eps": 2233,
     "bps": 7278,
     "w52_hgpr": 426000,
     "w52_lwpr": 114700,
-    "mkt_cap": 150307,
+    "mkt_cap": 150212,
     "keywords": [
-      "정부 정책",
       "공매도",
-      "주가 하락"
+      "주가",
+      "주주환원"
     ]
   }
 ]

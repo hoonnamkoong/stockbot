@@ -9,5 +9,76 @@
     3000000
   ],
   "daily_trades": [],
-  "cooldown_codes": {}
+  "cooldown_codes": {},
+  "active_regime": "BULL",
+  "active_bull_score": 54.3,
+  "active_slot": "daytrade",
+  "regime_log": [
+    {
+      "date": "2026-12-11",
+      "regime": "BULL",
+      "bull_score": 54.3,
+      "regime6": "STRONG_BULL",
+      "slot": "daytrade",
+      "nav": 3000000,
+      "holdings": 0,
+      "nav_time": "09:02",
+      "session_complete": false,
+      "realized": 0,
+      "realized_crossed": 0,
+      "boundary_cost": 0,
+      "deployed_pct": 0.0
+    }
+  ],
+  "raw_stats": {
+    "cash": 3000000,
+    "total_asset": 3000000,
+    "profit_rate": 0.0,
+    "holdings_count": 0,
+    "win_rate": 0,
+    "profit_factor": 1.0,
+    "mdd": 0.0,
+    "turnover": 0,
+    "frequency": 0,
+    "total_fees": 0,
+    "current_prices": {
+      "004545": 7360,
+      "007860": 8280,
+      "452260": 2245,
+      "084670": 42050,
+      "024900": 1954,
+      "090080": 640,
+      "010690": 7020,
+      "000650": 217000,
+      "280360": 149100,
+      "001525": 7000,
+      "403550": 9890,
+      "357120": 3240,
+      "004840": 4095,
+      "093050": 24750,
+      "030190": 17870,
+      "013520": 1933,
+      "465770": 1746,
+      "017370": 3655,
+      "090370": 1040,
+      "000227": 7700,
+      "000540": 3120,
+      "079980": 1600,
+      "004540": 1797,
+      "155660": 3970,
+      "041650": 1760,
+      "023450": 30500,
+      "18064K": 80300,
+      "123690": 6930,
+      "005320": 950,
+      "378850": 2265
+    }
+  },
+  "normalized_stats": {
+    "승률": 0,
+    "수익팩터": 20.0,
+    "MDD": 100.0,
+    "거래빈도": 0,
+    "자본회전율": 0
+  }
 }

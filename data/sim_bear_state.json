@@ -1,13 +1,96 @@
 {
   "initial_cash": 3000000,
-  "cash": 3000000,
-  "invested": 0,
-  "portfolio": {},
+  "cash": 54838.2919999999,
+  "invested": 2944720,
+  "portfolio": {
+    "148070": {
+      "name": "KIWOOM 국고채10년",
+      "quantity": 5,
+      "avg_price": 110720,
+      "entry_date": "2026-12-11",
+      "peak_price": 110720,
+      "is_scaled_out": false
+    },
+    "357870": {
+      "name": "TIGER CD금리투자KIS",
+      "quantity": 41,
+      "avg_price": 58320,
+      "entry_date": "2026-12-11",
+      "peak_price": 58320,
+      "is_scaled_out": false
+    }
+  },
   "peak_nav": 3000000,
-  "total_fees": 0,
+  "total_fees": 441.70799999999997,
   "history": [
     3000000
   ],
   "daily_trades": [],
-  "cooldown_codes": {}
+  "cooldown_codes": {},
+  "gtaa_signals": {
+    "069500": "below",
+    "360750": "below",
+    "148070": "above",
+    "411060": "below",
+    "305080": "below"
+  },
+  "gtaa_pending": [],
+  "gtaa_rebalanced_month": "202612",
+  "gtaa_last_rebalance": {
+    "date": "2026-12-11 09:02",
+    "assets": {
+      "069500": {
+        "close": 81665.0,
+        "sma": 103823.0,
+        "signal": "below"
+      },
+      "360750": {
+        "close": 24185.0,
+        "sma": 25907.5,
+        "signal": "below"
+      },
+      "148070": {
+        "close": 109710.0,
+        "sma": 106430.5,
+        "signal": "above"
+      },
+      "411060": {
+        "close": 21770.0,
+        "sma": 27750.5,
+        "signal": "below"
+      },
+      "305080": {
+        "close": 11540.0,
+        "sma": 12658.7,
+        "signal": "below"
+      }
+    }
+  },
+  "raw_stats": {
+    "cash": 54838.2919999999,
+    "total_asset": 2999558.292,
+    "profit_rate": -0.014723600000003353,
+    "holdings_count": 2,
+    "win_rate": 0,
+    "profit_factor": 1.0,
+    "mdd": 0.014723600000003353,
+    "turnover": 0.9815733333333333,
+    "frequency": 2.0,
+    "total_fees": 441.70799999999997,
+    "current_prices": {
+      "069500": 79720,
+      "360750": 23210,
+      "148070": 110720,
+      "411060": 21955,
+      "305080": 11625,
+      "357870": 58320
+    }
+  },
+  "normalized_stats": {
+    "승률": 0,
+    "수익팩터": 20.0,
+    "MDD": 99.9558292,
+    "거래빈도": 10.0,
+    "자본회전율": 1.9631466666666666
+  }
 }

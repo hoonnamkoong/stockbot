@@ -27,6 +27,31 @@
       "code": "064400",
       "name": "LG씨엔에스",
       "rank": 5
+    },
+    {
+      "code": "034020",
+      "name": "두산에너빌리티",
+      "rank": 1
+    },
+    {
+      "code": "200880",
+      "name": "서연이화",
+      "rank": 2
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 3
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 4
+    },
+    {
+      "code": "010170",
+      "name": "대한광통신",
+      "rank": 5
     }
   ],
   "daily_deep_dive_codes": [
@@ -34,7 +59,12 @@
     "126640",
     "420610",
     "042700",
-    "064400"
+    "064400",
+    "034020",
+    "200880",
+    "005930",
+    "000660",
+    "010170"
   ],
   "morning_reported_info": [
     {
@@ -63,7 +93,33 @@
       "rank": 5
     }
   ],
-  "afternoon_reported_info": [],
+  "afternoon_reported_info": [
+    {
+      "code": "034020",
+      "name": "두산에너빌리티",
+      "rank": 1
+    },
+    {
+      "code": "200880",
+      "name": "서연이화",
+      "rank": 2
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 3
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 4
+    },
+    {
+      "code": "010170",
+      "name": "대한광통신",
+      "rank": 5
+    }
+  ],
   "morning_complete": false,
   "afternoon_complete": false,
   "daily_complete": false

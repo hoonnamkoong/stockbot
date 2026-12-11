@@ -5,7 +5,7 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치 관련 비판 및 정부 정책에 대한 불만 표출.",
+        "posts_summary": "정부 정책 비판 및 정치적 이슈에 대한 부정적 의견 개진.",
         "sentiment": "-8",
         "keywords": []
       }
@@ -14,8 +14,8 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 상황과 정부 정책에 대한 강한 불만과 증시 하락 우려.",
-        "sentiment": "-9",
+        "posts_summary": "정부 무능 및 정치인 관련 부정적 내용, 한국 주식 시장에 대한 비관적 전망.",
+        "sentiment": "-7",
         "keywords": []
       }
     },
@@ -36,12 +36,11 @@
       "name": "대한광통신",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "기관 및 외국인 매수세 유입 기대감, 호재성 뉴스 발표 예고 및 주가 상승 전망.",
-        "sentiment": "4",
+        "posts_summary": "미국 증시 하락에도 불구하고 반등 기대 및 외국인/기관 매수세 언급. 특수광 사업 전망.",
+        "sentiment": "3",
         "keywords": [
           "특수광",
-          "기관 매수",
-          "외국인 매수"
+          "외국인매수"
         ]
       }
     },
@@ -49,11 +48,11 @@
       "name": "코오롱티슈진",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "주가 하락에 대한 우려와 공매도 척결 요구, 임상 재시도 의지에 대한 언급.",
-        "sentiment": "1",
+        "posts_summary": "주가 하락에 대한 불안감과 반등 기대가 혼재. 임상 재시도 의지에 대한 언급.",
+        "sentiment": "-3",
         "keywords": [
-          "공매도",
-          "임상"
+          "임상",
+          "공매"
         ]
       }
     },
@@ -87,12 +86,11 @@
       "name": "화신정공",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 시장 폭락 속 로봇 관련주로서의 저평가 부각 및 상승 기대감.",
-        "sentiment": "4",
+        "posts_summary": "미국 증시 폭락 속 로봇 관련주로서의 잠재력 및 저평가 부각. 일부 매수 의견.",
+        "sentiment": "2",
         "keywords": [
-          "로봇 관련주",
-          "저평가",
-          "상승 기대"
+          "로봇주",
+          "아틀란스"
         ]
       }
     },
@@ -126,13 +124,9 @@
       "name": "에스피소프트",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "주가 흐름에 대한 불만과 대주주 매도 신호 가능성 제기. 5일선 붕괴 및 역겨운 종목이라는 부정적 평가.",
+        "posts_summary": "주가 흐름에 대한 부정적 평가와 급락에 대한 불만 표출. 매도 신호에 대한 우려.",
         "sentiment": "-6",
-        "keywords": [
-          "주가 흐름",
-          "대주주 매도",
-          "5일선 붕괴"
-        ]
+        "keywords": []
       }
     },
     "125490": {
@@ -216,8 +210,8 @@
       "name": "인텔리빅스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 두뇌 공급 및 엔비디아와 협업 중, 로봇/드론 분야 기술력 강조.",
-        "sentiment": "6",
+        "posts_summary": "CES 2027 수상, 엔비디아 협업 등 기술력과 AI 로봇 두뇌 공급 관련 긍정적 뉴스 및 목표가 제시.",
+        "sentiment": "5",
         "keywords": [
           "AI",
           "로봇",

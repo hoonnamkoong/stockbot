@@ -5,29 +5,38 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정부 정책 및 특정 정치인에 대한 강한 비판.",
+        "posts_summary": "정치적 불만 표출 및 정부 비판, 이재명 관련 언급.",
         "sentiment": "-8",
-        "keywords": []
+        "keywords": [
+          "정부",
+          "비판",
+          "이재명"
+        ]
       }
     },
     "000660": {
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정부 정책 및 특정 정치인에 대한 강한 비판과 시장 하락 우려.",
+        "posts_summary": "정부 정책 및 리더십에 대한 강한 불만과 비판.",
         "sentiment": "-9",
-        "keywords": []
+        "keywords": [
+          "정부",
+          "비판",
+          "주식"
+        ]
       }
     },
     "064400": {
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "주가 반등 기대감 및 공매도 관련 긍정적 전망.",
+        "posts_summary": "매출 성장 지속 및 성장 환경 무르익음, 기술적 지지선 기대.",
         "sentiment": "3",
         "keywords": [
-          "매출성장",
-          "사이버사령부"
+          "매출 성장",
+          "성장 환경",
+          "기술적 분석"
         ]
       }
     },
@@ -35,12 +44,12 @@
       "name": "대한광통신",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "기관 및 외국인 매수세 유입에 따른 주가 상승 기대.",
-        "sentiment": "5",
+        "posts_summary": "특수광 사업 성장 기대, 기관 및 외국인 매수세 유입.",
+        "sentiment": "2",
         "keywords": [
-          "기관매수",
-          "외국인매수",
-          "공매규제"
+          "특수광",
+          "기관 매수",
+          "외국인 매수"
         ]
       }
     },
@@ -48,11 +57,12 @@
       "name": "코오롱티슈진",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "주가 하락에 대한 불안감과 반등 기대가 혼재. 임상 재시도 의지에 대한 언급.",
-        "sentiment": "-3",
+        "posts_summary": "공매도 청산 및 주가 반등 기대, 임상 재시도 의지.",
+        "sentiment": "0",
         "keywords": [
+          "공매도",
           "임상",
-          "공매"
+          "반등"
         ]
       }
     },
@@ -86,11 +96,12 @@
       "name": "화신정공",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 증시 폭락 속 로봇 관련주로서의 잠재력 및 저평가 부각. 일부 매수 의견.",
+        "posts_summary": "로봇 관련주 주목, 아틀란스 독점 공급망 기반 상승 기대.",
         "sentiment": "2",
         "keywords": [
           "로봇주",
-          "아틀란스"
+          "아틀란스",
+          "공급망"
         ]
       }
     },
@@ -98,12 +109,12 @@
       "name": "페니트리움바이오",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "항암 신약 개발 집중 및 특허 계약 공시에 따른 기대감.",
-        "sentiment": "6",
+        "posts_summary": "항암제 개발 전념 사업 구조 재편, 특허 계약 30억 공시 및 빅파마 투자설.",
+        "sentiment": "3",
         "keywords": [
-          "항암신약",
-          "특허계약",
-          "공시"
+          "항암제",
+          "사업권 반환",
+          "특허 계약"
         ]
       }
     },
@@ -124,11 +135,12 @@
       "name": "에스피소프트",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "주가 조작 의혹 및 급격한 하락에 대한 부정적 심리.",
+        "posts_summary": "주가 흐름에 대한 불만 및 주가 조작 의혹 제기.",
         "sentiment": "-6",
         "keywords": [
           "주가조작",
-          "대주주매도"
+          "운전",
+          "무빙"
         ]
       }
     },

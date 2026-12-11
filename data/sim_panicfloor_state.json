@@ -28,10 +28,12 @@
     "aux_유가WTI_yoy": 47.1,
     "aux_원달러_yoy": -9.8,
     "aux_곡선10_2": 0.2,
-    "errors": []
+    "errors": [],
+    "stale": true,
+    "stale_reason": "USEPUINDXD fetch failed; STLFSI4 fetch failed; aux 유가WTI: DCOILWTICO fetch failed; aux 원달러: DEXKOUS fetch failed; aux 수익률곡선10_2: T10Y2Y fetch failed"
   },
   "reason": "EPU 12개월 변화 상위 6% (분위 94)",
-  "checked_at": "2026-12-11 08:48:44",
+  "checked_at": "2026-12-11 16:08:22",
   "raw_stats": {
     "cash": 0,
     "total_asset": 0,

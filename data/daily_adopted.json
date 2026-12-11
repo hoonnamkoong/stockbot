@@ -5,18 +5,26 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "이재명 관련 정치적 발언 다수, 주가 관련 객관적 근거 없음.",
-        "sentiment": "-7",
-        "keywords": []
+        "posts_summary": "정치 관련 비판 및 부정적 여론 형성에 따른 주가 하락 우려.",
+        "sentiment": "-8",
+        "keywords": [
+          "정치",
+          "주가",
+          "하락"
+        ]
       }
     },
     "000660": {
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "이재명 및 특정 지역 관련 정치적 비난, 주가 관련 객관적 근거 없음.",
-        "sentiment": "-8",
-        "keywords": []
+        "posts_summary": "정치적 이슈와 맞물린 부정적 전망 및 투자 심리 위축.",
+        "sentiment": "-9",
+        "keywords": [
+          "정치",
+          "심리",
+          "위축"
+        ]
       }
     },
     "064400": {
@@ -234,6 +242,19 @@
           "건설주",
           "공시",
           "프로그램매매"
+        ]
+      }
+    },
+    "034020": {
+      "name": "두산에너빌리티",
+      "market": "KOSPI",
+      "ai": {
+        "posts_summary": "원전 사업 관련 긍정적 전망 및 목표가 상향 제시, 일부 개미 투자자 유입.",
+        "sentiment": "2",
+        "keywords": [
+          "원전",
+          "목표가",
+          "개미"
         ]
       }
     }

@@ -1,7 +1,7 @@
 {
   "initial_cash": 20000,
-  "cash": 12438.879999999997,
-  "invested": 7534.48,
+  "cash": 8721.399999999998,
+  "invested": 11251.96,
   "portfolio": {
     "U": {
       "name": "Unity Software Inc. Common Stock",
@@ -16,7 +16,15 @@
       "quantity": 41,
       "avg_price": 91.19,
       "entry_date": "2026-12-12",
-      "peak_price": 91.21,
+      "peak_price": 91.26,
+      "is_scaled_out": false
+    },
+    "BTSG": {
+      "name": "BrightSpring Health Services, Inc. Common Stock",
+      "quantity": 52,
+      "avg_price": 71.49,
+      "entry_date": "2026-12-12",
+      "peak_price": 71.49,
       "is_scaled_out": false
     }
   },
@@ -35,30 +43,30 @@
     "SHOP": "2026-12-13"
   },
   "raw_stats": {
-    "cash": 12438.879999999997,
-    "total_asset": 19837.924999999996,
-    "profit_rate": -0.8103750000000218,
-    "holdings_count": 2,
+    "cash": 8721.399999999998,
+    "total_asset": 19850.305,
+    "profit_rate": -0.7484749999999986,
+    "holdings_count": 3,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 1.2526643165263092,
-    "turnover": 0.7457360000000001,
-    "frequency": 2.0,
+    "mdd": 1.1910403303603232,
+    "turnover": 0.93161,
+    "frequency": 2.5,
     "total_fees": 3.79569,
     "current_prices": {
-      "BBIO": 91.16,
-      "U": 53.065,
-      "BTSG": 71.124,
-      "TYL": 416.36,
-      "BTSGU": 229.38,
-      "CPAY": 446.53
+      "BTSGU": 234.78,
+      "BBIO": 91.26,
+      "U": 53.185,
+      "CPAY": 446.175,
+      "BTSG": 71.49,
+      "TYL": 416.29
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 96.24200705042108,
-    "거래빈도": 10.0,
-    "자본회전율": 1.4914720000000001
+    "MDD": 96.42687900891903,
+    "거래빈도": 12.5,
+    "자본회전율": 1.86322
   }
 }

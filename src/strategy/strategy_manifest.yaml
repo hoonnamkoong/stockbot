@@ -199,7 +199,10 @@ simulators:
     chart_group: 2
     color: "violet"
     active: true
-    tradeable: false  # 12-10 신설 관찰 심 — 청산 효과(vs 심4)와 불타기 효과(vs 심4-1)를 동시에 잰다
+    # 12-14 사용자 지시로 실전 선택지에 올렸다. 관찰 표본은 매도 3건뿐이고 그 점을
+    # 알린 뒤 받은 재확인이다 — 승격 근거가 쌓여서가 아니라 선택지를 열어두기 위함.
+    # 드롭다운에 오를 뿐이고 실제 운용은 selected_sim을 바꿔야 시작된다.
+    tradeable: true
     needs_buzz: false  # 당일 등락률 상위 30 (KIS 자체 유니버스) — 심4·4-1과 동일
 
   - id: "sim4_3_bull_tightstop"

@@ -91,6 +91,30 @@ def test_sim4_momentum_can_buy(tmp_path):
     assert held['quantity'] == int(NAV * s.POSITION_WEIGHT / ZIGZAG[-1])
 
 
+def test_sim4_2_ride_can_buy(tmp_path):
+    """심4-2(라이딩). 2026-12-14에 실전 선택지로 올리면서 추가했다 —
+    `test_tradeable_심은_전부_살_수_있는지_검사된다`가 요구한다.
+
+    진입은 심4-1의 `decide_bull_daytrade`를 그대로 부르므로 같은 후보로 산다.
+    여기서 확인하는 것은 **그 호출이 실제로 주문까지 이어지는지**다. 심4-2는
+    청산 주문을 `_ride_filter`로 한 번 거르는데, 그 필터가 매수 주문까지
+    건드리면 "신호가 없어 안 샀다"와 구분되지 않는 침묵이 된다.
+    """
+    from src.strategy.simulators.sim4_2_bull_ride import BullRideSimulator
+    # 사이징 상수가 이 심의 클래스에 없다 — 진입을 심4-1에 위임하므로 그 **모듈**
+    # 상수가 실효값이다. 심4·심4-3은 클래스 속성이라 `s.MAX_HOLDINGS`로 읽히는데
+    # 여기서는 AttributeError가 난다. 세 심이 같은 값을 쓰지만 사는 곳이 다르다.
+    from src.strategy.simulators.sim4_bull_daytrading import MAX_HOLDINGS, POSITION_WEIGHT
+    s = _sim(BullRideSimulator, tmp_path)
+    cands = [_momentum(i) for i in range(MAX_HOLDINGS + 3)]
+
+    s.run(cands, {c['code']: ZIGZAG[-1] for c in cands})
+
+    assert len(s.state['portfolio']) == MAX_HOLDINGS
+    held = s.state['portfolio'][cands[0]['code']]
+    assert held['quantity'] == int(NAV * POSITION_WEIGHT / ZIGZAG[-1])
+
+
 # ── 심5 레인지 (박스권 저점) ─────────────────────────────────────────
 
 def _box(i):

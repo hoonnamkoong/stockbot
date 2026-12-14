@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-14 14:50:33",
+  "last_run": "2026-12-14 15:00:40",
   "current_regime": "BULL",
   "instant_regime": null,
   "regime_confidence": null,
-  "bull_score": 54.1,
+  "bull_score": 53.6,
   "metrics": {
-    "breadth_score": 75.0,
-    "momentum_score": 1.12,
+    "breadth_score": 74.0,
+    "momentum_score": 1.1,
     "trend_strength": 18.5,
     "foreign_score": null,
     "volatility_score": null
@@ -1022,6 +1022,10 @@
       {
         "t": "14:00",
         "breadth": 73.0
+      },
+      {
+        "t": "15:00",
+        "breadth": 74.0
       }
     ],
     "predictions": [
@@ -1111,7 +1115,7 @@
         "type": "h1",
         "model": "naive",
         "value": 73.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "14:00",
@@ -1120,20 +1124,18 @@
         "model": "naive",
         "value": 73.0,
         "scored": false
+      },
+      {
+        "made_at": "15:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "naive",
+        "value": 74.0,
+        "scored": false
       }
     ]
   },
   "intraday_score_log": [
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "11:00",
-      "model": "naive",
-      "target": "EOD",
-      "pred": 77.0,
-      "actual": 66.0,
-      "gap": 11.0
-    },
     {
       "date": "2026-08-13",
       "type": "eod",
@@ -13123,6 +13125,16 @@
       "pred": 71.0,
       "actual": 73.0,
       "gap": -2.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "h1",
+      "made_at": "14:00",
+      "model": "naive",
+      "target": "15:00",
+      "pred": 73.0,
+      "actual": 74.0,
+      "gap": -1.0
     }
   ],
   "regime6_state": {
@@ -13156,7 +13168,7 @@
     "vol10": 2.664,
     "raw_level": null,
     "source": "prev_confirmed:2026-12-11",
-    "judged_at": "2026-12-14 14:50:33",
+    "judged_at": "2026-12-14 15:00:40",
     "reason": "csv last row(2026-12-11) is not previous close (77/98 match)"
   }
 }

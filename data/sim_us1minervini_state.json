@@ -8,7 +8,7 @@
       "quantity": 41,
       "avg_price": 91.19,
       "entry_date": "2026-12-12",
-      "peak_price": 92.18,
+      "peak_price": 92.22,
       "is_scaled_out": false
     },
     "BTSG": {
@@ -49,28 +49,28 @@
   },
   "raw_stats": {
     "cash": 8592.159999999998,
-    "total_asset": 19499.699999999997,
-    "profit_rate": -2.5015000000000143,
+    "total_asset": 19485.85,
+    "profit_rate": -2.5707500000000074,
     "holdings_count": 3,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 2.936248542776925,
+    "mdd": 3.005189755086981,
     "turnover": 1.28873,
     "frequency": 1.4,
     "total_fees": 3.79569,
     "current_prices": {
+      "U": 50.767,
+      "BBIO": 92.22,
+      "BTSG": 68.82,
       "BTSGU": 222.73,
-      "BTSG": 69.22,
-      "ANET": 196.04,
-      "GKOS": 262.525,
-      "BBIO": 92.18,
-      "U": 50.73
+      "ANET": 196.335,
+      "GKOS": 262.658
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 91.19125437166923,
+    "MDD": 90.98443073473905,
     "거래빈도": 7.0,
     "자본회전율": 2.57746
   }

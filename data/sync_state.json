@@ -27,6 +27,11 @@
       "code": "005930",
       "name": "삼성전자",
       "rank": 5
+    },
+    {
+      "code": "126640",
+      "name": "화신정공",
+      "rank": 1
     }
   ],
   "daily_deep_dive_codes": [
@@ -34,7 +39,8 @@
     "000660",
     "064400",
     "010170",
-    "005930"
+    "005930",
+    "126640"
   ],
   "morning_reported_info": [
     {
@@ -63,7 +69,13 @@
       "rank": 5
     }
   ],
-  "afternoon_reported_info": [],
+  "afternoon_reported_info": [
+    {
+      "code": "126640",
+      "name": "화신정공",
+      "rank": 1
+    }
+  ],
   "morning_complete": false,
   "afternoon_complete": false,
   "daily_complete": false

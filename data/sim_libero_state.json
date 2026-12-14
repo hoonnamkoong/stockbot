@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-14 12:50:37",
+  "last_run": "2026-12-14 13:00:32",
   "current_regime": "BULL",
   "instant_regime": null,
   "regime_confidence": null,
-  "bull_score": 52.8,
+  "bull_score": 52.6,
   "metrics": {
     "breadth_score": 71.0,
-    "momentum_score": 1.31,
+    "momentum_score": 1.19,
     "trend_strength": 18.5,
     "foreign_score": null,
     "volatility_score": null
@@ -1014,6 +1014,10 @@
       {
         "t": "12:00",
         "breadth": 72.0
+      },
+      {
+        "t": "13:00",
+        "breadth": 71.0
       }
     ],
     "predictions": [
@@ -1071,7 +1075,7 @@
         "type": "h1",
         "model": "naive",
         "value": 72.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "12:00",
@@ -1080,20 +1084,26 @@
         "model": "naive",
         "value": 72.0,
         "scored": false
+      },
+      {
+        "made_at": "13:00",
+        "target": "14:00",
+        "type": "h1",
+        "model": "naive",
+        "value": 71.0,
+        "scored": false
+      },
+      {
+        "made_at": "13:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "naive",
+        "value": 71.0,
+        "scored": false
       }
     ]
   },
   "intraday_score_log": [
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "10:00",
-      "model": "naive",
-      "target": "EOD",
-      "pred": 76.0,
-      "actual": 66.0,
-      "gap": 10.0
-    },
     {
       "date": "2026-08-13",
       "type": "eod",
@@ -13083,6 +13093,16 @@
       "pred": 66.0,
       "actual": 72.0,
       "gap": -6.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "h1",
+      "made_at": "12:00",
+      "model": "naive",
+      "target": "13:00",
+      "pred": 72.0,
+      "actual": 71.0,
+      "gap": 1.0
     }
   ],
   "regime6_state": {
@@ -13116,7 +13136,7 @@
     "vol10": 2.664,
     "raw_level": null,
     "source": "prev_confirmed:2026-12-11",
-    "judged_at": "2026-12-14 12:50:37",
+    "judged_at": "2026-12-14 13:00:32",
     "reason": "csv last row(2026-12-11) is not previous close (78/99 match)"
   }
 }

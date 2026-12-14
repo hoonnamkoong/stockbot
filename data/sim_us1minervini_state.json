@@ -1,7 +1,7 @@
 {
   "initial_cash": 20000,
-  "cash": 8721.399999999998,
-  "invested": 11251.96,
+  "cash": 5085.579999999998,
+  "invested": 14887.779999999999,
   "portfolio": {
     "U": {
       "name": "Unity Software Inc. Common Stock",
@@ -26,6 +26,14 @@
       "entry_date": "2026-12-12",
       "peak_price": 71.55,
       "is_scaled_out": false
+    },
+    "ANET": {
+      "name": "Arista Networks, Inc. Common Stock",
+      "quantity": 18,
+      "avg_price": 201.99,
+      "entry_date": "2026-12-14",
+      "peak_price": 201.99,
+      "is_scaled_out": false
     }
   },
   "peak_nav": 20089.58,
@@ -43,30 +51,30 @@
     "SHOP": "2026-12-13"
   },
   "raw_stats": {
-    "cash": 8721.399999999998,
-    "total_asset": 19628.915999999997,
-    "profit_rate": -1.8554200000000127,
-    "holdings_count": 3,
+    "cash": 5085.579999999998,
+    "total_asset": 19677.219999999998,
+    "profit_rate": -1.613900000000012,
+    "holdings_count": 4,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 2.2930494315959034,
-    "turnover": 0.93161,
-    "frequency": 1.0,
+    "mdd": 2.05260637604173,
+    "turnover": 1.113401,
+    "frequency": 1.2,
     "total_fees": 3.79569,
     "current_prices": {
-      "BTSG": 68.5,
-      "BBIO": 89.57,
-      "U": 53.234,
-      "GKOS": 258.66,
-      "BTSGU": 217.02,
-      "ANET": 199.53
+      "GKOS": 260.585,
+      "BBIO": 90.0,
+      "ANET": 201.99,
+      "BTSG": 68.1,
+      "U": 53.98,
+      "BTSGU": 217.02
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 93.12085170521229,
-    "거래빈도": 5.0,
-    "자본회전율": 1.86322
+    "MDD": 93.8421808718748,
+    "거래빈도": 6.0,
+    "자본회전율": 2.226802
   }
 }

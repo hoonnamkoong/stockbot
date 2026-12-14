@@ -52,7 +52,7 @@ from .us_calendar import us_trading_date
 
 TOP_N = 20            # 워치리스트에 남길 상위 종목 수(보유 5 + 이탈 여유)
 MAX_HOLDINGS = 5      # 실제 보유 종목 수 — US Sim1·Sim2와 동일 관례
-POSITION_WEIGHT = 0.19
+POSITION_WEIGHT = 0.23  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.23, 실측 투입률 78.5%→90.0%)
 REBALANCE_DAYS = 20   # 리밸런스 주기(거래일). 5일 리밸런스는 같은 검증에서 더 나빴다.
 
 WATCHLIST_PATH = os.path.join(

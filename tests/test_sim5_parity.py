@@ -64,7 +64,7 @@ def _sells(orders):
 
 # ── 상수(§7) ─────────────────────────────────────────────────────────
 def test_constants_match_spec():
-    assert s5.MAX_HOLDINGS == 5 and s5.POSITION_WEIGHT == 0.19
+    assert s5.MAX_HOLDINGS == 5 and s5.POSITION_WEIGHT == 0.23
     assert s5.MIN_HISTORY == 20
     assert s5.MIN_WIDTH_PCT == 8.0 and s5.LOW_ZONE == 0.03
     assert s5.DAILY_CRASH_PCT == -2.0 and s5.MIN_AMOUNT == 1_000_000_000
@@ -102,7 +102,7 @@ def test_rsi2_undefined_for_short_input():
 def test_entry_near_low_and_oversold():
     orders = decide_sideways(_view({}), [_stock()], {'222': 1000}, allow_entry=True)
     b = _buys(orders)
-    assert len(b) == 1 and b[0]['quantity'] == int(3_000_000 * 0.19 / 1000)
+    assert len(b) == 1 and b[0]['quantity'] == int(3_000_000 * 0.23 / 1000)
     assert 'RSI2' in b[0]['reason']
 
 

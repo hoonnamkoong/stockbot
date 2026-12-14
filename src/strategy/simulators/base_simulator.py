@@ -821,7 +821,22 @@ class BaseSimulator:
         """decide가 반환한 Order 리스트를 실제 매매로 실행."""
         for o in orders:
             if o['action'] == 'BUY':
-                self.buy(o['code'], o['name'], o['price'], o['quantity'], reason=o.get('reason', ''))
+                # 반환값을 버리면 안 된다. `buy()`는 현금이 모자라면 False만 돌려주고
+                # 아무 흔적을 남기지 않는다 — 주문은 만들어졌는데 체결이 없으니
+                # 로그에서 "신호가 없어 안 샀다"와 구분되지 않는다.
+                #
+                # 2026-12-15에 종목당 비중을 0.19 → 0.23으로 올리면서 이 침묵이
+                # 실제 경로가 됐다: 0.23 × 5 = 115%라 마지막 매수가 현금 부족으로
+                # 떨어질 수 있다(실측 재생 4건 중 1건). 투입률을 올리는 대가로
+                # 그 사건을 받아들이기로 했으므로, **최소한 보이게는 해야 한다.**
+                if not self.buy(o['code'], o['name'], o['price'], o['quantity'],
+                                reason=o.get('reason', '')):
+                    cost = o['quantity'] * o['price']
+                    print(f"[{self.name}] 매수 불발 {o['code']} {o['quantity']}주 "
+                          f"@{o['price']:,.0f} (필요 {cost:,.0f} / 현금 "
+                          f"{self.state.get('cash', 0):,.0f}) — 비중 상한이 100%를 넘어 "
+                          f"막내가 잘렸을 수 있다")
+                    continue
                 if o.get('playbook') and o['code'] in self.state['portfolio']:
                     self.state['portfolio'][o['code']]['playbook'] = o['playbook']
             elif o['action'] == 'SELL':

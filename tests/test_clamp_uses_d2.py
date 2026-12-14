@@ -55,8 +55,11 @@ def test_holdings_are_added_at_cost_not_market():
 
 
 def test_the_august_12_shortfall_is_recovered():
-    """그날 D+2가 200만이었다면 목표가 300,000이 되어 금호전기를 56주 샀다."""
-    v = _account_value({'deposit': 1_235_198, 'deposit_d2': 2_000_000}, {})
-    target = v * 0.19          # 5종목 x 19% = 95%
+    """그날 D+2가 200만이었다면 목표가 커져 금호전기를 더 샀다.
 
-    assert int(target / 5300) == 71, '이전엔 34주였다'
+    주수 이력: D+0을 쓰던 때 34주 → D+2 교정(0.19) 71주 → 비중 0.23에서 86주.
+    """
+    v = _account_value({'deposit': 1_235_198, 'deposit_d2': 2_000_000}, {})
+    target = v * 0.23          # 5종목 x 23% = 115%(명목). 현금 가드가 막내를 자른다
+
+    assert int(target / 5300) == 86, 'D+0 시절 34주 · 비중 0.19 시절 71주'

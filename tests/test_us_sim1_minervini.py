@@ -69,7 +69,7 @@ def test_decide_us_minervini_buys_on_pivot_breakout():
     assert len(orders) == 1
     assert orders[0]['action'] == 'BUY'
     assert orders[0]['code'] == 'AAPL'
-    assert orders[0]['quantity'] == int(20000.0 * 0.19 / 205.0)
+    assert orders[0]['quantity'] == int(20000.0 * 0.23 / 205.0)
 
 
 def test_decide_us_minervini_no_entry_when_illiquid():

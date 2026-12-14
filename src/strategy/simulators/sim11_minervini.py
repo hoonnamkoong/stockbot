@@ -6,7 +6,7 @@ from .base_simulator import BaseSimulator, get_kst_now, DEFAULT_INITIAL_CASH, lo
 _cooldown_active = BaseSimulator.cooldown_active
 
 MAX_HOLDINGS = 5
-POSITION_WEIGHT = 0.19       # 종목당 NAV 대비 비중 (전 심 통일)
+POSITION_WEIGHT = 0.23  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.23, 실측 투입률 78.5%→90.0%)
 MIN_AMOUNT = 1_000_000_000   # 거래대금 최소 문턱(매수 시점 실시간 값으로 확인)
 
 STOP_PCT = -7.5              # 미너비니의 시그니처 손절폭(7~8%)의 중간값

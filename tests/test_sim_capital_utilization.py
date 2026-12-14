@@ -64,15 +64,57 @@ CAPS = [
 
 @pytest.mark.parametrize("label,weight,max_holdings", CAPS)
 def test_max_deployment_reaches_95pct(label, weight, max_holdings):
-    """상한이 90% 미만이면 그만큼 예수금이 구조적으로 잠긴다."""
-    assert weight * max_holdings == pytest.approx(0.95, abs=0.01), \
-        f"{label}: 최대 투입률 {weight * max_holdings:.0%} (목표 90%)"
+    """상한이 95% 미만이면 그만큼 예수금이 구조적으로 잠긴다.
+
+    2026-12-15: 0.19 → 0.23. **명목 상한(115%)과 실효 투입률은 다르다.** 실측에서
+    만석·분할익절 0인데도 투입률이 76~81%였고, 종목별 비중이 18.8 / 17.9 / 17.4 /
+    14.3 / 12.2처럼 **계단식으로 작아졌다**. 균등하게 깎였다면 NAV 분모 문제지만,
+    계단이라는 건 주수 `int()` 내림이 범인이라는 뜻이다 — 현대모비스 1주 380,000원은
+    목표 570,000원의 1.5주라 **1주(66.7%)밖에 못 산다.**
+
+    같은 종목·같은 진입가로 비중만 바꿔 재생하면 0.19 → 78.5%, 0.23 → **90.0%**,
+    0.26 → 90.4%(단 항상 4종목)였다. 0.23이 투입률을 올리면서 5종목을 대체로
+    지키는 자리다.
+    """
+    assert weight * max_holdings >= 0.95, \
+        f"{label}: 최대 투입률 {weight * max_holdings:.0%} (하한 95%)"
 
 
 @pytest.mark.parametrize("label,weight,max_holdings", CAPS)
-def test_max_deployment_not_over_100pct(label, weight, max_holdings):
-    """반대로 100%를 넘으면 마지막 매수가 현금 부족으로 조용히 실패한다."""
-    assert weight * max_holdings <= 1.0, f"{label}: 최대 투입률 {weight * max_holdings:.0%}"
+def test_over_100pct_is_deliberate_and_bounded(label, weight, max_holdings):
+    """100% 초과는 **의도된 선택**이지만 무제한은 아니다.
+
+    예전 이 테스트는 `<= 1.0`이었고 근거는 "100%를 넘으면 마지막 매수가 현금
+    부족으로 조용히 실패한다"였다. 2026-12-15에 투입률을 올리기로 하면서 그 사건을
+    받아들였지만, **근거 자체는 여전히 옳다** — 그래서 둘을 같이 했다:
+      ① 침묵을 없앴다. `_apply`가 `buy()`의 False를 로그로 남긴다
+         (`test_buy_failure_is_not_silent`가 고정한다).
+      ② 상한을 열되 선을 둔다. 0.26은 실측 재생에서 **항상 4종목**이 됐다 —
+         분산이 하나 줄고 투입률은 0.23과 같다(90.4% vs 90.0%). 이득 없이
+         종목 수만 잃는 구간이므로 그 앞에서 끊는다.
+    """
+    cap = weight * max_holdings
+    assert cap <= 1.20, (
+        f"{label}: 최대 투입률 {cap:.0%} — 1.20을 넘으면 막내 한 칸이 아니라 "
+        f"두 칸이 잘린다. 투입률은 더 안 오르고 분산만 줄어든다"
+    )
+
+
+def test_buy_failure_is_not_silent(tmp_path, capsys):
+    """현금 부족 매수가 흔적 없이 사라지지 않는다.
+
+    비중 합이 100%를 넘는 한 막내 매수는 떨어질 수 있다. 그때 `buy()`는 False만
+    돌려주고 `_apply`가 그걸 버리면, 로그에는 **주문도 체결도 없어** "신호가 없어
+    안 샀다"와 같은 모양이 된다."""
+    s = _sim(tmp_path, cash=100_000)
+    orders = [{'action': 'BUY', 'code': 'X', 'name': 'X', 'price': 1_000,
+               'quantity': 500, 'reason': '테스트'}]       # 50만 필요 / 현금 10만
+
+    s._apply(orders, {'X': 1_000})
+
+    assert 'X' not in s.state['portfolio'], '현금이 모자란데 샀다'
+    out = capsys.readouterr().out
+    assert 'X' in out and '불발' in out, f'매수 실패가 로그에 없다: {out!r}'
 
 
 # ---------------------------------------------------------------- 원인 C: NAV 분모
@@ -127,20 +169,52 @@ def _range_candidates(n):
             for i in range(n)]
 
 
-def test_sim4_1_fills_to_95pct():
+def _intended_vs_actual(tmp_path, orders, prices):
+    """주문 의도와 실제 체결을 나눠 잰다.
+
+    `decide_*`는 **현금을 보지 않는다** — 보유 칸만 세고 목표 금액대로 주문을
+    만든다. 현금 판정은 `buy()`에서 일어나고, 비중 합이 100%를 넘으면 거기서
+    막내가 잘린다. 두 수를 한 자리에서 보여주지 않으면 "5종목 주문"과
+    "5종목 체결"이 같은 말로 읽힌다."""
+    buys = [o for o in orders if o['action'] == 'BUY']
+    intended = sum(o['quantity'] * o['price'] for o in buys)
+    s = _sim(tmp_path)
+    s._apply(orders, prices)
+    actual = sum(p['avg_price'] * p['quantity'] for p in s.state['portfolio'].values())
+    return buys, intended, actual, s.state['portfolio']
+
+
+def test_sim4_1_orders_115pct_and_loses_the_last_slot(tmp_path):
+    """2026-12-15 비중 0.23의 **대가**를 고정한다.
+
+    0.23 × 5 = 115%라 주문은 5종목어치 나가지만 현금은 4종목까지만 닿는다.
+    실제 투입 92%는 예전 0.19의 명목 95%보다 낮다 — 그런데도 0.23을 고른 이유는
+    **명목이 아니라 실측 때문**이다. 같은 종목·같은 진입가 재생에서 0.19의 실측
+    투입률이 78.5%였고 0.23은 90.0%였다. 이 테스트의 균일가 후보(전부 1,000원)는
+    주수 내림이 0이라 명목과 실측이 같아지는 **가장 유리한 경우**이고, 그래서
+    여기서는 0.19가 더 좋아 보인다. 실제 유니버스에는 38만원짜리가 섞인다.
+    """
     cands = _momentum_candidates(10)
-    orders = decide_bull_daytrade(_view(), cands, {c['code']: 1_000 for c in cands})
-    buys = [o for o in orders if o['action'] == 'BUY']
-    spent = sum(o['quantity'] * o['price'] for o in buys)
-    assert len(buys) == sim4_bull_daytrading.MAX_HOLDINGS
-    assert spent / NAV == pytest.approx(0.95, abs=0.01)
+    prices = {c['code']: 1_000 for c in cands}
+    orders = decide_bull_daytrade(_view(), cands, prices)
+
+    buys, intended, actual, pf = _intended_vs_actual(tmp_path, orders, prices)
+
+    assert len(buys) == sim4_bull_daytrading.MAX_HOLDINGS, '주문은 5종목어치 나간다'
+    assert intended / NAV == pytest.approx(1.15, abs=0.01)
+    assert len(pf) == sim4_bull_daytrading.MAX_HOLDINGS - 1, '막내 한 칸이 잘린다'
+    assert actual / NAV == pytest.approx(0.92, abs=0.01)
 
 
-def test_sim5_fills_to_95pct():
+def test_sim5_orders_115pct_and_loses_the_last_slot(tmp_path):
+    """심5도 같다 — 사이징이 전 심 통일이므로 대가도 통일이다."""
     cands = _range_candidates(10)
-    orders = decide_sideways(_view(), cands, {c['code']: 1_000 for c in cands},
-                             allow_entry=True)
-    buys = [o for o in orders if o['action'] == 'BUY']
-    spent = sum(o['quantity'] * o['price'] for o in buys)
+    prices = {c['code']: 1_000 for c in cands}
+    orders = decide_sideways(_view(), cands, prices, allow_entry=True)
+
+    buys, intended, actual, pf = _intended_vs_actual(tmp_path, orders, prices)
+
     assert len(buys) == sim5_sideways_swing.MAX_HOLDINGS
-    assert spent / NAV == pytest.approx(0.95, abs=0.01)
+    assert intended / NAV == pytest.approx(1.15, abs=0.01)
+    assert len(pf) == sim5_sideways_swing.MAX_HOLDINGS - 1
+    assert actual / NAV == pytest.approx(0.92, abs=0.01)

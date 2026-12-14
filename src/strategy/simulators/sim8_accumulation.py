@@ -6,7 +6,7 @@ from src.core import clock
 _cooldown_active = BaseSimulator.cooldown_active
 
 MAX_HOLDINGS = 5
-POSITION_WEIGHT = 0.19   # 종목당 NAV 대비 최종 비중 (전 심 통일). 2단으로 나눠 채운다.
+POSITION_WEIGHT = 0.23  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.23, 실측 투입률 78.5%→90.0%)
 
 # 앵커링 좌표
 NEAR_FLOOR = 0.85        # 52주 고점의 85% 미만이면 앵커 구간 밖

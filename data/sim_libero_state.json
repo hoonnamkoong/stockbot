@@ -10,7 +10,7 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-14 15:20:35",
+  "last_run": "2026-12-14 15:30:35",
   "current_regime": "BULL",
   "instant_regime": null,
   "regime_confidence": null,
@@ -993,6 +993,15 @@
       "bull_score": 20.6,
       "regime": "BULL",
       "v": 2
+    },
+    {
+      "date": "2026-12-14",
+      "libero_breadth": 82.0,
+      "actual_kospi_breadth": 83.0,
+      "gap": -1.0,
+      "bull_score": 57.8,
+      "regime": "BULL",
+      "v": 2
     }
   ],
   "breadth_source": "top100_live",
@@ -1026,6 +1035,10 @@
       {
         "t": "15:00",
         "breadth": 74.0
+      },
+      {
+        "t": "15:30",
+        "breadth": 83.0
       }
     ],
     "predictions": [
@@ -1043,7 +1056,7 @@
         "type": "eod",
         "model": "naive",
         "value": 82.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "10:00",
@@ -1059,7 +1072,7 @@
         "type": "eod",
         "model": "naive",
         "value": 81.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "11:00",
@@ -1075,7 +1088,7 @@
         "type": "eod",
         "model": "naive",
         "value": 66.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "12:00",
@@ -1091,7 +1104,7 @@
         "type": "eod",
         "model": "naive",
         "value": 72.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "13:00",
@@ -1107,7 +1120,7 @@
         "type": "eod",
         "model": "naive",
         "value": 71.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "14:00",
@@ -1123,7 +1136,7 @@
         "type": "eod",
         "model": "naive",
         "value": 73.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "15:00",
@@ -1131,81 +1144,11 @@
         "type": "eod",
         "model": "naive",
         "value": 74.0,
-        "scored": false
+        "scored": true
       }
     ]
   },
   "intraday_score_log": [
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "12:00",
-      "model": "velocity",
-      "target": "EOD",
-      "pred": 63.2,
-      "actual": 66.0,
-      "gap": -2.8
-    },
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "12:00",
-      "model": "naive",
-      "target": "EOD",
-      "pred": 72.0,
-      "actual": 66.0,
-      "gap": 6.0
-    },
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "13:00",
-      "model": "velocity",
-      "target": "EOD",
-      "pred": 69.8,
-      "actual": 66.0,
-      "gap": 3.8
-    },
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "13:00",
-      "model": "naive",
-      "target": "EOD",
-      "pred": 71.0,
-      "actual": 66.0,
-      "gap": 5.0
-    },
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "14:00",
-      "model": "velocity",
-      "target": "EOD",
-      "pred": 65.8,
-      "actual": 66.0,
-      "gap": -0.2
-    },
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "14:00",
-      "model": "naive",
-      "target": "EOD",
-      "pred": 68.0,
-      "actual": 66.0,
-      "gap": 2.0
-    },
-    {
-      "date": "2026-08-13",
-      "type": "eod",
-      "made_at": "15:00",
-      "model": "velocity",
-      "target": "EOD",
-      "pred": 59.2,
-      "actual": 66.0,
-      "gap": -6.8
-    },
     {
       "date": "2026-08-13",
       "type": "eod",
@@ -13135,6 +13078,76 @@
       "pred": 73.0,
       "actual": 74.0,
       "gap": -1.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "eod",
+      "made_at": "09:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 82.0,
+      "actual": 83.0,
+      "gap": -1.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "eod",
+      "made_at": "10:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 81.0,
+      "actual": 83.0,
+      "gap": -2.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "eod",
+      "made_at": "11:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 66.0,
+      "actual": 83.0,
+      "gap": -17.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "eod",
+      "made_at": "12:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 72.0,
+      "actual": 83.0,
+      "gap": -11.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "eod",
+      "made_at": "13:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 71.0,
+      "actual": 83.0,
+      "gap": -12.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "eod",
+      "made_at": "14:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 73.0,
+      "actual": 83.0,
+      "gap": -10.0
+    },
+    {
+      "date": "2026-12-14",
+      "type": "eod",
+      "made_at": "15:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 74.0,
+      "actual": 83.0,
+      "gap": -9.0
     }
   ],
   "regime6_state": {
@@ -13168,7 +13181,7 @@
     "vol10": 2.664,
     "raw_level": null,
     "source": "prev_confirmed:2026-12-11",
-    "judged_at": "2026-12-14 15:20:35",
+    "judged_at": "2026-12-14 15:30:35",
     "reason": "csv last row(2026-12-11) is not previous close (77/98 match)"
   }
 }

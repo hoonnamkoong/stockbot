@@ -459,7 +459,27 @@ class BaseSimulator:
         cost = quantity * price
         fee = cost * self.BUY_FEE_RATE
         total_cost = cost + fee
-        if self.state['cash'] < total_cost: return False
+        if self.state['cash'] < total_cost:
+            # 통째로 거부하는 대신 **살 수 있는 만큼으로 줄인다.** 거부하면 그 칸이
+            # 통째로 비어 투입률이 떨어지는데, 줄여 사면 남은 현금만큼은 일한다.
+            # 분산(5종목)과 투입률을 둘 다 지키는 유일한 방법이다.
+            #
+            # 0.20 × 5 = 100%라 평소에는 거의 발동하지 않는다 — 수수료와 주수
+            # 올림 오차로 막내가 몇 원 모자랄 때만 탄다. 발동이 잦아지면 비중이
+            # 과한 것이니 로그 빈도를 그 신호로 쓴다. 0.23(합 115%)으로 재면
+            # 막내가 9%짜리 반쪽이 되고 최대/최소가 2.55배로 벌어졌다.
+            #
+            # 1주도 못 사면 그때는 False다 — 비싼 종목에서 난다.
+            affordable = int(self.state['cash'] / (price * (1 + self.BUY_FEE_RATE))) if price > 0 else 0
+            if affordable <= 0:
+                return False
+            print(f"[{self.name}] 매수 축소 {code} {quantity}주 → {affordable}주 "
+                  f"@{price:,.0f} (현금 {self.state['cash']:,.0f}) — "
+                  f"비중 상한이 100%를 넘어 막내를 현금에 맞췄다")
+            quantity = affordable
+            cost = quantity * price
+            fee = cost * self.BUY_FEE_RATE
+            total_cost = cost + fee
         self.state['cash'] -= total_cost
         self.state['invested'] += cost
         self.state['total_fees'] = self.state.get('total_fees', 0) + fee # 수수료 누적
@@ -825,17 +845,14 @@ class BaseSimulator:
                 # 아무 흔적을 남기지 않는다 — 주문은 만들어졌는데 체결이 없으니
                 # 로그에서 "신호가 없어 안 샀다"와 구분되지 않는다.
                 #
-                # 2026-12-15에 종목당 비중을 0.19 → 0.23으로 올리면서 이 침묵이
-                # 실제 경로가 됐다: 0.23 × 5 = 115%라 마지막 매수가 현금 부족으로
-                # 떨어질 수 있다(실측 재생 4건 중 1건). 투입률을 올리는 대가로
-                # 그 사건을 받아들이기로 했으므로, **최소한 보이게는 해야 한다.**
+                # `buy()`가 모자란 칸을 현금에 맞춰 줄이므로 여기까지 오는 건
+                # **1주도 못 사는 경우뿐**이고, 그건 비싼 종목에서만 난다.
                 if not self.buy(o['code'], o['name'], o['price'], o['quantity'],
                                 reason=o.get('reason', '')):
                     cost = o['quantity'] * o['price']
                     print(f"[{self.name}] 매수 불발 {o['code']} {o['quantity']}주 "
                           f"@{o['price']:,.0f} (필요 {cost:,.0f} / 현금 "
-                          f"{self.state.get('cash', 0):,.0f}) — 비중 상한이 100%를 넘어 "
-                          f"막내가 잘렸을 수 있다")
+                          f"{self.state.get('cash', 0):,.0f}) — 1주도 못 산다")
                     continue
                 if o.get('playbook') and o['code'] in self.state['portfolio']:
                     self.state['portfolio'][o['code']]['playbook'] = o['playbook']

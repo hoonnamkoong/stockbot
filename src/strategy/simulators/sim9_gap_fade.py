@@ -5,7 +5,7 @@ from .base_simulator import BaseSimulator, get_kst_now, DEFAULT_INITIAL_CASH, lo
 _cooldown_active = BaseSimulator.cooldown_active
 
 MAX_HOLDINGS = 5
-POSITION_WEIGHT = 0.23  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.23, 실측 투입률 78.5%→90.0%)
+POSITION_WEIGHT = 0.20  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.20, 실측 투입률 92.4%→98.3%)
 
 # 갭소진 파라미터 (2026-06~07 42거래일, 체결 가능한 정보만으로 재측정해 확정)
 # 최초 스펙(갭 3 / 되밀림 -3 / 필터 없음)은 거래당 +1.50%·승률 45.7%였고,

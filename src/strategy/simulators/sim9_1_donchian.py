@@ -3,7 +3,7 @@ from .base_simulator import BaseSimulator, DEFAULT_INITIAL_CASH, log_funnel
 _cooldown_active = BaseSimulator.cooldown_active
 
 MAX_HOLDINGS = 5
-POSITION_WEIGHT = 0.23  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.23, 실측 투입률 78.5%→90.0%)
+POSITION_WEIGHT = 0.20  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.20, 실측 투입률 92.4%→98.3%)
 
 CHANNEL_DAYS = 20        # 진입 채널 (원 터틀 System 1)
 # 청산 채널. 원 터틀 System 1은 20/10이지만 2026-09-15 실측에서 10일은 너무

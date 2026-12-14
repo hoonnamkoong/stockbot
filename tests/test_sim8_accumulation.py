@@ -106,7 +106,7 @@ def test_pyramiding_fills_remaining_weight():
 
 
 def test_no_pyramiding_when_weight_already_full():
-    # 수량을 상수에서 파생시킨다 — 450주는 비중 0.19에 묶인 값이었고 0.23에서는
+    # 수량을 상수에서 파생시킨다 — 450주는 비중 0.19에 묶인 값이었고 0.20에서는
     # room이 문턱 위로 올라가 테스트가 뒤집혔다. 심8은 `room < half * 0.5`면
     # 추가하지 않으므로, 그 경계를 막 넘긴 최소 수량을 여기서 계산한다.
     from src.strategy.simulators.sim8_accumulation import POSITION_WEIGHT

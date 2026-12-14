@@ -211,7 +211,7 @@ def test_심4_1_모듈_상수를_바꾸지_않았다():
     assert s41.ADX_MAX == 60.0
     assert s41.BREAKEVEN_STOP_PCT == 0.0
     assert s41.MAX_HOLDINGS == 5
-    assert s41.POSITION_WEIGHT == 0.23
+    assert s41.POSITION_WEIGHT == 0.20
 
 
 def test_불타기_파라미터가_심4와_같다():

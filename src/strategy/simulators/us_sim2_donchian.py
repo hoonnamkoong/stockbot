@@ -31,7 +31,7 @@ from .base_simulator import BaseSimulator, log_funnel
 _cooldown_active = BaseSimulator.cooldown_active
 
 MAX_HOLDINGS = 5
-POSITION_WEIGHT = 0.23  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.23, 실측 투입률 78.5%→90.0%)
+POSITION_WEIGHT = 0.20  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.20, 실측 투입률 92.4%→98.3%)
 
 CHANNEL_DAYS = 20        # 진입 채널 (원 터틀 System 1) — 국내 Sim9-1과 동일
 EXIT_DAYS = 10           # 청산 채널

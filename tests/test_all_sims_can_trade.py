@@ -30,11 +30,10 @@ MANIFEST = os.path.join(ROOT, 'src', 'strategy', 'strategy_manifest.yaml')
 
 NAV = 3_000_000
 
-# 2026-12-15: 종목당 비중이 0.23이 되어 0.23 × 5 = 115%다. 균일가 후보에서는
-# 주수 내림이 0이라 명목 그대로 가고, 그래서 **막내 한 칸이 현금 부족으로 잘린다**
-# (`buy()`가 False를 돌려주고 `_apply`가 로그를 남긴다). 여기서 확인하는 것은
-# '구조적으로 살 수 있는가'이므로 MAX_HOLDINGS - 1로 센다 — 그 한 칸이 잘리는
-# 것 자체는 tests/test_sim_capital_utilization.py가 따로 고정한다.
+# 2026-12-15: 종목당 비중 0.20 × 5 = 100%다. 수수료와 주수 올림 오차로 막내가
+# 몇 원 모자랄 수 있는데, `buy()`가 그 칸을 현금에 맞춰 줄여 사므로 칸 수는
+# 다 찬다 — 그래서 MAX_HOLDINGS로 센다. 주수가 한두 주 줄어드는 것 자체는
+# tests/test_sim_capital_utilization.py가 따로 고정한다.
 BIG_AMOUNT = 50_000_000_000
 # ADX가 20~60에 들도록 지그재그. 완전 단조 상승은 ADX 100이라 상한(60)에 걸린다.
 ZIGZAG = [1000, 1080, 1000, 1080, 1120]
@@ -92,7 +91,7 @@ def test_sim4_momentum_can_buy(tmp_path):
 
     s.run(cands, {c['code']: ZIGZAG[-1] for c in cands})
 
-    assert len(s.state['portfolio']) == s.MAX_HOLDINGS - 1
+    assert len(s.state['portfolio']) == s.MAX_HOLDINGS
     held = s.state['portfolio'][cands[0]['code']]
     assert held['quantity'] == int(NAV * s.POSITION_WEIGHT / ZIGZAG[-1])
 
@@ -116,7 +115,7 @@ def test_sim4_2_ride_can_buy(tmp_path):
 
     s.run(cands, {c['code']: ZIGZAG[-1] for c in cands})
 
-    assert len(s.state['portfolio']) == MAX_HOLDINGS - 1
+    assert len(s.state['portfolio']) == MAX_HOLDINGS
     held = s.state['portfolio'][cands[0]['code']]
     assert held['quantity'] == int(NAV * POSITION_WEIGHT / ZIGZAG[-1])
 
@@ -227,7 +226,7 @@ def test_sim3_value_can_buy(tmp_path):
 
     s.run(cands, {c['code']: 1000 for c in cands})
 
-    assert len(s.state['portfolio']) == s.MAX_HOLDINGS - 1
+    assert len(s.state['portfolio']) == s.MAX_HOLDINGS
 
 
 # ── 심10 오케스트레이터 (국면별 위임) ────────────────────────────────

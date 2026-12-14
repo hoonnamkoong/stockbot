@@ -231,8 +231,7 @@ def test_first_real_candidates_are_bought_after_empty_runs(tmp_path, monkeypatch
     cands = _cands(entries)
     sim.run(cands, {c['code']: c['price'] for c in cands})
 
-    # 비중 합이 115%라 막내 한 칸은 현금 부족으로 의도적으로 잘린다.
-    assert len(sim.state['portfolio']) == m.MAX_HOLDINGS - 1, \
+    assert len(sim.state['portfolio']) == m.MAX_HOLDINGS, \
         f"후보가 생겼는데 안 샀다: 보유 {len(sim.state['portfolio'])}종목"
     assert sim.state['rebalance']['elapsed'] == 0
 

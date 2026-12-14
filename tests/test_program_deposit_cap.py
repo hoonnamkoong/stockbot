@@ -110,3 +110,38 @@ def test_스냅샷이_실제로_이_함수를_쓴다():
         'run_program_trading이 snapshot_cash를 부르지 않는다 — 가드가 배선되지 '
         '않았으므로 예수금 상한은 존재하지 않는 것과 같다'
     )
+
+
+# ---------------------------------------------------------------- 주수 축소 동일성
+def _adapter(snapshot):
+    """심을 실계좌 어댑터에 물리고, 수집되는 주문 리스트를 돌려준다."""
+    import src.pipeline.workers.program_trader as pt
+
+    sim = type('S', (), {})()
+    sim.state = {}
+    sim.save_state = lambda *a, **k: None
+    sim.log_trade = lambda *a, **k: None
+    return sim, pt._make_adapter(sim, snapshot, '20261215')
+
+
+def test_실전_매수도_현금에_맞춰_주수를_줄인다():
+    """페이퍼 `base.buy()`와 **같은 동작**이어야 한다 — 거부가 아니라 축소.
+
+    실전만 거부하면 같은 심이 페이퍼에선 5종목, 실전에선 4종목이 된다. 프로그램
+    매매의 전제는 "심 선택 = 실전 정확히 동일 동작"이라 이 갈림이 곧 결함이다.
+    """
+    snapshot = {'cash': 100_000, 'portfolio': {}}
+    sim, orders = _adapter(snapshot)
+
+    assert sim.buy('X', '엑스', 1_000, 500, reason='테스트') is True, \
+        '현금이 모자라다고 거부하면 안 된다 — 줄여서라도 사야 한다'
+    assert len(orders) == 1, f'주문이 안 나갔다: {orders}'
+    assert orders[0]['qty'] == 100, f"현금 10만에 1,000원짜리면 100주다: {orders[0]}"
+    assert snapshot['cash'] == 0, f"스냅샷 현금이 안 맞는다: {snapshot['cash']}"
+
+
+def test_실전도_1주를_못_사면_주문하지_않는다():
+    sim, orders = _adapter({'cash': 500, 'portfolio': {}})
+
+    assert sim.buy('X', '엑스', 1_000, 500, reason='테스트') is False
+    assert orders == [], f'1주도 못 사는데 주문이 나갔다: {orders}'

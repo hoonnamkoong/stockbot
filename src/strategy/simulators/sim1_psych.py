@@ -8,8 +8,8 @@ _parse_change_rate = BaseSimulator.parse_change_rate
 _cooldown_active = BaseSimulator.cooldown_active
 
 MIN_AMOUNT = 1_000_000_000
-MAX_HOLDINGS = 5             # 전 심 통일 (0.19 × 5 = 최대 95% 투입)
-POSITION_WEIGHT = 0.23  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.23, 실측 투입률 78.5%→90.0%)
+MAX_HOLDINGS = 5             # 전 심 통일 (0.20 × 5 = 100% 투입 목표)
+POSITION_WEIGHT = 0.20  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.20, 실측 투입률 92.4%→98.3%)
 MIN_SAMPLE = 10              # 횡단면 z 최소 표본. 미달이면 z를 만들지 않는다.
 
 # 점화 임계값 — 잠정값이다.

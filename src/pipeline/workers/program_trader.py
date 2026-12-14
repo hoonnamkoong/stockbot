@@ -462,7 +462,20 @@ def _make_adapter(sim, snapshot_state: dict, today: str, real_holdings: dict | N
             return False
         cost = quantity * price
         if snapshot_state['cash'] < cost:
-            return False  # budget 초과 → 심 스스로 매수 안 함
+            # 페이퍼 `base.buy()`와 **같은 동작**: 통째로 거부하지 않고 살 수 있는
+            # 만큼으로 줄인다. 거부하면 그 칸이 통째로 비어 예수금이 논다.
+            #
+            # 여기 `cost`는 수수료를 안 더한다(페이퍼는 더한다). 그래서 주수가 페이퍼와
+            # 1주 어긋날 수 있는데, `snapshot_cash`가 `DEPOSIT_SAFETY_RATIO`(0.99)로
+            # 이미 1%를 떼어 두므로 수수료 0.015%는 그 안에 들어간다. 시장가 체결가가
+            # 애초에 심 가격과 다르므로 1주 차이는 이 경로의 고유 오차가 아니다.
+            affordable = int(snapshot_state['cash'] / price)
+            if affordable <= 0:
+                return False  # 1주도 못 산다
+            print(f"[Program] 매수 축소 {code} {quantity}주 → {affordable}주 "
+                  f"@{price:,.0f} (현금 {snapshot_state['cash']:,.0f})")
+            quantity = affordable
+            cost = quantity * price
         orders.append({'side': 'buy', 'code': code, 'name': name, 'price': price, 'qty': quantity, 'reason': reason})
         snapshot_state['cash'] -= cost
         pf = snapshot_state['portfolio']

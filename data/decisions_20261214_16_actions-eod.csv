@@ -1,0 +1,380 @@
+cycle_id,ts,runner,sim,code,decision,reason,detail,input_hash
+,2026-12-14 16:03:12,actions-eod,돈치안,068270,entry,entry,,be3635d9c855
+,2026-12-14 16:03:12,actions-eod,돈치안,005930,skip,no_amount_surge,zamt=-0.06178126259788421,fecfcab2fea8
+,2026-12-14 16:03:12,actions-eod,돈치안,000660,skip,no_amount_surge,zamt=-0.3277812864017813,8bfc9e15c0af
+,2026-12-14 16:03:12,actions-eod,돈치안,005935,skip,no_amount_surge,zamt=-0.5850096264691608,f2ec1f3dde33
+,2026-12-14 16:03:12,actions-eod,돈치안,402340,skip,no_amount_surge,zamt=-0.7171799114296372,3cd6ef6f1851
+,2026-12-14 16:03:12,actions-eod,돈치안,373220,skip,no_amount_surge,zamt=-0.7243832431834167,7b25491d87a3
+,2026-12-14 16:03:12,actions-eod,돈치안,207940,skip,qty_zero,price=1519000.0;target=557106.5335,7bc49fbbaea8
+,2026-12-14 16:03:12,actions-eod,돈치안,009150,skip,no_amount_surge,zamt=-1.0858264799757456,f2622b8dcbcc
+,2026-12-14 16:03:12,actions-eod,돈치안,005380,skip,no_amount_surge,zamt=-0.43721298196030656,760723fbe35c
+,2026-12-14 16:03:12,actions-eod,돈치안,032830,skip,max_holdings,held=5,129932258b46
+,2026-12-14 16:03:12,actions-eod,돈치안,105560,seen,,,2e452a3fb0bf
+,2026-12-14 16:03:12,actions-eod,돈치안,028260,seen,,,3bd81c830b16
+,2026-12-14 16:03:12,actions-eod,돈치안,034730,seen,,,9dc95032b702
+,2026-12-14 16:03:12,actions-eod,돈치안,055550,seen,,,79b30d84a90a
+,2026-12-14 16:03:12,actions-eod,돈치안,006400,seen,,,31db2c8daf1f
+,2026-12-14 16:03:12,actions-eod,돈치안,000270,seen,,,47b8e8987ca7
+,2026-12-14 16:03:12,actions-eod,돈치안,012450,seen,,,0ca0581655bd
+,2026-12-14 16:03:12,actions-eod,돈치안,012330,seen,,,7cd8c56700fc
+,2026-12-14 16:03:12,actions-eod,돈치안,034020,seen,,,d1311a3f942d
+,2026-12-14 16:03:12,actions-eod,돈치안,086790,seen,,,d19517930f06
+,2026-12-14 16:03:12,actions-eod,돈치안,329180,seen,,,e467c9785c26
+,2026-12-14 16:03:12,actions-eod,돈치안,035420,seen,,,f8ed603027b3
+,2026-12-14 16:03:12,actions-eod,돈치안,066570,seen,,,eb1ea7445099
+,2026-12-14 16:03:12,actions-eod,돈치안,000810,seen,,,dbe2f81fbcd4
+,2026-12-14 16:03:12,actions-eod,돈치안,316140,seen,,,296e61e11783
+,2026-12-14 16:03:12,actions-eod,돈치안,005490,seen,,,a3d6b93e8b44
+,2026-12-14 16:03:12,actions-eod,돈치안,011200,seen,,,d97ffcb0dc58
+,2026-12-14 16:03:12,actions-eod,돈치안,010120,seen,,,bc1ecf1ba8cc
+,2026-12-14 16:03:12,actions-eod,돈치안,018260,seen,,,8e17e01a94f7
+,2026-12-14 16:03:12,actions-eod,돈치안,138040,seen,,,08f3cec225bb
+,2026-12-14 16:03:12,actions-eod,돈치안,010130,seen,,,459b746846e0
+,2026-12-14 16:03:12,actions-eod,돈치안,298040,seen,,,48ceb8f2684f
+,2026-12-14 16:03:12,actions-eod,돈치안,009540,seen,,,13dc2c418916
+,2026-12-14 16:03:12,actions-eod,돈치안,051910,seen,,,b094d0093194
+,2026-12-14 16:03:12,actions-eod,돈치안,267260,seen,,,1304dbbc584c
+,2026-12-14 16:03:12,actions-eod,돈치안,015760,seen,,,e487c95b3bc5
+,2026-12-14 16:03:12,actions-eod,돈치안,033780,seen,,,5a1fe35deb74
+,2026-12-14 16:03:12,actions-eod,돈치안,003670,seen,,,b2dd561747a1
+,2026-12-14 16:03:12,actions-eod,돈치안,086280,seen,,,fa8f100fe565
+,2026-12-14 16:03:12,actions-eod,돈치안,096770,seen,,,431a4ecfdfc3
+,2026-12-14 16:03:12,actions-eod,돈치안,042660,seen,,,a0e761c07e1e
+,2026-12-14 16:03:12,actions-eod,돈치안,003550,seen,,,7c4154b2c51a
+,2026-12-14 16:03:12,actions-eod,돈치안,042700,seen,,,25bb8f5ada8c
+,2026-12-14 16:03:12,actions-eod,돈치안,017670,seen,,,c9f3637701f4
+,2026-12-14 16:03:12,actions-eod,돈치안,024110,seen,,,7330ddd01efe
+,2026-12-14 16:03:12,actions-eod,돈치안,035720,seen,,,a24201fc5258
+,2026-12-14 16:03:12,actions-eod,돈치안,010140,seen,,,f521b9ade334
+,2026-12-14 16:03:12,actions-eod,돈치안,006800,seen,,,1c4339f39b5c
+,2026-12-14 16:03:12,actions-eod,돈치안,028050,seen,,,6100edd80b34
+,2026-12-14 16:03:12,actions-eod,돈치안,272210,seen,,,cfd060b98463
+,2026-12-14 16:03:12,actions-eod,돈치안,267250,seen,,,aef2e11676a8
+,2026-12-14 16:03:12,actions-eod,돈치안,003490,seen,,,f4023b8a2748
+,2026-12-14 16:03:12,actions-eod,돈치안,180640,seen,,,c0e1a7ead110
+,2026-12-14 16:03:12,actions-eod,돈치안,307950,seen,,,1f610c6483d0
+,2026-12-14 16:03:12,actions-eod,돈치안,030200,seen,,,95305fefec09
+,2026-12-14 16:03:12,actions-eod,돈치안,278470,seen,,,ee8e929a9c9d
+,2026-12-14 16:03:12,actions-eod,돈치안,010950,seen,,,0aef0297eb4a
+,2026-12-14 16:03:12,actions-eod,돈치안,323410,seen,,,08578baf235f
+,2026-12-14 16:03:12,actions-eod,돈치안,005830,seen,,,da339a77120a
+,2026-12-14 16:03:12,actions-eod,돈치안,047810,seen,,,6e866a794c5d
+,2026-12-14 16:03:12,actions-eod,돈치안,047050,seen,,,5219fd9d3ceb
+,2026-12-14 16:03:12,actions-eod,돈치안,259960,seen,,,f7bd12aade91
+,2026-12-14 16:03:12,actions-eod,돈치안,005940,seen,,,8fccf23189ed
+,2026-12-14 16:03:12,actions-eod,돈치안,079550,seen,,,a427572f093a
+,2026-12-14 16:03:12,actions-eod,돈치안,003230,seen,,,48023de0e04b
+,2026-12-14 16:03:12,actions-eod,돈치안,064400,seen,,,b22dd80ddf2d
+,2026-12-14 16:03:12,actions-eod,돈치안,000720,seen,,,ebab778cc64e
+,2026-12-14 16:03:12,actions-eod,돈치안,443060,seen,,,ae5346ce546f
+,2026-12-14 16:03:12,actions-eod,돈치안,000150,seen,,,0a553968c898
+,2026-12-14 16:03:12,actions-eod,돈치안,090430,seen,,,2c03cb645a72
+,2026-12-14 16:03:12,actions-eod,돈치안,352820,seen,,,3a2614756a0b
+,2026-12-14 16:03:12,actions-eod,돈치안,071050,seen,,,ec904533872a
+,2026-12-14 16:03:12,actions-eod,돈치안,064350,seen,,,cb581449d8a3
+,2026-12-14 16:03:12,actions-eod,돈치안,161390,seen,,,9f896ea6f378
+,2026-12-14 16:03:12,actions-eod,돈치안,078930,seen,,,3249386ed79e
+,2026-12-14 16:03:12,actions-eod,돈치안,011070,seen,,,ac6dadfca3a2
+,2026-12-14 16:03:12,actions-eod,돈치안,021240,seen,,,873810e32cc8
+,2026-12-14 16:03:12,actions-eod,돈치안,000500,seen,,,3f8edb6a71dc
+,2026-12-14 16:03:12,actions-eod,돈치안,016360,seen,,,0e87265495d7
+,2026-12-14 16:03:12,actions-eod,돈치안,326030,seen,,,88a2e304f0f7
+,2026-12-14 16:03:12,actions-eod,돈치안,006260,seen,,,e11c5c45338f
+,2026-12-14 16:03:12,actions-eod,돈치안,032640,seen,,,feb61d8757bb
+,2026-12-14 16:03:12,actions-eod,돈치안,128940,seen,,,c0f3c4bcf7cf
+,2026-12-14 16:03:12,actions-eod,돈치안,039490,seen,,,e06c8d9f9672
+,2026-12-14 16:03:12,actions-eod,돈치안,000100,seen,,,ffe1c7b5d44e
+,2026-12-14 16:03:12,actions-eod,돈치안,007660,seen,,,5f53c39faf6b
+,2026-12-14 16:03:12,actions-eod,돈치안,009830,seen,,,7282fb3179c1
+,2026-12-14 16:03:12,actions-eod,돈치안,377300,seen,,,e2663a5eebfd
+,2026-12-14 16:03:12,actions-eod,돈치안,005387,seen,,,a2cc2eff73c2
+,2026-12-14 16:03:12,actions-eod,돈치안,029780,seen,,,b1190e6ec17b
+,2026-12-14 16:03:12,actions-eod,돈치안,000880,seen,,,58a4e6ad1b24
+,2026-12-14 16:03:12,actions-eod,돈치안,047040,seen,,,4b4c790dc4dc
+,2026-12-14 16:03:12,actions-eod,돈치안,271560,seen,,,498a052ed867
+,2026-12-14 16:03:12,actions-eod,돈치안,241560,seen,,,add96cd688b6
+,2026-12-14 16:03:12,actions-eod,돈치안,088980,seen,,,93ec06f1cf5d
+,2026-12-14 16:03:12,actions-eod,돈치안,175330,seen,,,dc2ce5d87d98
+,2026-12-14 16:03:12,actions-eod,돈치안,036570,seen,,,eae2e11662b0
+,2026-12-14 16:03:12,actions-eod,돈치안,138930,seen,,,01c4f4c72fa4
+,2026-12-14 16:03:12,actions-eod,돈치안,004020,seen,,,ce767cdcc322
+,2026-12-14 16:03:12,actions-eod,돈치안,267270,seen,,,71ef7861de75
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000080,skip,not_stacked,,cae75a605ad9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000100,skip,not_stacked,,f88007249208
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000120,skip,not_stacked,,fe8a2c9eb179
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000150,skip,not_stacked,,114962b01e40
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000155,skip,not_stacked,,6f29025ff699
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000210,skip,not_stacked,,8c844f24e6d6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000240,skip,not_stacked,,d75bf933f966
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000270,skip,not_stacked,,b7e0ce6897d7
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000370,skip,not_stacked,,63de929489fe
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000400,skip,eps_low,eps=-216.0,df128376b9d5
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000500,skip,below_ma50,,0e28b244d435
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000640,skip,not_stacked,,3f856b1978a4
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000650,skip,not_stacked,,9e48d7e6b4ef
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000660,skip,not_stacked,,ee7a8bd0ff15
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000720,skip,not_stacked,,eefb5430a568
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000810,skip,not_stacked,,7de472e616ec
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000815,skip,not_stacked,,e60b60bf8783
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000880,skip,not_stacked,,cdb1c9cb4344
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,000990,skip,not_stacked,,abbc4657e061
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001040,skip,not_stacked,,ed055bcf2322
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001120,skip,not_stacked,,dd480eed0920
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001430,skip,not_stacked,,22e4195ca81e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001440,skip,not_stacked,,397298d5efe8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001450,skip,not_stacked,,86d1445f040b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001510,skip,not_stacked,,5ac6803551df
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001680,skip,not_stacked,,10b7c44d6961
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001740,skip,not_stacked,,31dcf92d65be
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001800,skip,not_stacked,,9d7d0ab4e1b8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,001820,skip,not_stacked,,dc813e33ce6e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,002380,skip,not_stacked,,f05bc3dcc369
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,002790,skip,not_stacked,,ff9fc81817d1
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,002960,skip,not_stacked,,3e69e369b3b1
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,002990,skip,far_below_52w_high,,e2e66cdcedaf
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003030,skip,not_stacked,,e73ed93d4faf
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003090,skip,not_stacked,,678f3881a80b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003160,skip,not_stacked,,bb858e8db2d2
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003230,skip,not_stacked,,ef8a1ccc1673
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003240,skip,not_stacked,,dbb66b963ede
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003350,skip,far_below_52w_high,,ffb47512f4da
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003490,skip,revenue_low,rev=13.2,9b257483ffa8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003530,skip,not_stacked,,1b0314cbc4de
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003540,skip,not_stacked,,a3687ccdcdd3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003545,skip,not_stacked,,d73c44e1fc7a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003550,skip,not_stacked,,099462c710dd
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003670,skip,not_stacked,,9ce483323c66
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,003690,skip,not_stacked,,1c79eb95e2f9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,004000,skip,not_stacked,,41b9ec056100
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,004020,skip,not_stacked,,1887b51704f8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,004170,skip,not_stacked,,214a62ca5707
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,004370,skip,not_stacked,,056fdd3907e7
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,004690,skip,not_stacked,,1400b0e89a79
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,004710,skip,not_stacked,,3e4812a58a85
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,004800,skip,not_stacked,,624b686d3ed4
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,004990,skip,not_stacked,,e185d63b010c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005070,skip,not_stacked,,b77146e07273
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005090,skip,not_stacked,,a7e2ec0725ef
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005180,skip,ma200_flat,,0ddb057ccfc8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005380,skip,not_stacked,,136ac5815d5d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005385,skip,not_stacked,,24595bb1555b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005387,skip,not_stacked,,daa7c6fd4ac6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005430,skip,eps_low,eps=19.2,3c3752f35b14
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005440,skip,not_stacked,,0a91d6b1337e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005490,skip,not_stacked,,7010e5fb87eb
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005690,skip,not_stacked,,be48cba5e2e6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005810,skip,not_stacked,,2e67341f687c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005830,skip,not_stacked,,4004608018d0
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005850,skip,not_stacked,,9bced6cd477a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005880,skip,not_stacked,,64c70cc7f87d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005930,skip,not_stacked,,6cd640ee253b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005935,skip,not_stacked,,c6a6f00553f4
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,005940,skip,not_stacked,,832af5673cb1
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006040,skip,not_stacked,,31e4bbc2362a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006110,skip,not_stacked,,53fcd26e322f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006120,skip,not_stacked,,d3734172b030
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006260,skip,not_stacked,,99a4ba9beab6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006280,skip,not_stacked,,5f11645a7de2
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006340,skip,not_stacked,,b56c8adf305b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006360,skip,not_stacked,,c0728f113703
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006400,skip,not_stacked,,6362c5a31e18
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006650,skip,not_stacked,,235b83a4d917
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,006800,skip,not_stacked,,15a4b6729c3a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,007070,skip,not_stacked,,03a5381f2a08
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,007310,skip,not_stacked,,c2f1845fa69d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,007340,skip,not_stacked,,a4d887a89ce8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,007660,skip,not_stacked,,b70a4ad80c31
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,007810,skip,not_stacked,,9047620206eb
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,008770,skip,not_stacked,,6cba4a18949a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,008930,skip,eps_low,eps=18.3,f358dcd175cf
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,009150,skip,not_stacked,,6b6452bdf0e4
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,009155,skip,not_stacked,,baffa7a6f49c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,009290,skip,not_stacked,,b89d5a351d37
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,009420,skip,not_stacked,,6bbdf1e7372c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,009540,skip,not_stacked,,8d8ada2dd5fb
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,009830,skip,not_stacked,,a34301a1998d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,009900,skip,not_stacked,,a2b48dd6752d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,009970,skip,not_stacked,,126a0089f9bb
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,010060,skip,not_stacked,,eb50dc275bda
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,010120,skip,not_stacked,,1827238fd968
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,010130,skip,not_stacked,,9853a7a94cef
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,010140,skip,not_stacked,,1ce822394d03
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,010950,skip,not_stacked,,c872d0b9d362
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,011070,skip,not_stacked,,0378590526f8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,011170,skip,not_stacked,,3d3a43edb2df
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,011200,skip,near_52w_low,,9265cc0ea770
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,011210,skip,not_stacked,,107b49e403c3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,011780,skip,not_stacked,,c65a0a8342f5
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,011790,skip,not_stacked,,20023080388a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,012030,skip,below_ma50,,dfb31a1493d7
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,012330,skip,not_stacked,,37e5bb1a8469
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,012450,skip,not_stacked,,f8740c74ce9a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,012630,skip,not_stacked,,e8476a4622a2
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,012750,skip,not_stacked,,8e4fb15f5633
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,014680,skip,not_stacked,,be665a1c949d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,015760,skip,not_stacked,,7f7f56371e22
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,016360,skip,not_stacked,,bfee78d13893
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,017670,skip,not_stacked,,1573bcef43f0
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,017800,skip,not_stacked,,0bbc3f41ca77
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,017900,skip,not_stacked,,cb77c583cd5a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,017960,skip,not_stacked,,1e154dcfd132
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,018260,skip,far_below_52w_high,,69045e3f3b2e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,018670,skip,not_stacked,,4f2aa211353f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,018880,skip,not_stacked,,a22159f92f8f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,020150,skip,not_stacked,,c6b17bfd63b5
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,021240,skip,eps_low,eps=2.4,6b3318a4c2b1
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,022100,skip,not_stacked,,da0dcf141b61
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,023530,skip,not_stacked,,6a96ff4d96f9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,023590,skip,not_stacked,,cda84fdd2b15
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,024110,skip,not_stacked,,77a6092210d8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,025540,skip,not_stacked,,57fe15fdd7a9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,026960,skip,not_stacked,,40cef5f073be
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,028260,skip,not_stacked,,673271b26a4f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,028670,skip,not_stacked,,62a8915dd3e4
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,029460,skip,revenue_low,rev=15.0,446f7ff4b6a0
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,029780,skip,not_stacked,,a3de1177dcc1
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,030000,skip,not_stacked,,d6564c3f9b4c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,030190,skip,not_stacked,,a84c6a3c6360
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,030200,skip,not_stacked,,d2830c2f93c5
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,031210,skip,not_stacked,,d7be57397ae6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,032350,skip,not_stacked,,725727fc0133
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,032640,skip,not_stacked,,b739b595e506
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,032830,skip,not_stacked,,557d34673db3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,033240,skip,not_stacked,,c11ed1c8cad6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,033780,skip,not_stacked,,e7a9669098f8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,034020,skip,not_stacked,,d8a7e99794a2
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,034220,skip,not_stacked,,503b8ec0f63b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,034230,skip,not_stacked,,20a186cf85dd
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,034730,skip,not_stacked,,94a9bdd7777f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,035250,skip,not_stacked,,cb0056ca6ba0
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,035420,skip,not_stacked,,f4848f0f3885
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,035720,skip,not_stacked,,48b345e342c8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,036460,skip,not_stacked,,f3628ecb71e9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,036570,skip,not_stacked,,a23ced11b23e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,039130,skip,not_stacked,,9e547840bbd7
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,039490,skip,not_stacked,,49c2e3989116
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,042660,skip,not_stacked,,1b1555d25c12
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,042700,skip,not_stacked,,89781d0121f9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,047040,skip,not_stacked,,0ed98b3b09b8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,047050,skip,not_stacked,,789dc04b072d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,047810,skip,not_stacked,,8807a3399257
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,051600,skip,not_stacked,,b78cec14fbaa
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,051900,skip,not_stacked,,5f172f37f774
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,051910,skip,not_stacked,,e877d6909429
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,051915,skip,not_stacked,,5deefa7168c3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,052690,skip,not_stacked,,a1fd4e239154
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,055550,skip,not_stacked,,3ee3db6b3fa5
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,062040,skip,not_stacked,,ca0a79d8c21e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,064350,skip,not_stacked,,c1fef650fb27
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,064400,skip,not_stacked,,b2a661b62035
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,066570,skip,not_stacked,,11fd0280545b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,066575,skip,not_stacked,,930caa4260b9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,066970,skip,not_stacked,,4ed42c432bd1
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,068270,skip,not_stacked,,601a33bfbed4
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,069260,skip,not_stacked,,9894b1a0b837
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,069620,skip,not_stacked,,ea6ca0c8431e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,069960,skip,not_stacked,,c87479c63dc6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,071050,skip,not_stacked,,0e3be99f232b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,071055,skip,not_stacked,,52303179b474
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,071320,skip,not_stacked,,b7d863aa9783
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,071970,skip,not_stacked,,a9365f242c2c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,073240,skip,not_stacked,,e41894fd3d0e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,077970,skip,not_stacked,,bb73dc5e838f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,078930,skip,not_stacked,,f18e9ae45b85
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,079160,skip,ma200_flat,,04ac2f4b9d30
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,079550,skip,not_stacked,,845a868a690c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,079900,skip,not_stacked,,03897b561552
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,081660,skip,not_stacked,,b903e94966a3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,082740,skip,not_stacked,,4be36a9599a3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,085620,skip,not_stacked,,eaf2794d2e7d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,086280,skip,not_stacked,,57c03514d324
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,086790,skip,not_stacked,,3b761a2914ad
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,088350,skip,not_stacked,,579d84a83f9c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,088980,skip,not_stacked,,f98794eb9629
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,089590,skip,not_stacked,,de32f0c1845a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,089860,skip,eps_low,eps=-17.9,52c7fc44dd3e
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,090430,skip,not_stacked,,7b52ae541a28
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,090460,skip,not_stacked,,7e041cce64ae
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,091810,skip,not_stacked,,347c8bfd52c2
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,093370,skip,not_stacked,,0e82f689de88
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,096770,skip,not_stacked,,2e6b646ccbcf
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,097230,skip,not_stacked,,4c617cfb8a1a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,097950,skip,not_stacked,,4a3306d10ee4
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,100090,skip,not_stacked,,d95f09c00710
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,100840,skip,not_stacked,,0b51abe14087
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,103140,skip,not_stacked,,d4ac4135d8f7
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,103590,skip,not_stacked,,69b4efe1e166
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,105560,skip,not_stacked,,57e90fe7e031
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,111770,skip,not_stacked,,12f1f19cde96
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,112610,skip,not_stacked,,743bebfa0ad5
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,120110,skip,not_stacked,,7fde721322e8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,128940,skip,not_stacked,,c5d334960829
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,138040,skip,below_ma50,,5ab1a64c60a0
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,138930,skip,not_stacked,,cc4426f9ee42
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,139130,skip,not_stacked,,ec7bfcb23939
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,139480,skip,not_stacked,,5383d4fc03ce
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,145720,skip,not_stacked,,63a320ef67aa
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,161390,skip,not_stacked,,af558fec7c37
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,175330,skip,not_stacked,,4a91f2becbfd
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,180640,skip,below_ma50,,bd3b5297fa43
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,181710,skip,far_below_52w_high,,276fe45ffb00
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,185750,skip,not_stacked,,04aac70be8b6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,192080,skip,not_stacked,,16bd6b11478a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,192650,skip,not_stacked,,e9e8d6ad34b7
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,195870,skip,not_stacked,,b05fbf2ff6c2
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,204320,skip,not_stacked,,cd986fcfe7e9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,207940,skip,not_stacked,,7a41e4bbbec9
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,214320,skip,not_stacked,,c0a58495cd39
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,229640,skip,not_stacked,,a56151fd4978
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,241560,skip,not_stacked,,9c82a0dc7074
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,249420,skip,not_stacked,,5a9fc72c96fa
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,251270,skip,not_stacked,,71cf94edfbbd
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,259960,skip,not_stacked,,ab48f06aa09d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,267250,skip,not_stacked,,9b7ab815c24b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,267260,skip,not_stacked,,ba8ff366a5b1
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,267270,skip,not_stacked,,a7ee32761cd3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,271560,skip,not_stacked,,9010f0297a3a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,272210,skip,not_stacked,,da36196d4d93
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,272450,skip,not_stacked,,b70aba3a6b83
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,278470,skip,not_stacked,,f9b4f619d6a3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,280360,skip,eps_low,eps=17.1,7e1d08c15cf6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,281820,skip,far_below_52w_high,,4766e960411a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,282330,skip,eps_low,eps=10.2,4c6f862938a7
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,285130,skip,not_stacked,,514939a039d1
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,298020,skip,not_stacked,,4cccef52ff0c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,298040,skip,not_stacked,,9ee87d63a060
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,298050,skip,not_stacked,,36b08dde9dbd
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,298690,skip,not_stacked,,0c8c16d13de5
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,302440,skip,not_stacked,,18dc6fbfbed8
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,307950,skip,not_stacked,,f9a5f3f7b316
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,316140,skip,not_stacked,,4e4a0b28b734
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,322000,skip,not_stacked,,2dad1ded1f46
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,323410,skip,not_stacked,,9559f9bf1f50
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,326030,skip,not_stacked,,50ceddb4eb46
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,329180,skip,not_stacked,,31e0062a198c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,336260,skip,not_stacked,,609ee58dfaa6
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,352820,skip,not_stacked,,1624ade978ad
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,353200,skip,not_stacked,,617cb0a2f87d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,361610,skip,not_stacked,,7c878a62652f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,365550,skip,not_stacked,,a483a0656855
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,373220,skip,not_stacked,,b9712f58e0bd
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,375500,skip,not_stacked,,e8c4d84d8c4f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,377300,skip,not_stacked,,f1752c90cb6b
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,383220,skip,not_stacked,,616e4a35e69f
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,395400,skip,not_stacked,,9da34185ee50
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,402340,skip,not_stacked,,0df4a11d4023
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,443060,skip,not_stacked,,c3f1392b7e67
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,450080,skip,not_stacked,,36e02e76c2b5
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,451800,skip,not_stacked,,f03666ee3ed3
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,452260,skip,not_stacked,,21eac7489afa
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,454910,skip,not_stacked,,947655fb9a2a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,456040,skip,not_stacked,,67832586dc6c
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,457190,skip,not_stacked,,6afe8435523d
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,462870,skip,not_stacked,,7757117de038
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,475150,skip,not_stacked,,a59240fa8ace
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,483650,skip,not_stacked,,efa906eb7728
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,484870,skip,not_stacked,,8e7d94a610cd
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,489790,skip,not_stacked,,6aa42c838e45
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,192820,seen,,,4c88d04f740a
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,028050,seen,,,3ab79340c376
+,2026-12-14 16:07:12,actions-eod,미너비니 감시목록,161890,seen,,,f30d2a864aa2

@@ -1,16 +1,8 @@
 {
   "initial_cash": 20000,
-  "cash": 5085.579999999998,
-  "invested": 14887.779999999999,
+  "cash": 8592.159999999998,
+  "invested": 11092.089999999998,
   "portfolio": {
-    "U": {
-      "name": "Unity Software Inc. Common Stock",
-      "quantity": 69,
-      "avg_price": 55.01,
-      "entry_date": "2026-12-10",
-      "peak_price": 56.03,
-      "is_scaled_out": false
-    },
     "BBIO": {
       "name": "BridgeBio Pharma, Inc. Common Stock",
       "quantity": 41,
@@ -45,36 +37,41 @@
     {
       "date": "2026-12-10",
       "is_win": false
+    },
+    {
+      "date": "2026-12-15",
+      "is_win": false
     }
   ],
   "cooldown_codes": {
-    "SHOP": "2026-12-13"
+    "SHOP": "2026-12-13",
+    "U": "2026-12-18"
   },
   "raw_stats": {
-    "cash": 5085.579999999998,
-    "total_asset": 19414.574999999997,
-    "profit_rate": -2.9271250000000144,
-    "holdings_count": 4,
+    "cash": 8592.159999999998,
+    "total_asset": 19395.82,
+    "profit_rate": -3.0209000000000015,
+    "holdings_count": 3,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 3.3599756689786675,
-    "turnover": 1.113401,
-    "frequency": 1.2,
+    "mdd": 3.4533325236266856,
+    "turnover": 1.28873,
+    "frequency": 1.4,
     "total_fees": 3.79569,
     "current_prices": {
+      "BBIO": 91.17,
+      "U": 50.82,
+      "BTSG": 67.83,
+      "ANET": 196.585,
       "BTSGU": 224.62,
-      "U": 50.98,
-      "ANET": 196.75,
-      "BBIO": 91.235,
-      "GKOS": 259.1,
-      "BTSG": 67.87
+      "GKOS": 259.03
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 89.920072993064,
-    "거래빈도": 6.0,
-    "자본회전율": 2.226802
+    "MDD": 89.64000242911995,
+    "거래빈도": 7.0,
+    "자본회전율": 2.57746
   }
 }

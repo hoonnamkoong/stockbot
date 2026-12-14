@@ -19,7 +19,7 @@ from .base_simulator import BaseSimulator, log_funnel
 _cooldown_active = BaseSimulator.cooldown_active
 
 MAX_HOLDINGS = 5
-POSITION_WEIGHT = 0.19
+POSITION_WEIGHT = 0.20  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.20, 실측 투입률 92.4%→98.3%)
 MIN_AMOUNT = 10_000_000  # 미국 대형주 유동성 기준 일일 거래대금 최소 문턱(USD)
 
 STOP_PCT = -7.5

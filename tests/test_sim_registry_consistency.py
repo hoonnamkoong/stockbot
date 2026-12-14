@@ -64,8 +64,19 @@ def _derived_names():
     out = {}
     for s in _manifest_sims():
         src = _read(os.path.join(ROOT, *s['module'].split('.')) + '.py')
-        m = re.search(r'super\(\)\.__init__\(\s*"([^"]+)"', src)
-        assert m, f"{s['id']}: super().__init__(\"Name\") 을 찾지 못했다"
+        # 이름을 넘기는 형태가 셋이다. 2026-12-14에 심4-3(심4 상속)을 만들면서
+        # 심4가 파생 심에 이름을 넘기려고 `name=` 기본값을 갖게 됐고, 리터럴
+        # 한 형태만 찾던 이 가드가 심4를 "이름 없음"으로 보고 멈췄다.
+        #   ① super().__init__("Bull", cash)        — 대부분의 심
+        #   ② super().__init__(cash, name="X")      — 파생 심(심4-3)
+        #   ③ def __init__(..., name="Bull")        — 파생에 이름을 넘기는 부모(심4)
+        # ②를 ③보다 먼저 본다 — 파생 심 파일에 부모의 기본값이 보이지는 않지만,
+        # 순서를 뒤집으면 자기 기본값을 가진 파생이 생길 때 조용히 틀린다.
+        m = (re.search(r'super\(\)\.__init__\(\s*"([^"]+)"', src)
+             or re.search(r'super\(\)\.__init__\([^)]*\bname\s*=\s*"([^"]+)"', src)
+             or re.search(r'def __init__\([^)]*\bname\s*=\s*"([^"]+)"', src))
+        assert m, (f"{s['id']}: 이름 인자를 찾지 못했다 — state_file·csv_file이 "
+                   f"코드가 만드는 파일과 같은지 검사할 수 없다")
         name = m.group(1).lower()
         out[s['id']] = (f'sim_{name}_state.json',
                         f'trade_history_sim_{name}.csv',

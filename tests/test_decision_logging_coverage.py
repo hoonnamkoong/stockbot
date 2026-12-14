@@ -218,6 +218,7 @@ NO_BUY_LOOP = {
     'sim0_libero.py': '분석기 — 국면만 판정하고 매매하지 않는다',
     'sim10_orchestrator.py': '오케스트레이터 — 하위 전략에 위임한다(자기 매수 루프가 없다)',
     'sim16_adm_leveraged.py': '심15(sim15_adm.py)의 판정·주문 로직을 상속한다 — 보유 ETF 매핑만 있다',
+    'sim4_3_bull_tightstop.py': '심4(sim4_bull_momentum.py)의 진입·매수 루프를 그대로 상속한다 — ATR 손절 배수와 태그만 덮는다(그게 이 심의 전부다)',
     'sim17_panic_floor.py': '분석기 — 거시 저점 국면만 판정하고 알린다(유니버스가 빈 리스트다)',
     'sim18_meltup_phase.py': '분석기 — 급등 고점 앵커의 경과 단계만 알린다(유니버스가 빈 리스트다)',
     'sim19_semi_boom.py': '분석기 — 반도체 수출의 가격·물량 분해만 알린다(유니버스가 빈 리스트다)',

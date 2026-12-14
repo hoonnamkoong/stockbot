@@ -211,7 +211,7 @@ def test_심4_1_모듈_상수를_바꾸지_않았다():
     assert s41.ADX_MAX == 60.0
     assert s41.BREAKEVEN_STOP_PCT == 0.0
     assert s41.MAX_HOLDINGS == 5
-    assert s41.POSITION_WEIGHT == 0.19
+    assert s41.POSITION_WEIGHT == 0.20
 
 
 def test_불타기_파라미터가_심4와_같다():
@@ -227,12 +227,21 @@ def test_불타기_파라미터가_심4와_같다():
     assert ride.PYRAMID_CASH_CAP == 0.15
 
 
-def test_매니페스트에_관찰_심으로_등록됐다():
+def test_매니페스트에_실전_심으로_등록됐다():
+    """2026-12-14 사용자 지시로 `tradeable: true`가 됐다. 그 전까지는 이 테스트가
+    `is False`를 고정하고 있었다 — 관찰 심에서 실전으로 올리는 변경이 조용히
+    일어나지 않게 막는 자리였고, 실제로 이 테스트가 승격을 잡아 세웠다.
+
+    표본은 매도 3건뿐이다. 승격 근거가 쌓여서가 아니라 선택지를 열어두기 위한
+    결정이고, 드롭다운에 오를 뿐 실제 운용은 `selected_sim`을 바꿔야 시작된다."""
     from src.strategy.registry import get_sim_registry
     reg = {s['id']: s for s in get_sim_registry(include_analyzers=True)}
     s = reg.get('sim4_2_bull_ride')
     assert s, '매니페스트에 없다'
-    assert s['tradeable'] is False, '관찰 심이어야 한다 — 돈 경로에 닿으면 안 된다'
+    assert s['tradeable'] is True, (
+        '실전 선택지에서 내리려면 매니페스트와 이 테스트를 같이 고칠 것 — '
+        '한쪽만 바꾸면 드롭다운과 화이트리스트가 갈린다'
+    )
     assert s['state_file'] == 'sim_bullride_state.json'
     assert s['csv_file'] == 'trade_history_sim_bullride.csv'
     # needs_buzz는 dict가 아니라 함수로 노출된다 — trade_loop의 '버즈 불필요 심'

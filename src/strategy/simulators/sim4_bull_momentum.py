@@ -21,16 +21,26 @@ class BullMomentumSimulator(BaseSimulator):
     - 고정 익절 없음: 트레일링 스탑으로만 청산하여 상승을 끝까지 라이딩.
     """
     MAX_HOLDINGS = 5
-    POSITION_WEIGHT = 0.19  # 종목당 NAV 대비 비중 (0.19 × 5 = 최대 95% 투입)
+    POSITION_WEIGHT = 0.20  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.20, 실측 투입률 92.4%→98.3%)
     # ADX 상한(2026-08-05, 심4+4-1 합산 26건 실거래 재집계로 확정):
     # [0,40)→승률88.9%/+11.22%, [40,60)→100%/+13.46%, [60,80)→50%/-2.63%, [80,100]→28.6%/-6.25%.
     # 60을 기점으로 승률·평균ROI가 뒤집힌다 — 추세가 이미 다 나온(과열) 종목을 진입시켜
     # 반전에 물리는 패턴으로 해석. 구간당 4~9건이라 정밀한 임계값까진 못 정해 구간 경계인
     # 60을 그대로 쓴다.
     ADX_MAX = 60.0
+    # 하드 손절 폭 = ATR(5일) × 이 배수. 파생 심이 **이 값만** 바꿔 손절 폭 효과를
+    # 분리 측정한다(심4-3). 진입·트레일링·불타기가 같아야 비교가 성립하므로
+    # 파생 쪽에서 다른 것을 함께 바꾸면 안 된다.
+    ATR_STOP_MULT = 3.0
+    # 로그·매매기록 reason의 머리말. 파생 심이 섞이면 사후 분석에서 두 심의
+    # 청산을 구분할 수 없다(CSV는 분리돼도 reason 문자열은 같아진다).
+    TAG = '상승모멘텀'
 
-    def __init__(self, initial_cash=DEFAULT_INITIAL_CASH):
-        super().__init__("Bull", initial_cash)
+    def __init__(self, initial_cash=DEFAULT_INITIAL_CASH, name="Bull"):
+        # name은 파생 심(심4-3)이 자기 상태·기록 파일을 갖기 위한 것이다. base가
+        # `sim_{name.lower()}_state.json`·`trade_history_sim_{name.lower()}.csv`를
+        # 이 값으로 만들므로 매니페스트의 state_file·csv_file과 반드시 일치해야 한다.
+        super().__init__(name, initial_cash)
 
     def get_universe(self):
         """코스피 당일 상승률 상위 30개 종목 (등락률 순위 FHPST01700000)."""
@@ -66,7 +76,7 @@ class BullMomentumSimulator(BaseSimulator):
 
             # 트레일링 스탑 (5% 활성화 후 고점 대비 5% 콜백) — 넓은 밴드로 잔파도 방어
             if self.check_trailing_stop(code, current_price, activation_pct=5.0, callback_pct=5.0):
-                self.sell(code, current_price, reason="[상승모멘텀] 트레일링 스탑 익절 (라이딩 종료)")
+                self.sell(code, current_price, reason=f"[{self.TAG}] 트레일링 스탑 익절 (라이딩 종료)")
                 self.add_cooldown(code, 2)
                 sold_today.add(code)
                 continue
@@ -82,15 +92,15 @@ class BullMomentumSimulator(BaseSimulator):
                 continue
             atr = self.calculate_atr(hist)
             atr_pct = (atr / avg_price) * 100
-            if profit_rate <= -(3.0 * atr_pct):
-                self.sell(code, current_price, reason=f"[상승모멘텀] ATR 3배 손절 ({profit_rate:.1f}%)")
+            if profit_rate <= -(self.ATR_STOP_MULT * atr_pct):
+                self.sell(code, current_price, reason=f"[{self.TAG}] ATR {self.ATR_STOP_MULT:g}배 손절 ({profit_rate:.1f}%)")
                 self.add_cooldown(code, 3)
                 sold_today.add(code)
                 continue
 
         if exit_no_hist:
             # 깔때기는 후보 탈락 장부라 보유 종목을 넣으면 회계가 깨진다.
-            print(f"[상승모멘텀] ATR 손절 판정 불가(이력 없음) {len(exit_no_hist)}종목: "
+            print(f"[{self.TAG}] ATR 손절 판정 불가(이력 없음) {len(exit_no_hist)}종목: "
                   f"{', '.join(exit_no_hist)} — 트레일링만 적용")
 
         # 2. 불타기 (Pyramiding) — 보유 종목 +5% & 미증액 시 1회만
@@ -137,7 +147,7 @@ class BullMomentumSimulator(BaseSimulator):
                 _fn(pyr, code, 'over_cash_cap', cost=cost, cash=self.state['cash'])
                 continue
             if self.buy(code, p_item['name'], current_price, add_qty,
-                        reason=f"[상승모멘텀] 불타기 50% (기관{orgn_support:+,}/외인{frgn_support:+,})"):
+                        reason=f"[{self.TAG}] 불타기 50% (기관{orgn_support:+,}/외인{frgn_support:+,})"):
                 pyr_bought += 1
                 self.state['portfolio'][code]['pyramided'] = True
                 self.save_state(current_prices)
@@ -229,12 +239,12 @@ class BullMomentumSimulator(BaseSimulator):
                 _fn(funnel, code, 'qty_zero', price=price, target=target_amount)
                 continue
             if self.buy(code, stock['name'], price, qty,
-                        reason=f"[상승모멘텀] 주도주 탑승 (기간 {period_change:.1f}%, ADX {adx:.1f}, 기관{orgn:+,}/외인{frgn:+,})"):
+                        reason=f"[{self.TAG}] 주도주 탑승 (기간 {period_change:.1f}%, ADX {adx:.1f}, 기관{orgn:+,}/외인{frgn:+,})"):
                 bought += 1
             else:
                 _fn(funnel, code, 'insufficient_cash',
                     need=qty * price, cash=self.state.get('cash', 0))
 
-        log_funnel('상승모멘텀', candidates, funnel, buys=bought)
+        log_funnel(self.TAG, candidates, funnel, buys=bought)
         self.save_state(current_prices)
         return self.calculate_stats(current_prices)

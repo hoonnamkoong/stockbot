@@ -49,7 +49,11 @@ amount 30억·같은 ADX 20~60·같은 period 5~40%·같은 체결강도 120·�
 팔고 사는** 꼴이 된다. 심4도 청산→불타기 순서지만 심4의 청산은 트레일링·ATR이라
 +5%와 무관하다. 이 심은 청산이 +5%를 보므로 순서가 뒤집힌다.
 
-관찰 심이다(`tradeable: false`). 실주문 경로에 닿지 않는다.
+2026-12-14 `tradeable: true` — **실전 선택지에 올랐다.** 표본은 매도 3건뿐이고
+승격 근거가 쌓여서가 아니라 선택지를 열어두기 위한 사용자 결정이다. 드롭다운에
+오를 뿐이고 실제 운용은 `selected_sim`을 이 심으로 바꿔야 시작된다 — 그때부터
+이 파일은 **돈 경로**이고, 특히 `_ride_filter`가 매도 주문을 지우는 자리라
+플래그만 켜고 주문을 지운다는 전제가 깨지면 실제로 안 팔린다.
 """
 from .base_simulator import (BaseSimulator, DEFAULT_INITIAL_CASH, get_kst_date,
                              log_funnel)

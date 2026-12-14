@@ -106,7 +106,13 @@ def test_pyramiding_fills_remaining_weight():
 
 
 def test_no_pyramiding_when_weight_already_full():
-    held = {'T001': {'name': '매집주', 'quantity': 450, 'avg_price': 1000, 'peak_price': 1000}}
+    # 수량을 상수에서 파생시킨다 — 450주는 비중 0.19에 묶인 값이었고 0.20에서는
+    # room이 문턱 위로 올라가 테스트가 뒤집혔다. 심8은 `room < half * 0.5`면
+    # 추가하지 않으므로, 그 경계를 막 넘긴 최소 수량을 여기서 계산한다.
+    from src.strategy.simulators.sim8_accumulation import POSITION_WEIGHT
+    full = 3_000_000 * POSITION_WEIGHT
+    qty = int((full - full / 2 * 0.5) / 1000) + 1
+    held = {'T001': {'name': '매집주', 'quantity': qty, 'avg_price': 1000, 'peak_price': 1000}}
     cands = [_target(price=1000, amount=50_000_000_000)] + _filler()
     orders = decide_accumulation(_view(held), cands, {'T001': 1000})
     assert [o for o in _buys(orders) if o['code'] == 'T001'] == []

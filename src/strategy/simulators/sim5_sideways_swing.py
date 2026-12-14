@@ -11,7 +11,7 @@ _cooldown_active = BaseSimulator.cooldown_active
 
 # 정본: docs/superpowers/specs/2026-09-29-sim5-regime-optimization.md §7(상수)·§8(의사코드)·§9(게이트).
 MAX_HOLDINGS = 5
-POSITION_WEIGHT = 0.19  # 종목당 NAV 대비 비중 (0.19 × 5 = 최대 95% 투입)
+POSITION_WEIGHT = 0.20  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.20, 실측 투입률 92.4%→98.3%)
 
 # 레인지 채널 + 과매도 진입
 MIN_HISTORY = 20          # 채널·RSI2 최소 일수. 10일 채널은 성과가 더 나빴다(설계서 B1)

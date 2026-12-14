@@ -47,6 +47,12 @@ from src.pipeline.workers.program_turn import (
     REGIME_TAG, SLOT_TAG, new_turn, switch_tag, record_buy, record_sell, prune_basis,
 )
 
+# 예수금 대비 주문 상한. 1.0이면 수수료만큼 모자라 마지막 주문이 거부되고,
+# 낮으면 예수금을 놀린다. 매수 수수료는 0.015%(`fees.BUY_FEE_RATE`)로 측정값이지만
+# 시장가 체결의 슬리피지는 매수 쪽을 재 본 적이 없다 — 1%는 그 미측정분을 덮으려고
+# 고른 값이고, 실측이 생기면 좁힐 자리다.
+DEPOSIT_SAFETY_RATIO = 0.99
+
 
 def accrue_realized_pnl(ledger: dict, positions: dict, code: str,
                         qty: int, price: float) -> float:
@@ -456,7 +462,20 @@ def _make_adapter(sim, snapshot_state: dict, today: str, real_holdings: dict | N
             return False
         cost = quantity * price
         if snapshot_state['cash'] < cost:
-            return False  # budget 초과 → 심 스스로 매수 안 함
+            # 페이퍼 `base.buy()`와 **같은 동작**: 통째로 거부하지 않고 살 수 있는
+            # 만큼으로 줄인다. 거부하면 그 칸이 통째로 비어 예수금이 논다.
+            #
+            # 여기 `cost`는 수수료를 안 더한다(페이퍼는 더한다). 그래서 주수가 페이퍼와
+            # 1주 어긋날 수 있는데, `snapshot_cash`가 `DEPOSIT_SAFETY_RATIO`(0.99)로
+            # 이미 1%를 떼어 두므로 수수료 0.015%는 그 안에 들어간다. 시장가 체결가가
+            # 애초에 심 가격과 다르므로 1주 차이는 이 경로의 고유 오차가 아니다.
+            affordable = int(snapshot_state['cash'] / price)
+            if affordable <= 0:
+                return False  # 1주도 못 산다
+            print(f"[Program] 매수 축소 {code} {quantity}주 → {affordable}주 "
+                  f"@{price:,.0f} (현금 {snapshot_state['cash']:,.0f})")
+            quantity = affordable
+            cost = quantity * price
         orders.append({'side': 'buy', 'code': code, 'name': name, 'price': price, 'qty': quantity, 'reason': reason})
         snapshot_state['cash'] -= cost
         pf = snapshot_state['portfolio']
@@ -658,6 +677,28 @@ def _pending_buy_cost(pending_orders: dict | None) -> float:
         p['qty'] * p['price'] for p in (pending_orders or {}).values()
         if p.get('side') == 'buy'
     )
+
+
+def snapshot_cash(effective_budget: float, invested_cost: float,
+                  real_deposit: float, pending_cost: float) -> float:
+    """심에게 넘길 가용 현금. **예산 기준과 실제 예수금 기준 중 작은 쪽.**
+
+    예산 클램프만으로는 주문이 예수금 안에 들어온다고 보장되지 않는다. 클램프가
+    더하는 보유원가는 계좌 **전체**(수동 보유 포함)인데 여기서 빼는 `invested_cost`는
+    프로그램 원장분뿐이라, 손으로 산 종목의 원가만큼 예수금을 넘어설 수 있다.
+
+    신용은 구조적으로 불가능하지만(현금 매수 TR만 쓴다) 미수는 다르다 — 국내 주식은
+    현금 주문이라도 종목별 증거금률에 따라 예수금 몇 배가 체결되고 부족분이 D+2에
+    미수금으로 남는다. 증권사 계좌의 미수 설정은 코드가 알 수 없으므로(잔고 조회에서
+    `ord_psbl_cash`를 읽지 않는다) **주문 금액 쪽에서 막는 것이 유일한 방어선**이다.
+
+    미체결 매수는 양쪽에서 뺀다. `prvs_rcdl_excc_amt`(D+2 예상 예수금)가 아직 안
+    나간 주문을 반영한다는 보장이 없고, 반영 안 된 값에 상한을 걸면 이미 낸 주문의
+    돈을 두 번 쓰게 된다.
+    """
+    by_budget = effective_budget - invested_cost
+    by_deposit = real_deposit * DEPOSIT_SAFETY_RATIO - pending_cost
+    return max(0.0, min(by_budget, by_deposit))
 
 
 def _seed_turn_basis_for_settled_buys(turn, pending_buy_codes, pre_settle_positions,
@@ -1365,7 +1406,8 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
         # (Task 6, 체결 확인 전) 이미 낸 주문이라 그 돈은 실제로 못 쓴다. 안 묶으면
         # 이번 사이클의 미확정 매수와 다음 사이클의 새 매수가 같은 예산을 두 번 쓴다.
         invested_cost = sum(p['avg_price'] * p['quantity'] for p in positions.values())
-        invested_cost += _pending_buy_cost(ledger.get('pending_orders'))
+        pending_cost = _pending_buy_cost(ledger.get('pending_orders'))
+        invested_cost += pending_cost
         snapshot_portfolio = {c: dict(p) for c, p in positions.items()}
         for c, p in snapshot_portfolio.items():
             p.setdefault('name', c)
@@ -1373,13 +1415,22 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
             p.setdefault('entry_date', today)
             p.setdefault('is_scaled_out', False)
         snapshot = {
-            'cash': max(0.0, effective_budget - invested_cost),
+            'cash': snapshot_cash(effective_budget, invested_cost,
+                                  real_deposit, pending_cost),
             'invested': invested_cost,
             'portfolio': snapshot_portfolio,
             'total_fees': 0, 'history': [effective_budget], 'daily_trades': [], 'peak_nav': effective_budget,
             'cooldown_codes': dict(ledger.get('cooldown_codes', {})),  # 손절 쿨다운 영속화
             'exec_path': 'program',  # 심이 진단 로그를 페이퍼와 분리하도록 알린다
         }
+        # 예수금 상한이 실제로 깎았을 때만 남긴다 — 걸리지 않은 가드까지 매 사이클
+        # 찍으면 로그에서 이 줄의 의미가 사라진다. 반대로 조용히 깎으면 "왜 덜 샀나"를
+        # 사후에 알 수 없다(2026-09-01 심4-1이 그랬다).
+        _by_budget = effective_budget - invested_cost
+        if snapshot['cash'] < _by_budget:
+            log(f"[Program] 예수금 상한 적용: 예산기준 {_by_budget:,.0f} → "
+                f"{snapshot['cash']:,.0f} (D+2 {real_deposit:,} × {DEPOSIT_SAFETY_RATIO}"
+                f"{f' − 미체결 {pending_cost:,.0f}' if pending_cost else ''})")
         # 이력 승계(현재 Sim1만 해당). 없으면 아무것도 안 넣는다 = 현행 동작.
         snapshot.update(_psych_carry(paper_state))
 

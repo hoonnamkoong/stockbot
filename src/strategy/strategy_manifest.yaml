@@ -202,6 +202,22 @@ simulators:
     tradeable: false  # 12-10 신설 관찰 심 — 청산 효과(vs 심4)와 불타기 효과(vs 심4-1)를 동시에 잰다
     needs_buzz: false  # 당일 등락률 상위 30 (KIS 자체 유니버스) — 심4·4-1과 동일
 
+  - id: "sim4_3_bull_tightstop"
+    module: "src.strategy.simulators.sim4_3_bull_tightstop"
+    class: "BullTightStopSimulator"
+    description: "상승 타이트손절형 — 심4와 전부 동일하고 ATR 하드 손절만 3배→1.5배(중앙 -11.3%→-5.6%). 손절 폭 효과만 분리 측정"
+    state_file: "sim_bulltight_state.json"
+    csv_file: "trade_history_sim_bulltight.csv"
+    label: "상승 타이트손절 (Sim 4-3)"
+    display_order: 48
+    ui_key: "sim4_tight"
+    short_desc: "심4 + ATR 손절 1.5배 — 손절 폭만 다르다 (관찰)"
+    chart_group: 2
+    color: "pink"
+    active: true
+    tradeable: false  # 12-14 신설 관찰 심 — 반사실 t=2.49가 본페로니 2.57에 미달해 심4를 고치는 대신 따로 잰다
+    needs_buzz: false  # 당일 등락률 상위 30 (KIS 자체 유니버스) — 심4와 동일
+
   - id: "sim10_orchestrator"
     module: "src.strategy.simulators.sim10_orchestrator"
     class: "Sim10OrchestratorSimulator"

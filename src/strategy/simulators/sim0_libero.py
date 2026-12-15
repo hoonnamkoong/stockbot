@@ -905,6 +905,21 @@ class LiberoSimulator(BaseSimulator):
         log.append(entry)
         self.state['intraday_score_log'] = log[-self.SCORE_LOG_MAX:]
 
+    def has_feature_for(self, now_kst=None) -> bool:
+        """이 시간대 버킷의 외부 피처가 이미 기록됐는가.
+
+        엔진이 수집 **전에** 이걸 묻는다. 수집은 네트워크 왕복 4번이고 타임아웃이
+        심볼당 8초라, 장중 2분 바퀴마다 부르면 이미 채운 버킷에서도 최대 32초를
+        버린다 — 바퀴 하나가 70~95초이고 그 위에 다음 바퀴 허가 게이트가 걸려
+        있으므로 꼬리 하나가 매매를 멈춘다. 멱등성이 `update_nowcast` 안에만
+        있으면 기록은 한 번이지만 **수집은 매번**이다.
+        """
+        now = now_kst or get_kst_now()
+        date_str = now.strftime('%Y-%m-%d')
+        label = self._hour_label(now)
+        return any(f.get('date') == date_str and f.get('t') == label
+                   for f in self.state.get('feature_log', []))
+
     def update_nowcast(self, measured_breadth, now_kst=None, backfill=None,
                        features=None):
         """장중 매 런 호출.

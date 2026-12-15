@@ -169,3 +169,28 @@ def test_피처는_예측값에_영향을_주지_않는다(sim):
 
 # 로그 상한(하루 생산량 x 거래일 수)은 tests/test_sim0_naive_baseline.py가 본다 —
 # 그 파일이 모델 수 계약의 주인이고, 여기서 또 재면 약한 중복이 하나 생긴다.
+
+
+# ── 수집은 버킷당 한 번만 ─────────────────────────────────────────────
+#
+# 기록 멱등성(`update_nowcast` 안)과 **수집** 멱등성은 다른 것이다. 처음에 나는
+# 앞의 것만 두고 수집을 2분 바퀴마다 돌게 뒀다 — 기록은 한 번이니 로그로는 멀쩡해
+# 보이고, 비용(왕복 4번·최대 32초)만 매 바퀴 나간다. 조용히 틀린 쪽이다.
+
+def test_피처가_없는_버킷은_수집이_필요하다고_답한다(sim):
+    assert sim.has_feature_for(_at(10)) is False
+
+
+def test_같은_버킷에_기록된_뒤에는_수집이_필요없다고_답한다(sim):
+    from datetime import datetime
+    sim.update_nowcast(60.0, now_kst=_at(10), features={'kospi': -1.5})
+    assert sim.has_feature_for(_at(10)) is True
+    # 같은 시간대의 다른 분이어도 같은 버킷이다
+    assert sim.has_feature_for(datetime(2026, 12, 15, 10, 57)) is True
+
+
+def test_다음_버킷과_다음_날은_다시_수집이_필요하다(sim):
+    from datetime import datetime
+    sim.update_nowcast(60.0, now_kst=_at(10), features={'kospi': -1.5})
+    assert sim.has_feature_for(_at(11)) is False
+    assert sim.has_feature_for(datetime(2026, 12, 16, 10, 5)) is False

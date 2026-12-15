@@ -537,11 +537,17 @@ class TradeEngineWorker(BaseWorker):
                 # 외부 피처는 **있으면 좋은 것**이다. 야후가 429를 주거나 느려도
                 # 나우캐스트 본체(실측·예측·채점)는 그대로 돌아야 하므로 여기서
                 # 삼킨다. 개별 심볼 실패는 fetch 안에서 None으로 처리된다.
-                try:
-                    features = fetch_market_features(log=self.log)
-                except Exception as e:
-                    self.log_error(f"외부 피처 수집 실패(무시): {e}")
-                    features = None
+                #
+                # 버킷당 한 번만 긷는다. 기록 쪽 멱등성은 `update_nowcast` 안에
+                # 있지만 그건 **수집을 막지 않는다** — 이 블록은 장중 2분 바퀴마다
+                # 돌아서, 묻지 않으면 이미 채운 버킷에서도 왕복 4번(최대 32초)을
+                # 버린다. 바퀴 하나가 70~95초인 예산에서 그 꼬리가 매매를 멈춘다.
+                features = None
+                if not sim.has_feature_for(now_kst):
+                    try:
+                        features = fetch_market_features(log=self.log)
+                    except Exception as e:
+                        self.log_error(f"외부 피처 수집 실패(무시): {e}")
                 sim.update_nowcast(
                     live_breadth['breadth'], now_kst=now_kst,
                     backfill=lambda hhmm: self._backfill_breadth_kis(hhmm, codes),

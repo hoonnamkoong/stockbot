@@ -5,21 +5,25 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 불만과 함께 공매도 금지 요구가 나타나지만, 기업 자체에 대한 분석이나 객관적 근거는 부족함.",
-        "sentiment": "-5",
-        "keywords": []
+        "posts_summary": "국내 증시 부진 및 정치적 이슈에 대한 불만과 함께 SK하이닉스 주가 하락에 대한 우려 제기.",
+        "sentiment": "-6",
+        "keywords": [
+          "증시",
+          "정치",
+          "주가"
+        ]
       }
     },
     "007390": {
       "name": "네이처셀",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "줄기세포 치료제 관련 기대와 불신, 공매도 세력에 대한 언급 및 경영진에 대한 비판.",
-        "sentiment": "-3",
+        "posts_summary": "신약 개발 관련 허위 논란 및 경영진에 대한 불신 심화로 인한 주가 하락 및 부정적 전망.",
+        "sentiment": "-8",
         "keywords": [
-          "줄기세포",
-          "FDA",
-          "공매도"
+          "신약",
+          "논란",
+          "불신"
         ]
       }
     },
@@ -27,20 +31,24 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 불안정성 언급 및 주가 하락 관련 부정적 의견.",
-        "sentiment": "-8",
-        "keywords": []
+        "posts_summary": "정치 관련 비판 및 정부 정책 불만 제기로 인한 주가 하락 우려.",
+        "sentiment": "-5",
+        "keywords": [
+          "정치",
+          "정부",
+          "주가"
+        ]
       }
     },
     "064400": {
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "AI 테마 연관성, 삼성 SDS 등 동종업계 호재 및 공매도 물량 차익 실현 기대감으로 인한 상승 전망.",
+        "posts_summary": "AI 관련 기술 성장 및 삼성 SDS 등 타사 급등에 따른 동반 상승 기대감.",
         "sentiment": "4",
         "keywords": [
           "AI",
-          "공매도",
+          "기술",
           "상승"
         ]
       }
@@ -49,11 +57,11 @@
       "name": "노타",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "국가 AI 사업 및 엔비디아·삼성전자·Arm 등과의 협력 기반으로 인한 수혜 기대감.",
-        "sentiment": "2",
+        "posts_summary": "국가 AI 사업 참여 및 엔비디아, 삼성전자 등과의 협력을 통한 성장 기대.",
+        "sentiment": "3",
         "keywords": [
           "AI",
-          "국가 사업",
+          "국가사업",
           "협력"
         ]
       }
@@ -75,11 +83,12 @@
       "name": "대한항공",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "항공주 전반의 하락세와 개별 종목에 대한 부정적 전망, 기관 및 외국인 매도세 관찰.",
-        "sentiment": "-6",
+        "posts_summary": "항공주 전반의 하락세 속 대한항공의 급락 및 개인 투자자들의 매수/매도 관망.",
+        "sentiment": "-7",
         "keywords": [
           "항공주",
-          "매도세"
+          "하락",
+          "매매"
         ]
       }
     },
@@ -87,12 +96,12 @@
       "name": "인텔리빅스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 및 로봇 테마 연관성, 기업 간 협력 및 기술력을 바탕으로 군수·보안용 수주 기대감 상승.",
+        "posts_summary": "AI 및 로봇 테마 기대감과 함께 기술력 및 사업 연관성에 대한 긍정적 전망.",
         "sentiment": "7",
         "keywords": [
           "AI",
           "로봇",
-          "수주"
+          "기술력"
         ]
       }
     },
@@ -215,12 +224,12 @@
       "name": "코나아이",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "지역화폐 예산 증액 및 핀테크 밸류체인 관련 긍정적 전망. 쿠콘과의 지분 관계 언급.",
-        "sentiment": "7",
+        "posts_summary": "지역화폐 사업 성장 및 핀테크 밸류체인 내에서의 잠재력에 대한 기대감.",
+        "sentiment": "6",
         "keywords": [
           "핀테크",
           "지역화폐",
-          "밸류체인"
+          "밸류"
         ]
       }
     }

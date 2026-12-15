@@ -5,12 +5,12 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 상황과 연계된 주가 하락에 대한 불만. 공산화 우려 등 정치적 발언.",
-        "sentiment": "-7",
+        "posts_summary": "정치적 이슈와 연관된 주가 하락 언급. 부정적 시장 전망.",
+        "sentiment": "-5",
         "keywords": [
-          "정치",
           "주가",
-          "공산화"
+          "정치",
+          "시장"
         ]
       }
     },
@@ -18,11 +18,11 @@
       "name": "네이처셀",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "줄기세포 치료제 개발 및 FDA 승인 관련 긍정적 기대감 있으나, 대표 및 회사 경영진에 대한 불신과 비판이 혼재. 공매도 세력 언급.",
-        "sentiment": "-5",
+        "posts_summary": "줄기세포 치료제 관련 논란 및 경영진에 대한 불신. 공매도 세력 언급.",
+        "sentiment": "-6",
         "keywords": [
           "줄기세포",
-          "FDA",
+          "공매도",
           "경영진"
         ]
       }
@@ -31,11 +31,11 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 논쟁으로 인한 주가 하락에 대한 불만 표출. 정부 정책에 대한 비판.",
-        "sentiment": "-8",
+        "posts_summary": "정치적 이슈로 인한 주가 하락 언급. 외국인 매도세 지속.",
+        "sentiment": "-3",
         "keywords": [
-          "정치",
-          "정부",
+          "공매도",
+          "외국인",
           "주가"
         ]
       }
@@ -83,12 +83,12 @@
       "name": "대한항공",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "항공주 전반의 하락세 속 대한항공의 부진. 기관 및 외국인 매도세 관찰.",
-        "sentiment": "-5",
+        "posts_summary": "항공주 전반에 대한 부정적 전망. 외인/기관 매도세 언급.",
+        "sentiment": "-4",
         "keywords": [
           "항공주",
-          "매도세",
-          "하락"
+          "외국인",
+          "기관"
         ]
       }
     },
@@ -96,7 +96,7 @@
       "name": "인텔리빅스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 및 로봇 테마와 연계된 인텔리빅스의 기술력과 군사/보안용 수주 가능성 언급. 피지컬 AI 대장주로서의 전망.",
+        "posts_summary": "AI 및 로봇 테마 관련 기술력 및 수주 기대감. 높은 목표가 제시.",
         "sentiment": "7",
         "keywords": [
           "AI",

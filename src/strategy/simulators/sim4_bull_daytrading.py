@@ -27,8 +27,47 @@ def _partial_days(p_item, today):   # sim4-1 고유(base에 없음)
         return 0
 
 
+
+def _slots_used(portfolio, sold, target_amount):
+    """점유 슬롯을 **자본으로** 센다 — 종목 개수가 아니라.
+
+    왜 개수로는 안 되나: 칸이 작아지는 경로가 셋인데, 작아져도 개수로는 온전한
+    한 칸을 통째로 막는다.
+      ① +5% 1차 분할익절로 수량이 반이 된 칸
+      ② 실전 지정가의 부분체결
+      ③ `int(target_amount / price)` 내림 — 89,200원짜리는 1주가 슬롯의 14%
+    그리고 이 심엔 보충 경로가 없다(`code in portfolio` → continue, 불타기는
+    심4-2 담당). 그래서 5칸이 차는 순간 남은 예수금을 쓸 방법이 사라진다.
+    2026-12-15 실전 실측: 투입률 67.6%(보유원가 4,129,735 / 계좌가치 6,108,250)인데
+    깔때기는 `max_holdings`로 끝났다 — 자본 환산 3.38슬롯에서 걸린 것이다.
+
+    **칸당 상한(min(1.0, ...))을 두지 않는다.** 같은 함수를 쓰는 심4-2는 불타기로
+    한 칸을 여러 슬롯 크기로 키우는데, 그걸 1.0으로 세면 과투입을 허용한다.
+    `quantity * avg_price`는 원가이므로(가격 변동으로 안 움직인다) 있는 그대로
+    더하면 그게 곧 투입 자본이다.
+
+    1차 분할익절 주문이 이 사이클에 막 나간 칸은 `sold`에 안 들어가므로(부분
+    매도라 `mark_partial`만 붙는다) 한 사이클 동안 원가 전액으로 셈된다 —
+    다음 사이클에 저절로 맞춰지고, 과소가 아니라 **과대** 계산이라 과투입
+    방향으로는 틀리지 않는다.
+    """
+    if target_amount <= 0:
+        return float(len(portfolio) - len(sold))
+    invested = sum(p.get('quantity', 0) * p.get('avg_price', 0)
+                   for c, p in portfolio.items() if c not in sold)
+    return invested / target_amount
+
+
 MAX_HOLDINGS = 5
 POSITION_WEIGHT = 0.20  # 종목당 NAV 대비 비중 (2026-12-15: 0.19→0.20, 실측 투입률 92.4%→98.3%)
+# 자본 환산 슬롯이 남아도 종목 수는 여기서 끊는다. 부분체결이 반복되면 작은 칸이
+# 계속 늘 수 있어서, 자본 게이트 하나만으로는 이름이 무한히 번진다.
+MAX_NAMES = 8
+# 새 칸을 열려면 자본이 이만큼은 남아 있어야 한다. 주수 내림이 남기는 부스러기로
+# 칸을 열면 안 되기 때문이다 — 1,100원짜리 다섯 칸을 채우면 잔여가 슬롯의 0.4%라,
+# 문턱이 없으면 2주짜리 칸이 생겨 왕복 수수료만 물고 청산 로직까지 타게 된다.
+# 반대로 메우려는 구멍(2026-12-15 실전 67.6%)은 **한 슬롯 가까이**였다.
+MIN_NEW_SLOT = 0.5
 # ADX 상한(2026-08-05, 심4+4-1 합산 26건 실거래 재집계로 확정):
 # [0,40)→승률88.9%/+11.22%, [40,60)→100%/+13.46%, [60,80)→50%/-2.63%, [80,100]→28.6%/-6.25%.
 # 60을 기점으로 승률·평균ROI가 뒤집힌다 — 추세가 이미 다 나온(과열) 종목을 진입시켜
@@ -123,7 +162,8 @@ def decide_bull_daytrade(view, candidates, current_prices, funnel=None):
                 sold.add(code); continue
     # 2. 진입
     target_amount = view['nav'] * POSITION_WEIGHT
-    held = len(portfolio) - len(sold)
+    held = _slots_used(portfolio, sold, target_amount)
+    names = len(portfolio) - len(sold)
     # 런당 한 번만 판정한다(종목마다 재계산하면 같은 답을 후보 수만큼 다시 낸다).
     tick_outage = BaseSimulator.tick_power_outage(candidates)
     # 이력은 후보가 아니라 공급분(view['price_history'])에서도 읽는다. 날짜는 단일 시계에서 —
@@ -136,8 +176,8 @@ def decide_bull_daytrade(view, candidates, current_prices, funnel=None):
         # 않아 "후보 30 중 23만 설명되는" 로그가 나왔고, 그날 매매 0건의 원인을
         # 소급 추론해야 했다. 여기서 끊기면 뒤 후보는 평가조차 안 되므로,
         # 몇 개를 안 봤는지가 남아야 후보 수와 탈락 수의 합이 맞는다.
-        if held >= MAX_HOLDINGS:
-            _fn(funnel, '_gate', 'max_holdings', held=held)
+        if held > MAX_HOLDINGS - MIN_NEW_SLOT or names >= MAX_NAMES:
+            _fn(funnel, '_gate', 'max_holdings', held=round(held, 2), names=names)
             break
         code = stock['code']
         if code in portfolio or code in sold or _cooldown_active(view['cooldown_codes'], code):
@@ -183,7 +223,8 @@ def decide_bull_daytrade(view, candidates, current_prices, funnel=None):
             orders.append({'action': 'BUY', 'code': code, 'name': stock['name'], 'price': price,
                            'quantity': qty, 'cooldown': None,
                            'reason': f"[단타] 탑승 (기간 {period_change:.1f}%, ADX {adx:.1f}, 기관{stock.get('orgn_fake_ntby_qty',0):+,}/외인{stock.get('frgn_fake_ntby_qty',0):+,})"})
-            held += 1
+            held += (qty * price) / target_amount if target_amount > 0 else 1
+            names += 1
     return orders
 
 

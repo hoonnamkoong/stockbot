@@ -174,3 +174,105 @@ def test_history_supplied_by_view_is_used(monkeypatch):
 
     assert adx_in == [PRIOR4 + [LIVE]]
     assert [o['action'] for o in orders] == ['BUY']
+
+
+# ── 슬롯을 개수가 아니라 자본으로 센다 (2026-12-16) ──────────────────────────
+#
+# 2026-12-15 실전: 투입률 67.6%(보유원가 4,129,735 / 계좌가치 6,108,250)인데
+# 깔때기는 `탈락: max_holdings 1`로 끝났다. 자본 환산 3.38슬롯에서 게이트가
+# 걸린 것이다. `held = len(portfolio) - len(sold)`가 **종목 개수**를 세기
+# 때문인데, 칸이 작아지는 경로가 셋이라 개수와 자본이 벌어진다 —
+#   ① +5% 1차 분할익절로 수량이 반이 된 칸
+#   ② 실전 지정가의 부분체결
+#   ③ `int(target/price)` 내림 (89,200원짜리는 1주가 슬롯의 14%)
+# 심4-1엔 보충 경로가 없으므로(`code in portfolio` → continue) 5칸이 찬 뒤
+# 남은 예수금을 쓸 방법이 **구조적으로 없다**.
+
+def _held(nav, portfolio):
+    return {'nav': nav, 'portfolio': portfolio, 'cooldown_codes': {}}
+
+
+def _pos(qty, avg):
+    return {'quantity': qty, 'avg_price': avg, 'entry_date': '2099-01-01'}
+
+
+def _run_with(portfolio, stocks, nav=3_000_000):
+    """청산 분기를 타지 않도록 current_prices를 비워 둔다(cur<=0 → continue)."""
+    funnel = []
+    orders = decide_bull_daytrade(_held(nav, portfolio), stocks, {}, funnel=funnel)
+    return orders, funnel
+
+
+def test_반쪽_칸이_있으면_한_칸_더_산다():
+    """슬롯목표 600,000. 온전한 4칸 + 분할익절로 반이 된 1칸 = 자본 4.5슬롯.
+
+    개수로 세면 5칸이라 막히지만, 남은 자본이 반 칸이므로 더 살 수 있어야 한다.
+    """
+    pf = {f'00000{i}': _pos(6, 100_000) for i in range(1, 5)}
+    pf['000005'] = _pos(3, 100_000)          # +5% 분할익절 뒤 반쪽
+    pf['000005']['partial_sold'] = True
+
+    orders, funnel = _run_with(pf, [_stock()])
+
+    assert [o['action'] for o in orders] == ['BUY'], \
+        f'자본 4.5슬롯인데 막혔다 — funnel={funnel}'
+
+
+def test_온전한_다섯_칸이면_막힌다():
+    """게이트의 **원래 의도**(집중도 상한)는 그대로 지켜져야 한다."""
+    pf = {f'00000{i}': _pos(6, 100_000) for i in range(1, 6)}   # 정확히 5.0슬롯
+
+    orders, funnel = _run_with(pf, [_stock()])
+
+    assert orders == []
+    assert funnel[0]['reason'] == 'max_holdings'
+
+
+def test_불타기로_커진_칸은_자본만큼_센다():
+    """심4-2는 같은 함수를 쓴다. 3슬롯짜리 한 칸을 1칸으로 세면 과투입된다.
+
+    `min(1.0, ...)`로 칸당 상한을 두면 바로 이 경우가 깨진다 — 자본을 있는
+    그대로 세야 한다.
+    """
+    pf = {'000001': _pos(18, 100_000),       # 1,800,000 = 3.0슬롯 (불타기)
+          '000002': _pos(6, 100_000),
+          '000003': _pos(6, 100_000)}        # 합 5.0슬롯
+
+    orders, _ = _run_with(pf, [_stock()])
+
+    assert orders == [], '자본 5.0슬롯인데 더 샀다 — 칸당 상한을 두면 이렇게 깨진다'
+
+
+def test_종목_수_하드캡이_과분산을_막는다():
+    """자본이 남아도 이름이 너무 늘면 끊는다. 부분체결이 반복될 때의 방어선."""
+    from src.strategy.simulators.sim4_bull_daytrading import MAX_NAMES
+    pf = {f'{i:06d}': _pos(1, 60_000) for i in range(1, MAX_NAMES + 1)}  # 칸당 0.1슬롯
+
+    orders, funnel = _run_with(pf, [_stock()])
+
+    assert orders == [], f'자본은 {MAX_NAMES * 0.1}슬롯뿐이지만 종목 수에서 끊어야 한다'
+    assert funnel[0]['reason'] == 'max_holdings'
+
+
+def test_부스러기로는_칸을_안_열고_반칸이면_연다():
+    """`MIN_NEW_SLOT`의 양쪽을 한 자리에서 고정한다.
+
+    "부스러기로 칸을 열지 않는다"는 이미
+    `test_sim_capital_utilization.py::test_sim4_1_fills_every_slot_near_100pct`가
+    1,100원 픽스처로 지킨다(주수 내림 잔여 0.4%에서 6번째 칸이 안 생겨야 한다).
+    여기서 겹치지 않게 잡는 것은 **반대쪽** — 잔여가 문턱을 넘으면 실제로 열리는가.
+    문턱이 없으면 앞 테스트가, 문턱이 1.0이면 이 테스트가 깨진다.
+    """
+    from src.strategy.simulators.sim4_bull_daytrading import MIN_NEW_SLOT
+    assert MIN_NEW_SLOT == 0.5
+
+    # 슬롯목표 600,000. 잔여 0.4슬롯(240,000) → 문턱 미달 → 안 연다.
+    tight = {f'00000{i}': _pos(6, 100_000) for i in range(1, 5)}
+    tight['000005'] = _pos(6, 60_000)        # 360,000 = 0.6슬롯 → 합 4.6슬롯
+    assert _run_with(tight, [_stock()])[0] == [], '잔여 0.4슬롯에서 칸을 열었다'
+
+    # 잔여 0.6슬롯(360,000) → 문턱 통과 → 연다.
+    loose = {f'00000{i}': _pos(6, 100_000) for i in range(1, 5)}
+    loose['000005'] = _pos(4, 60_000)        # 240,000 = 0.4슬롯 → 합 4.4슬롯
+    assert [o['action'] for o in _run_with(loose, [_stock()])[0]] == ['BUY'], \
+        '잔여 0.6슬롯인데 안 열었다'

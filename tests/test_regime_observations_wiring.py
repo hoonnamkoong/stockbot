@@ -55,7 +55,12 @@ def test_마감_런에서도_관측을_남긴다():
     assert fin < now, 'finalize 분기가 nowcast보다 앞에 있어야 이 테스트의 구간이 맞다'
     assert '_append_regime_observation' in src[fin:now], \
         'finalize 분기에서 관측을 남기지 않으면 종가가 이력에 빠진다'
-    assert '_append_regime_observation' in src[now:now + 800], \
+    # 고정 바이트 창(구 800자)은 쓰지 않는다 — 주석 몇 줄에 밀려 거짓 실패가 난다.
+    # 2026-12-15에 실제로 그랬다(피처 수집 가드 주석 6줄). 아래
+    # `test_기록_실패가_매매를_막지_않는다`가 2026-08-30에 배운 것과 같은 교훈이라
+    # 같은 방식으로 고친다: 분기의 **구조적 끝**(try를 닫는 except)까지를 본다.
+    end = src.index('\n        except Exception as e:', now)
+    assert '_append_regime_observation' in src[now:end], \
         'nowcast 분기에서도 남겨야 장중 10분 해상도가 된다'
 
 

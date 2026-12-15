@@ -3,11 +3,11 @@
     "code": "005930",
     "name": "삼성전자",
     "market": "KOSPI",
-    "price": 170700,
+    "price": 170300,
     "recent_posts_count": 800,
-    "unique_posters": 560,
+    "unique_posters": 554,
     "fact_score": 0.0,
-    "total_likes": 1984,
+    "total_likes": 2008,
     "foreign_rate": 45.74,
     "foreign_change": -0.12,
     "inst_net_buy": 2002468,
@@ -16,16 +16,16 @@
     "day_high": 176400,
     "day_low": 169400,
     "prev_foreign_rate": 45.86,
-    "posts_summary": "정치적 이슈로 인해 주식 시장에 대한 국민적 분노와 정부 불신이 고조되고 있다는 내용.",
-    "sentiment": "-8",
+    "posts_summary": "정치적 이슈에 대한 불만으로 주가 하락 및 정부 무능 비판.",
+    "sentiment": "-5",
     "top_keywords": [],
     "consecutive_days": 26,
     "status": "활성",
-    "change_rate": "-2.74%",
+    "change_rate": "-2.96%",
     "signal": null,
-    "current_price": 170700,
-    "volume": 14543534,
-    "amount": 2504725343200,
+    "current_price": 170300,
+    "volume": 14984334,
+    "amount": 2579833589800,
     "posts": [
       {
         "nid": "433868156",
@@ -36,6 +36,11 @@
         "nid": "433869249",
         "title": "이정부가 할줄아는건 내란몰이와 탄핵 뿐",
         "likes": 18
+      },
+      {
+        "nid": "433871442",
+        "title": "참다  참다  못 버티고  갑니다  손절............",
+        "likes": 17
       },
       {
         "nid": "433866953",
@@ -58,8 +63,13 @@
         "likes": 14
       },
       {
-        "nid": "433871442",
-        "title": "참다  참다  못 버티고  갑니다  손절............",
+        "nid": "433871629",
+        "title": "정권",
+        "likes": 13
+      },
+      {
+        "nid": "433871278",
+        "title": "범죄자 이재명 탄핵해야함",
         "likes": 13
       },
       {
@@ -78,13 +88,18 @@
         "likes": 13
       },
       {
-        "nid": "433871354",
-        "title": "내리는 이유를 모른다고?",
+        "nid": "433871704",
+        "title": "이재명 하야하면",
         "likes": 12
       },
       {
-        "nid": "433871278",
-        "title": "범죄자 이재명 탄핵해야함",
+        "nid": "433871501",
+        "title": "이게 나라냐",
+        "likes": 12
+      },
+      {
+        "nid": "433871354",
+        "title": "내리는 이유를 모른다고?",
         "likes": 12
       },
       {
@@ -98,13 +113,13 @@
         "likes": 12
       },
       {
-        "nid": "433871629",
-        "title": "정권",
+        "nid": "433871551",
+        "title": "이재명 부부동반 해외 여행가고",
         "likes": 11
       },
       {
-        "nid": "433871501",
-        "title": "이게 나라냐",
+        "nid": "433870207",
+        "title": "범죄자 이재명 탄핵",
         "likes": 11
       },
       {
@@ -143,16 +158,6 @@
         "likes": 11
       },
       {
-        "nid": "433865320",
-        "title": "범죄자 이재명 탄핵이 답이다",
-        "likes": 11
-      },
-      {
-        "nid": "433870207",
-        "title": "범죄자 이재명 탄핵",
-        "likes": 10
-      },
-      {
         "nid": "433868879",
         "title": "이재명 지지율 삼삼한데",
         "likes": 10
@@ -170,11 +175,6 @@
       {
         "nid": "433867400",
         "title": "준호를 픽한 이유.",
-        "likes": 10
-      },
-      {
-        "nid": "433866831",
-        "title": "나라꼴이  삼전닉스같네",
         "likes": 10
       }
     ],
@@ -302,8 +302,8 @@
       2843409060500,
       2690059344000
     ],
-    "tick_power": 99.02,
-    "bid_ask_ratio": 0.49522673031026254,
+    "tick_power": 99.26,
+    "bid_ask_ratio": 0.45460202391045634,
     "frgn_fake_ntby_qty": -3635000,
     "orgn_fake_ntby_qty": 284000,
     "sum_fake_ntby_qty": -3351000,
@@ -317,20 +317,24 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 26.01,
-    "pbr": 2.67,
+    "per": 25.94,
+    "pbr": 2.66,
     "eps": 6564,
     "bps": 63997,
     "w52_hgpr": 374500,
     "w52_lwpr": 102700,
-    "mkt_cap": 9979598,
-    "keywords": [],
+    "mkt_cap": 9956212,
+    "keywords": [
+      "탄핵",
+      "정부",
+      "주식"
+    ],
     "sparkline_price": [
-      169500,
       170200,
       170700,
       170700,
-      170700
+      170700,
+      170300
     ],
     "sparkline_posts": [
       800,
@@ -346,12 +350,12 @@
     "code": "003490",
     "name": "대한항공",
     "market": "KOSPI",
-    "price": 30300,
-    "recent_posts_count": 139,
-    "unique_posters": 71,
+    "price": 30250,
+    "recent_posts_count": 143,
+    "unique_posters": 73,
     "fact_score": 0.1,
-    "total_likes": 287,
-    "foreign_rate": 56.36,
+    "total_likes": 289,
+    "foreign_rate": 56.34,
     "foreign_change": 0.17,
     "inst_net_buy": 611741,
     "prev_close": 32900,
@@ -359,16 +363,16 @@
     "day_high": 32950,
     "day_low": 30050,
     "prev_foreign_rate": 28.26,
-    "posts_summary": "국내 항공주에 대한 부정적인 전망과 함께 제주항공과의 비교, 기관 및 외국인 매도세에 대한 언급.",
-    "sentiment": "-5",
+    "posts_summary": "항공주 전반의 하락세 속에서 제주항공과의 비교 언급.",
+    "sentiment": "-3",
     "top_keywords": [],
     "consecutive_days": 2,
     "status": "활성",
-    "change_rate": "-7.90%",
+    "change_rate": "-8.05%",
     "signal": null,
-    "current_price": 30300,
-    "volume": 2959686,
-    "amount": 91678941175,
+    "current_price": 30250,
+    "volume": 3034562,
+    "amount": 93947100675,
     "posts": [
       {
         "nid": "433858471",
@@ -486,6 +490,11 @@
         "likes": 4
       },
       {
+        "nid": "433869749",
+        "title": "이럴거면 말이다...,",
+        "likes": 3
+      },
+      {
         "nid": "433869541",
         "title": "어제 고점에서 사신분 있음?",
         "likes": 3
@@ -513,11 +522,6 @@
       {
         "nid": "433848969",
         "title": "대장 제주항공 3% 돌파 ㅋㅋㅋㅋ",
-        "likes": 3
-      },
-      {
-        "nid": "433843661",
-        "title": "31000원은 한번 찍고갈 분위기네",
         "likes": 3
       }
     ],
@@ -645,8 +649,8 @@
       83123014200,
       181340028950
     ],
-    "tick_power": 43.39,
-    "bid_ask_ratio": 0.25077606885847326,
+    "tick_power": 43.62,
+    "bid_ask_ratio": 0.2416327119316338,
     "frgn_fake_ntby_qty": -975000,
     "orgn_fake_ntby_qty": -92000,
     "sum_fake_ntby_qty": -1067000,
@@ -660,44 +664,44 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 14.35,
+    "per": 14.33,
     "pbr": 1.02,
     "eps": 2111,
     "bps": 29659,
     "w52_hgpr": 33900,
     "w52_lwpr": 21600,
-    "mkt_cap": 111571,
+    "mkt_cap": 111387,
     "keywords": [
       "항공주",
-      "기관",
-      "외국인"
+      "제주항공",
+      "기관 외국인"
     ],
     "sparkline_price": [
-      30200,
       30150,
       30300,
       30300,
-      30300
+      30300,
+      30250
     ],
     "sparkline_posts": [
       138,
-      138,
       140,
       140,
-      139
+      139,
+      143
     ],
-    "avg_posts": 139.0,
-    "total_posts": 695
+    "avg_posts": 140.0,
+    "total_posts": 700
   },
   {
     "code": "000660",
     "name": "SK하이닉스",
     "market": "KOSPI",
-    "price": 1137000,
+    "price": 1134000,
     "recent_posts_count": 800,
-    "unique_posters": 570,
+    "unique_posters": 568,
     "fact_score": 0.0,
-    "total_likes": 1990,
+    "total_likes": 1981,
     "foreign_rate": 49.19,
     "foreign_change": 0.03,
     "inst_net_buy": -279232,
@@ -706,26 +710,21 @@
     "day_high": 1187000,
     "day_low": 1115000,
     "prev_foreign_rate": 49.16,
-    "posts_summary": "정부 무능, 공매도 금지 미실시, 국민연금 운영 등에 대한 강한 불신과 정치적 비난이 주를 이루는 내용.",
-    "sentiment": "-9",
+    "posts_summary": "정치적 이슈와 정부 정책 비판에 따른 주가 하락 우려.",
+    "sentiment": "-7",
     "top_keywords": [],
     "consecutive_days": 26,
     "status": "활성",
-    "change_rate": "-4.53%",
+    "change_rate": "-4.79%",
     "signal": null,
-    "current_price": 1137000,
-    "volume": 2567178,
-    "amount": 2930040353000,
+    "current_price": 1134000,
+    "volume": 2647099,
+    "amount": 3020727984500,
     "posts": [
-      {
-        "nid": "433863833",
-        "title": "이제 무너지는 일만 남았다. ",
-        "likes": 30
-      },
       {
         "nid": "433866496",
         "title": "재명이",
-        "likes": 24
+        "likes": 25
       },
       {
         "nid": "433864582",
@@ -798,6 +797,11 @@
         "likes": 12
       },
       {
+        "nid": "433864427",
+        "title": "대한민국은 망했다",
+        "likes": 12
+      },
+      {
         "nid": "433867662",
         "title": "독재자는 스스로 무덤을 파는지도 국민이 얼마니 고통스러운지도 모른다",
         "likes": 11
@@ -815,11 +819,6 @@
       {
         "nid": "433865060",
         "title": "천하 역적 국민연금 파산하나",
-        "likes": 11
-      },
-      {
-        "nid": "433864427",
-        "title": "대한민국은 망했다",
         "likes": 11
       },
       {
@@ -850,6 +849,11 @@
       {
         "nid": "433864489",
         "title": "멍청한정부 ",
+        "likes": 10
+      },
+      {
+        "nid": "433864445",
+        "title": "계단식으로 오늘 -10%는 가뿐히 찍겠네~",
         "likes": 10
       },
       {
@@ -992,8 +996,8 @@
       3612733560000,
       3046703762000
     ],
-    "tick_power": 79.01,
-    "bid_ask_ratio": 0.635024266235267,
+    "tick_power": 79.06,
+    "bid_ask_ratio": 1.1974393530997305,
     "frgn_fake_ntby_qty": -674000,
     "orgn_fake_ntby_qty": -63000,
     "sum_fake_ntby_qty": -737000,
@@ -1007,20 +1011,24 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 19.29,
-    "pbr": 6.62,
+    "per": 19.24,
+    "pbr": 6.6,
     "eps": 58955,
     "bps": 171751,
     "w52_hgpr": 2987000,
     "w52_lwpr": 525000,
-    "mkt_cap": 8036306,
-    "keywords": [],
+    "mkt_cap": 8015102,
+    "keywords": [
+      "공매도",
+      "정부",
+      "이재명"
+    ],
     "sparkline_price": [
-      1115000,
       1130000,
       1138000,
       1136000,
-      1137000
+      1137000,
+      1134000
     ],
     "sparkline_posts": [
       800,
@@ -1036,11 +1044,11 @@
     "code": "034020",
     "name": "두산에너빌리티",
     "market": "KOSPI",
-    "price": 47400,
-    "recent_posts_count": 132,
-    "unique_posters": 91,
+    "price": 47300,
+    "recent_posts_count": 134,
+    "unique_posters": 92,
     "fact_score": 0.1,
-    "total_likes": 365,
+    "total_likes": 367,
     "foreign_rate": 22.02,
     "foreign_change": 0.01,
     "inst_net_buy": 10003,
@@ -1054,11 +1062,11 @@
     "top_keywords": [],
     "consecutive_days": 25,
     "status": "활성",
-    "change_rate": "-2.47%",
+    "change_rate": "-2.67%",
     "signal": null,
-    "current_price": 47400,
-    "volume": 1749293,
-    "amount": 82188884950,
+    "current_price": 47300,
+    "volume": 1810097,
+    "amount": 85068565100,
     "posts": [
       {
         "nid": "433848683",
@@ -1335,8 +1343,8 @@
       91503980000,
       61787936750
     ],
-    "tick_power": 103.83,
-    "bid_ask_ratio": 2.6493321460373997,
+    "tick_power": 106.22,
+    "bid_ask_ratio": 1.4954389965792474,
     "frgn_fake_ntby_qty": -489000,
     "orgn_fake_ntby_qty": -35000,
     "sum_fake_ntby_qty": -524000,
@@ -1350,40 +1358,40 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 359.09,
-    "pbr": 3.9,
+    "per": 358.33,
+    "pbr": 3.89,
     "eps": 132,
     "bps": 12156,
     "w52_hgpr": 139200,
     "w52_lwpr": 38400,
-    "mkt_cap": 303626,
+    "mkt_cap": 302985,
     "keywords": [
       "원전",
       "정부 정책",
       "공매도"
     ],
     "sparkline_price": [
-      46650,
       47050,
       47250,
       47300,
-      47400
+      47400,
+      47300
     ],
     "sparkline_posts": [
-      128,
       129,
       130,
       130,
-      132
+      132,
+      134
     ],
-    "avg_posts": 129.8,
-    "total_posts": 649
+    "avg_posts": 131.0,
+    "total_posts": 655
   },
   {
     "code": "420610",
     "name": "인텔리빅스",
     "market": "KOSDAQ",
-    "price": 12520,
+    "price": 12570,
     "recent_posts_count": 170,
     "unique_posters": 64,
     "fact_score": 0.7,
@@ -1401,11 +1409,11 @@
     "top_keywords": [],
     "consecutive_days": 3,
     "status": "활성",
-    "change_rate": "+17.56%",
+    "change_rate": "+18.03%",
     "signal": null,
-    "current_price": 12520,
-    "volume": 7285910,
-    "amount": 91362318975,
+    "current_price": 12570,
+    "volume": 7358608,
+    "amount": 92276921955,
     "posts": [
       {
         "nid": "433853324",
@@ -1682,8 +1690,8 @@
       24978045880,
       40121711840
     ],
-    "tick_power": 91.97,
-    "bid_ask_ratio": 0.16234213547646384,
+    "tick_power": 91.62,
+    "bid_ask_ratio": 0.5573843416370107,
     "frgn_fake_ntby_qty": -59000,
     "orgn_fake_ntby_qty": 0,
     "sum_fake_ntby_qty": -59000,
@@ -1703,38 +1711,377 @@
     "bps": 0,
     "w52_hgpr": 35350,
     "w52_lwpr": 6260,
-    "mkt_cap": 1419,
+    "mkt_cap": 1425,
     "keywords": [
       "AI",
       "로봇",
       "수주"
     ],
     "sparkline_price": [
-      12870,
       12820,
       12890,
       12760,
-      12520
+      12520,
+      12570
     ],
     "sparkline_posts": [
-      160,
       162,
       168,
       171,
+      170,
       170
     ],
-    "avg_posts": 166.2,
-    "total_posts": 831
+    "avg_posts": 168.2,
+    "total_posts": 841
+  },
+  {
+    "code": "052400",
+    "name": "코나아이",
+    "market": "KOSDAQ",
+    "price": 35350,
+    "recent_posts_count": 212,
+    "unique_posters": 108,
+    "fact_score": 0.3,
+    "total_likes": 617,
+    "foreign_rate": 3.65,
+    "foreign_change": 0.54,
+    "inst_net_buy": -64385,
+    "prev_close": 28500,
+    "open_price": 27750,
+    "day_high": 36400,
+    "day_low": 27350,
+    "prev_foreign_rate": 3.11,
+    "posts_summary": "지역화폐 관련 긍정적 재료 및 지분 관계 분석. 공매도 과열 우려.",
+    "sentiment": "4",
+    "top_keywords": [],
+    "consecutive_days": 1,
+    "status": "활성",
+    "change_rate": "+24.04%",
+    "signal": null,
+    "current_price": 35350,
+    "volume": 3120992,
+    "amount": 98953816575,
+    "posts": [
+      {
+        "nid": "433849036",
+        "title": "핀테크 밸류비교 기가차네요",
+        "likes": 19
+      },
+      {
+        "nid": "433845850",
+        "title": "이 회사의 밸류는 어떻게 봐야하나?",
+        "likes": 14
+      },
+      {
+        "nid": "433835511",
+        "title": "지역화폐,  온누리 상품권 상반기 조기 집행",
+        "likes": 10
+      },
+      {
+        "nid": "433872427",
+        "title": "프로그램 매도=공매도세력 90억까지 팔았다가",
+        "likes": 9
+      },
+      {
+        "nid": "433840029",
+        "title": "쿠콘 따까리 됏노",
+        "likes": 9
+      },
+      {
+        "nid": "433833111",
+        "title": "코나아이  배당1450원 추정 한다조아요",
+        "likes": 9
+      },
+      {
+        "nid": "433864652",
+        "title": "프로그램 매도임계치 40억 돌파",
+        "likes": 8
+      },
+      {
+        "nid": "433857296",
+        "title": "기다리면 갈수밖에^^",
+        "likes": 8
+      },
+      {
+        "nid": "433871367",
+        "title": "지역화폐 대장주가즈아",
+        "likes": 7
+      },
+      {
+        "nid": "433870740",
+        "title": "사상최대 지역화폐 숏커버링!",
+        "likes": 7
+      },
+      {
+        "nid": "433869355",
+        "title": "거래량 쿠콘 이김... 낼 공매도 과열????????????",
+        "likes": 7
+      },
+      {
+        "nid": "433869506",
+        "title": "더럽게 흔들어대네...",
+        "likes": 6
+      },
+      {
+        "nid": "433865413",
+        "title": "프매외인 15만개 순매도",
+        "likes": 6
+      },
+      {
+        "nid": "433851185",
+        "title": "프로그램 매도 너무 억지로 막는데",
+        "likes": 6
+      },
+      {
+        "nid": "433849026",
+        "title": "■ 쿠콘과 코나아이 지분관계 및 현황",
+        "likes": 6
+      },
+      {
+        "nid": "433848434",
+        "title": "■ 코나아이 IR Q&A ( 2027년 지역화폐 예산 증액 ,Q&A)",
+        "likes": 6
+      },
+      {
+        "nid": "433836507",
+        "title": "이제 대장은 쿠콘인가보다",
+        "likes": 6
+      },
+      {
+        "nid": "433834378",
+        "title": "코나아이는 나랑 참 잘맞아",
+        "likes": 6
+      },
+      {
+        "nid": "433871673",
+        "title": "목표가",
+        "likes": 5
+      },
+      {
+        "nid": "433871627",
+        "title": "진짜 주식 못하네들.",
+        "likes": 5
+      },
+      {
+        "nid": "433871314",
+        "title": "역사상 최고의 재료를 가지고 있습니다.",
+        "likes": 5
+      },
+      {
+        "nid": "433870872",
+        "title": "2~3연상 이다잉 ~ 정부에서 밀어주는데 쫄?",
+        "likes": 5
+      },
+      {
+        "nid": "433870783",
+        "title": "폭발하고 있네요.",
+        "likes": 5
+      },
+      {
+        "nid": "433869993",
+        "title": "프로그램 83억 매도돌파",
+        "likes": 5
+      },
+      {
+        "nid": "433869289",
+        "title": "상한가 30% 바이브인디~~~",
+        "likes": 5
+      },
+      {
+        "nid": "433869204",
+        "title": "지역화폐 예산증액했을때",
+        "likes": 5
+      },
+      {
+        "nid": "433865863",
+        "title": "프로그램 47억 매도중. 발악중",
+        "likes": 5
+      },
+      {
+        "nid": "433859802",
+        "title": "프로그램 매도 오늘한계치 36억 도달",
+        "likes": 5
+      },
+      {
+        "nid": "433857940",
+        "title": "갤럭시아 머니트리에게도 밀린다.. 한심하다",
+        "likes": 5
+      },
+      {
+        "nid": "433857715",
+        "title": "오늘은",
+        "likes": 5
+      }
+    ],
+    "price_history": [
+      {
+        "date": "20261110",
+        "close": 18710
+      },
+      {
+        "date": "20261111",
+        "close": 18800
+      },
+      {
+        "date": "20261112",
+        "close": 18540
+      },
+      {
+        "date": "20261113",
+        "close": 18170
+      },
+      {
+        "date": "20261116",
+        "close": 18240
+      },
+      {
+        "date": "20261117",
+        "close": 17740
+      },
+      {
+        "date": "20261118",
+        "close": 18800
+      },
+      {
+        "date": "20261119",
+        "close": 19140
+      },
+      {
+        "date": "20261120",
+        "close": 18050
+      },
+      {
+        "date": "20261123",
+        "close": 17390
+      },
+      {
+        "date": "20261124",
+        "close": 17320
+      },
+      {
+        "date": "20261125",
+        "close": 16970
+      },
+      {
+        "date": "20261126",
+        "close": 17130
+      },
+      {
+        "date": "20261127",
+        "close": 18660
+      },
+      {
+        "date": "20261130",
+        "close": 19340
+      },
+      {
+        "date": "20261201",
+        "close": 19070
+      },
+      {
+        "date": "20261202",
+        "close": 22450
+      },
+      {
+        "date": "20261203",
+        "close": 25150
+      },
+      {
+        "date": "20261204",
+        "close": 24850
+      },
+      {
+        "date": "20261207",
+        "close": 28850
+      },
+      {
+        "date": "20261208",
+        "close": 27850
+      },
+      {
+        "date": "20261209",
+        "close": 27100
+      },
+      {
+        "date": "20261210",
+        "close": 27200
+      },
+      {
+        "date": "20261211",
+        "close": 25950
+      },
+      {
+        "date": "20261214",
+        "close": 28100
+      }
+    ],
+    "amount_history": [
+      1124627300,
+      1166201600,
+      811382880,
+      584296550,
+      2068036190,
+      1449147080,
+      1554367150,
+      1331514900,
+      2109643620,
+      1507262900,
+      1126445830,
+      10311285000,
+      1015079150,
+      25552608900,
+      42711069050,
+      23190221550,
+      8111680400,
+      15539414400,
+      6035035800,
+      23967473500
+    ],
+    "tick_power": 121.7,
+    "bid_ask_ratio": 1.2859386451680452,
+    "frgn_fake_ntby_qty": -75000,
+    "orgn_fake_ntby_qty": 55000,
+    "sum_fake_ntby_qty": -20000,
+    "roe": 0.0,
+    "net_profit_rate": 0.0,
+    "debt_ratio": 999.0,
+    "current_ratio": 0.0,
+    "invest_opinion": "NotRated",
+    "target_price": 0,
+    "opinion_divergence": 0.0,
+    "consensus_buy_count": 0,
+    "consensus_avg_target": 0,
+    "consensus_summary": "",
+    "per": 10.35,
+    "pbr": 2.95,
+    "eps": 3414,
+    "bps": 11968,
+    "w52_hgpr": 72500,
+    "w52_lwpr": 16220,
+    "mkt_cap": 7538,
+    "keywords": [
+      "지역화폐",
+      "공매도",
+      "지분"
+    ],
+    "sparkline_price": [
+      35350
+    ],
+    "sparkline_posts": [
+      212
+    ],
+    "avg_posts": 212.0,
+    "total_posts": 212
   },
   {
     "code": "007390",
     "name": "네이처셀",
     "market": "KOSDAQ",
-    "price": 19820,
-    "recent_posts_count": 196,
-    "unique_posters": 84,
+    "price": 19830,
+    "recent_posts_count": 197,
+    "unique_posters": 86,
     "fact_score": 0.3,
-    "total_likes": 1796,
+    "total_likes": 1813,
     "foreign_rate": 7.49,
     "foreign_change": -0.05,
     "inst_net_buy": 604,
@@ -1748,11 +2095,11 @@
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "활성",
-    "change_rate": "+0.10%",
+    "change_rate": "+0.15%",
     "signal": null,
-    "current_price": 19820,
-    "volume": 192759,
-    "amount": 3793462435,
+    "current_price": 19830,
+    "volume": 196602,
+    "amount": 3869635210,
     "posts": [
       {
         "nid": "433832375",
@@ -1762,7 +2109,7 @@
       {
         "nid": "433828733",
         "title": "오늘 하루도 고생 많으셨어요…",
-        "likes": 67
+        "likes": 69
       },
       {
         "nid": "433834091",
@@ -1840,6 +2187,11 @@
         "likes": 17
       },
       {
+        "nid": "433867810",
+        "title": "사기당했다.",
+        "likes": 16
+      },
+      {
         "nid": "433848838",
         "title": "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ",
         "likes": 16
@@ -1848,11 +2200,6 @@
         "nid": "433843868",
         "title": "과학적인 네이처셀",
         "likes": 16
-      },
-      {
-        "nid": "433867810",
-        "title": "사기당했다.",
-        "likes": 15
       },
       {
         "nid": "433857691",
@@ -2029,8 +2376,8 @@
       3967147140,
       4750299360
     ],
-    "tick_power": 143.59,
-    "bid_ask_ratio": 5.037362637362637,
+    "tick_power": 145.94,
+    "bid_ask_ratio": 2.806609547123623,
     "frgn_fake_ntby_qty": -14000,
     "orgn_fake_ntby_qty": 0,
     "sum_fake_ntby_qty": -14000,
@@ -2044,44 +2391,44 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": -450.45,
-    "pbr": 20.27,
+    "per": -450.68,
+    "pbr": 20.28,
     "eps": -44,
     "bps": 978,
     "w52_hgpr": 36950,
     "w52_lwpr": 16550,
-    "mkt_cap": 12771,
+    "mkt_cap": 12777,
     "keywords": [
       "줄기세포",
       "FDA",
       "경영진"
     ],
     "sparkline_price": [
-      19460,
       19720,
       19810,
       19730,
-      19820
+      19820,
+      19830
     ],
     "sparkline_posts": [
       186,
-      186,
       190,
       193,
-      196
+      196,
+      197
     ],
-    "avg_posts": 190.2,
-    "total_posts": 951
+    "avg_posts": 192.4,
+    "total_posts": 962
   },
   {
     "code": "064400",
     "name": "LG씨엔에스",
     "market": "KOSPI",
-    "price": 93100,
-    "recent_posts_count": 167,
+    "price": 93400,
+    "recent_posts_count": 168,
     "unique_posters": 82,
-    "fact_score": 0.3,
-    "total_likes": 569,
+    "fact_score": 0.2,
+    "total_likes": 584,
     "foreign_rate": 6.26,
     "foreign_change": 0.05,
     "inst_net_buy": 58586,
@@ -2090,16 +2437,16 @@
     "day_high": 95300,
     "day_low": 91000,
     "prev_foreign_rate": 6.21,
-    "posts_summary": "AI 관련주 동반 상승 기대감. 오라클 실적 급등 및 삼성 SDS 흐름에 따른 동반 상승 전망.",
-    "sentiment": "5",
+    "posts_summary": "AI 및 반도체 관련 업황 개선 기대와 공매도 관련 이슈 언급.",
+    "sentiment": "3",
     "top_keywords": [],
     "consecutive_days": 9,
     "status": "활성",
-    "change_rate": "+0.54%",
+    "change_rate": "+0.86%",
     "signal": null,
-    "current_price": 93100,
-    "volume": 1136903,
-    "amount": 105312443500,
+    "current_price": 93400,
+    "volume": 1169382,
+    "amount": 108343190100,
     "posts": [
       {
         "nid": "433833523",
@@ -2207,6 +2554,11 @@
         "likes": 7
       },
       {
+        "nid": "433871295",
+        "title": "또 다 털렸지? ㅎㅎㅎㅎㅎ",
+        "likes": 6
+      },
+      {
         "nid": "433860698",
         "title": "💥🚀ㅎㅎ 공매견들 입이 바짝바짝 마를 것이여~~~ 돌거여~~~ㅎㅎㅎ",
         "likes": 6
@@ -2244,11 +2596,6 @@
       {
         "nid": "433839905",
         "title": "10만가기",
-        "likes": 6
-      },
-      {
-        "nid": "433837401",
-        "title": "오늘",
         "likes": 6
       }
     ],
@@ -2376,8 +2723,8 @@
       152656560400,
       135103987800
     ],
-    "tick_power": 109.12,
-    "bid_ask_ratio": 6.124752475247525,
+    "tick_power": 110.31,
+    "bid_ask_ratio": 6.4718668105441655,
     "frgn_fake_ntby_qty": -1000,
     "orgn_fake_ntby_qty": 61000,
     "sum_fake_ntby_qty": 60000,
@@ -2391,44 +2738,44 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 20.47,
-    "pbr": 3.08,
+    "per": 20.54,
+    "pbr": 3.09,
     "eps": 4548,
     "bps": 30270,
     "w52_hgpr": 153300,
     "w52_lwpr": 55400,
-    "mkt_cap": 90201,
+    "mkt_cap": 90491,
     "keywords": [
       "AI",
-      "삼성 SDS",
-      "오라클"
+      "공매도",
+      "SDS"
     ],
     "sparkline_price": [
-      92000,
       92500,
       93200,
       93100,
-      93100
+      93100,
+      93400
     ],
     "sparkline_posts": [
-      155,
       156,
       160,
       163,
-      167
+      167,
+      168
     ],
-    "avg_posts": 160.2,
-    "total_posts": 801
+    "avg_posts": 162.8,
+    "total_posts": 814
   },
   {
     "code": "486990",
     "name": "노타",
     "market": "KOSDAQ",
     "price": 19060,
-    "recent_posts_count": 123,
-    "unique_posters": 82,
+    "recent_posts_count": 124,
+    "unique_posters": 83,
     "fact_score": 0.4,
-    "total_likes": 125,
+    "total_likes": 127,
     "foreign_rate": 0.46,
     "foreign_change": -0.57,
     "inst_net_buy": 5618,
@@ -2445,8 +2792,8 @@
     "change_rate": "+8.30%",
     "signal": null,
     "current_price": 19060,
-    "volume": 2321386,
-    "amount": 45721450265,
+    "volume": 2338256,
+    "amount": 46042274270,
     "posts": [
       {
         "nid": "433840772",
@@ -2457,6 +2804,11 @@
         "nid": "433863512",
         "title": "신한투자금융 없어져야할 금융사 1위 오늘도 공매도 열심",
         "likes": 5
+      },
+      {
+        "nid": "433869531",
+        "title": "이 개떡같은 장에 ㅡ 대단해 ,삼전 닉스보다 훨 낫다",
+        "likes": 4
       },
       {
         "nid": "433855212",
@@ -2477,11 +2829,6 @@
         "nid": "433835722",
         "title": "국가가 밀어주는 사업",
         "likes": 4
-      },
-      {
-        "nid": "433869531",
-        "title": "이 개떡같은 장에 ㅡ 대단해 ,삼전 닉스보다 훨 낫다",
-        "likes": 3
       },
       {
         "nid": "433863202",
@@ -2723,8 +3070,8 @@
       20901177000,
       13547634750
     ],
-    "tick_power": 77.07,
-    "bid_ask_ratio": 2.298807749627422,
+    "tick_power": 77.04,
+    "bid_ask_ratio": 1.5576307363927429,
     "frgn_fake_ntby_qty": -85000,
     "orgn_fake_ntby_qty": 21000,
     "sum_fake_ntby_qty": -64000,
@@ -2751,20 +3098,20 @@
       "협력"
     ],
     "sparkline_price": [
-      18770,
       18900,
       18910,
       19080,
+      19060,
       19060
     ],
     "sparkline_posts": [
-      117,
       121,
       123,
       123,
-      123
+      123,
+      124
     ],
-    "avg_posts": 121.4,
-    "total_posts": 607
+    "avg_posts": 122.8,
+    "total_posts": 614
   }
 ]

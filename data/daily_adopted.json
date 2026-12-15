@@ -5,9 +5,13 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정부 무능, 공매도 금지 미실시, 국민연금 운영 등에 대한 강한 불신과 정치적 비난이 주를 이루는 내용.",
-        "sentiment": "-9",
-        "keywords": []
+        "posts_summary": "정치적 이슈와 정부 정책 비판에 따른 주가 하락 우려.",
+        "sentiment": "-7",
+        "keywords": [
+          "공매도",
+          "정부",
+          "이재명"
+        ]
       }
     },
     "007390": {
@@ -27,21 +31,25 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈로 인해 주식 시장에 대한 국민적 분노와 정부 불신이 고조되고 있다는 내용.",
-        "sentiment": "-8",
-        "keywords": []
+        "posts_summary": "정치적 이슈에 대한 불만으로 주가 하락 및 정부 무능 비판.",
+        "sentiment": "-5",
+        "keywords": [
+          "탄핵",
+          "정부",
+          "주식"
+        ]
       }
     },
     "064400": {
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "AI 관련주 동반 상승 기대감. 오라클 실적 급등 및 삼성 SDS 흐름에 따른 동반 상승 전망.",
-        "sentiment": "5",
+        "posts_summary": "AI 및 반도체 관련 업황 개선 기대와 공매도 관련 이슈 언급.",
+        "sentiment": "3",
         "keywords": [
           "AI",
-          "삼성 SDS",
-          "오라클"
+          "공매도",
+          "SDS"
         ]
       }
     },
@@ -75,12 +83,12 @@
       "name": "대한항공",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "국내 항공주에 대한 부정적인 전망과 함께 제주항공과의 비교, 기관 및 외국인 매도세에 대한 언급.",
-        "sentiment": "-5",
+        "posts_summary": "항공주 전반의 하락세 속에서 제주항공과의 비교 언급.",
+        "sentiment": "-3",
         "keywords": [
           "항공주",
-          "기관",
-          "외국인"
+          "제주항공",
+          "기관 외국인"
         ]
       }
     },
@@ -209,6 +217,19 @@
           "AI 임상",
           "국가 검진",
           "성장 전망"
+        ]
+      }
+    },
+    "052400": {
+      "name": "코나아이",
+      "market": "KOSDAQ",
+      "ai": {
+        "posts_summary": "지역화폐 관련 긍정적 재료 및 지분 관계 분석. 공매도 과열 우려.",
+        "sentiment": "4",
+        "keywords": [
+          "지역화폐",
+          "공매도",
+          "지분"
         ]
       }
     }

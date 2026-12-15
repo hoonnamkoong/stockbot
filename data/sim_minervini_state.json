@@ -8,7 +8,7 @@
       "quantity": 1,
       "avg_price": 343000.0,
       "entry_date": "2026-12-11",
-      "peak_price": 358000,
+      "peak_price": 358500,
       "is_scaled_out": false
     },
     "161890": {
@@ -16,11 +16,11 @@
       "quantity": 4,
       "avg_price": 141600.0,
       "entry_date": "2026-12-15",
-      "peak_price": 142500,
+      "peak_price": 142900,
       "is_scaled_out": false
     }
   },
-  "peak_nav": 3015463.59,
+  "peak_nav": 3020563.59,
   "total_fees": 136.41,
   "history": [
     3000000
@@ -33,26 +33,26 @@
   },
   "raw_stats": {
     "cash": 2090463.5899999999,
-    "total_asset": 3011863.59,
-    "profit_rate": 0.395452999999995,
+    "total_asset": 3020563.59,
+    "profit_rate": 0.6854529999999951,
     "holdings_count": 2,
     "win_rate": 0,
     "profit_factor": 1.0,
-    "mdd": 0.11938462835162271,
+    "mdd": 0.0,
     "turnover": 0.3031333333333333,
     "frequency": 0.5,
     "total_fees": 136.41,
     "current_prices": {
       "009420": 64000,
-      "192820": 355000,
+      "192820": 358500,
       "028050": 66100,
-      "161890": 141600
+      "161890": 142900
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
-    "MDD": 99.64184611494514,
+    "MDD": 100.0,
     "거래빈도": 2.5,
     "자본회전율": 0.6062666666666666
   }

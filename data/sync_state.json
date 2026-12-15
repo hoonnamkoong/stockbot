@@ -27,6 +27,26 @@
       "code": "005930",
       "name": "삼성전자",
       "rank": 5
+    },
+    {
+      "code": "052400",
+      "name": "코나아이",
+      "rank": 1
+    },
+    {
+      "code": "034020",
+      "name": "두산에너빌리티",
+      "rank": 2
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 3
+    },
+    {
+      "code": "003490",
+      "name": "대한항공",
+      "rank": 4
     }
   ],
   "daily_deep_dive_codes": [
@@ -34,7 +54,11 @@
     "007390",
     "064400",
     "486990",
-    "005930"
+    "005930",
+    "052400",
+    "034020",
+    "000660",
+    "003490"
   ],
   "morning_reported_info": [
     {
@@ -63,7 +87,28 @@
       "rank": 5
     }
   ],
-  "afternoon_reported_info": [],
+  "afternoon_reported_info": [
+    {
+      "code": "052400",
+      "name": "코나아이",
+      "rank": 1
+    },
+    {
+      "code": "034020",
+      "name": "두산에너빌리티",
+      "rank": 2
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 3
+    },
+    {
+      "code": "003490",
+      "name": "대한항공",
+      "rank": 4
+    }
+  ],
   "morning_complete": false,
   "afternoon_complete": false,
   "daily_complete": false

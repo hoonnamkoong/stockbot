@@ -507,6 +507,7 @@ class TradeEngineWorker(BaseWorker):
         # 6단계 국면 입력: 종가 CSV(trend와 같은 파일, trading.yml이 db-data에서 복사)
         # + 장중 현재가. 라이브가 없어도 CSV는 넘긴다 — 지난 날은 종가로 커밋한다.
         from src.strategy.simulators import sim0_libero
+        from src.data.market_features import fetch_market_features
         sim.regime6_inputs = {
             'closes': sim0_libero.load_top100_closes(self.TOP100_CLOSE_CSV),
             'live': live_breadth.get('live') if live_breadth else None,
@@ -533,9 +534,18 @@ class TradeEngineWorker(BaseWorker):
                 self._append_regime_observation(now_kst, live_breadth)
             elif action == 'nowcast' and live_breadth:
                 codes = live_breadth['codes']
+                # 외부 피처는 **있으면 좋은 것**이다. 야후가 429를 주거나 느려도
+                # 나우캐스트 본체(실측·예측·채점)는 그대로 돌아야 하므로 여기서
+                # 삼킨다. 개별 심볼 실패는 fetch 안에서 None으로 처리된다.
+                try:
+                    features = fetch_market_features(log=self.log)
+                except Exception as e:
+                    self.log_error(f"외부 피처 수집 실패(무시): {e}")
+                    features = None
                 sim.update_nowcast(
                     live_breadth['breadth'], now_kst=now_kst,
-                    backfill=lambda hhmm: self._backfill_breadth_kis(hhmm, codes))
+                    backfill=lambda hhmm: self._backfill_breadth_kis(hhmm, codes),
+                    features=features)
                 self._append_regime_observation(now_kst, live_breadth)
         except Exception as e:
             self.log_error(f"리베로 나우캐스트 처리 실패(무시): {e}")

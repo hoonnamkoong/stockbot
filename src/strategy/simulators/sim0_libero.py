@@ -829,13 +829,44 @@ class LiberoSimulator(BaseSimulator):
     # 실측은 채점 전용 — 예측에 정답을 섞지 않는다(룩어헤드 금지).
     # ──────────────────────────────────────────────────
     MARKET_CLOSE = '15:30'
-    # 하루 13건(h1 6 + EOD 7) x 약 92거래일. 2026-09-16에 예측 모델을 셋에서
-    # 하나로 줄이면서 생산량이 하루 39건에서 13건이 됐다. 상한을 그대로 둔 것은
-    # 롤링 절단이 초기 표본을 조용히 지우는 걸 막기 위해서다(당시 1133/1200).
-    SCORE_LOG_MAX = 1200
-    # 예측 모델 이름. 로그 스키마의 model 필드가 이 값이며, 미기재 로그의
-    # 기본값도 이것이다(구 로그의 'velocity'/'smoothed_velocity'는 그대로 읽힌다).
+    # 하루 생산량 x 보관하고 싶은 거래일 수. 2026-12-15에 섀도 모델 둘을 EOD
+    # 예측에 붙이면서 하루 13건(h1 6 + EOD 7)이 **27건**(h1 6 + EOD 7x3)이 됐다.
+    # 그때 이 상한이 1200이었고 로그도 정확히 1200건이라 **이미 꽉 차 있었다** —
+    # 올리지 않으면 섀도를 켜는 순간 초기 표본이 조용히 잘려 나간다. 27 x 250
+    # 거래일을 담도록 6750으로 올렸다. 로그가 상한에 닿았는지는 길이만 보면
+    # 알 수 없다(잘린 뒤에도 길이는 상한 그대로다) — 날짜 최솟값을 봐야 한다.
+    SCORE_LOG_MAX = 6750
+    # 정본 예측 모델. 로그 스키마의 model 필드 기본값이고, calibration_log(프론트
+    # 갭 차트)와 대시보드가 읽는 것도 이 모델뿐이다. **섀도를 추가해도 이 값과
+    # 이 모델의 예측은 바뀌지 않는다** — 바뀌면 갭 차트의 과거와 현재가 다른
+    # 모델이 되어 비교가 깨진다.
     FORECAST_MODEL = 'naive'
+
+    # 섀도 모델: 예측을 같이 남기고 같이 채점하되 **매매에도 표시에도 안 쓴다.**
+    # 목적은 하나다 — 같은 날 같은 입력으로 겨뤄야 모델 비교가 성립한다. 과거에
+    # velocity 계열 둘이 이 자리에 있었고(2026-09-16 naive 압승으로 퇴역), 그
+    # 판정이 가능했던 이유가 바로 병렬 기록이었다.
+    #
+    # **EOD 예측에만 붙인다.** +1h는 평균회귀 계수를 재 본 적이 없고, 재지 않은
+    # 곳에 계수를 박으면 그게 또 검증 안 된 상수가 된다.
+    SHADOW_MODELS = ('anchor50', 'anchor50_tod')
+
+    # anchor50_tod의 시각별 가중. `EOD = b x now + (1-b) x 50`에서 b다.
+    #
+    # 이 값들은 2026-08-13~12-14 51거래일 351건을 `EOD = a + b x now`로 회귀해
+    # 읽었다(각 시각 r = 0.65~0.98). 절편 a도 거의 `(1-b) x 50`이라 이 한 줄로
+    # 회귀식을 근사한다.
+    #
+    # **경고: 이 계수는 아직 검증되지 않았다.** 같은 데이터를 매일 재추정하는
+    # 방식으로 OOS를 돌렸더니 naive보다 **0.75%p 나빴다**(이긴 날 14/26, t=-1.10).
+    # 고정 계수는 재추정과 경로가 달라서 결과가 다를 수 있지만, 그건 가정이지
+    # 측정이 아니다. 그래서 정본이 아니라 섀도로 둔다 — **오늘부터의 채점이
+    # 이 상수의 유일한 검정**이다.
+    TOD_WEIGHT = {'09:00': 0.60, '10:00': 0.82, '11:00': 0.87, '12:00': 0.91,
+                  '13:00': 0.93, '14:00': 1.00, '15:00': 0.98}
+
+    # 외부 피처 로그 상한. 하루 7건(버킷당 1) x 250거래일.
+    FEATURE_LOG_MAX = 1750
 
     @staticmethod
     def _hour_label(now):
@@ -849,16 +880,38 @@ class LiberoSimulator(BaseSimulator):
             self.state['intraday'] = intr
         return intr
 
+    @classmethod
+    def predict_eod(cls, model, last, made_at):
+        """모델별 EOD breadth 예측. 순수 함수 — 상태도 네트워크도 안 본다.
+
+        naive는 `last`를 그대로 쓴다(0~100 클램프). anchor 계열은 50 쪽으로
+        끌어당긴다: `b x last + (1-b) x 50`. b가 1이면 naive와 같다.
+        """
+        if model == 'anchor50':
+            b = 0.5
+        elif model == 'anchor50_tod':
+            b = cls.TOD_WEIGHT.get(made_at, 1.0)
+        else:
+            b = 1.0                      # naive(정본) 및 미지의 이름
+        return round(cls._clamp(b * last + (1.0 - b) * 50.0), 1)
+
+    def _append_feature(self, entry):
+        log = list(self.state.get('feature_log', []))
+        log.append(entry)
+        self.state['feature_log'] = log[-self.FEATURE_LOG_MAX:]
+
     def _append_score(self, entry):
         log = list(self.state.get('intraday_score_log', []))
         log.append(entry)
         self.state['intraday_score_log'] = log[-self.SCORE_LOG_MAX:]
 
-    def update_nowcast(self, measured_breadth, now_kst=None, backfill=None):
+    def update_nowcast(self, measured_breadth, now_kst=None, backfill=None,
+                       features=None):
         """장중 매 런 호출.
         ① 이 시각 top100 실측 breadth 기록(시간대당 1건)
+        ①-b features가 오면 외부 시장 피처도 같이 기록(버킷당 1건)
         ② 도래한 +1h 예측을 실측으로 채점 — 해당 시각 실측이 없으면 backfill(KIS 분봉)로 복원 시도
-        ③ 이 시각 기준 +1h/EOD 예측 생성(naive = 직전 실측값 유지, 0~100 클램프)
+        ③ 이 시각 기준 +1h/EOD 예측 생성 — +1h는 정본만, EOD는 섀도까지 전부
         measured_breadth가 None이면 아무것도 하지 않는다(fail-quiet)."""
         if measured_breadth is None:
             return
@@ -873,6 +926,17 @@ class LiberoSimulator(BaseSimulator):
         if not any(m['t'] == label for m in meas):
             meas.append({'t': label, 'breadth': round(float(measured_breadth), 1)})
             meas.sort(key=lambda m: m['t'])
+
+        # ①-b 외부 피처 스냅샷. 예측에 쓰지 않는다 — 계수를 붙이려면 먼저 표본이
+        # 있어야 하고, 지금 붙이면 같은 데이터로 계수를 뽑아 같은 데이터로
+        # 채점하게 된다. 값이 None인 항목은 **못 쟀다**는 뜻이고 0(보합)이 아니다.
+        if features:
+            feat_log = self.state.get('feature_log', [])
+            if not any(f.get('date') == today_str and f.get('t') == label
+                       for f in feat_log):
+                self._append_feature({
+                    'date': today_str, 't': label,
+                    'breadth': round(float(measured_breadth), 1), **features})
 
         # ② 도래한 +1h 예측 채점
         for p in preds:
@@ -918,14 +982,21 @@ class LiberoSimulator(BaseSimulator):
         if not any(p['made_at'] == label for p in preds):
             last = meas[-1]['breadth']
             next_label = f"{now.hour + 1:02d}:00"
-            value = round(self._clamp(last), 1)
             if next_label <= '15:00':
+                # +1h는 정본만. 1시간 뒤 평균회귀 계수를 잰 적이 없다.
                 preds.append({'made_at': label, 'target': next_label, 'type': 'h1',
-                              'model': self.FORECAST_MODEL, 'value': value,
+                              'model': self.FORECAST_MODEL,
+                              'value': self.predict_eod(self.FORECAST_MODEL, last, label),
                               'scored': False})
-            preds.append({'made_at': label, 'target': 'EOD', 'type': 'eod',
-                          'model': self.FORECAST_MODEL, 'value': value,
-                          'scored': False})
+            # EOD는 정본 + 섀도 전부. 같은 시각·같은 last에서 출발해야 모델 차이가
+            # 모델 때문이라고 말할 수 있다. 정본이 **첫 번째**여야 한다 —
+            # `finalize_eod`의 calibration은 첫 EOD 예측을 집는다(모델 이름으로도
+            # 거르지만, 순서까지 맞춰 두면 둘 중 하나가 깨져도 값이 안 바뀐다).
+            for model in (self.FORECAST_MODEL, *self.SHADOW_MODELS):
+                preds.append({'made_at': label, 'target': 'EOD', 'type': 'eod',
+                              'model': model,
+                              'value': self.predict_eod(model, last, label),
+                              'scored': False})
 
         self.save_state()
 

@@ -5,21 +5,25 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈와 정부 정책에 대한 강한 불만 표출.",
-        "sentiment": "-9",
-        "keywords": []
+        "posts_summary": "정치적 요인으로 인한 증시 전반의 부정적 전망. 공매도 금지 및 정부 정책 비판.",
+        "sentiment": "-6",
+        "keywords": [
+          "정치",
+          "공매도",
+          "정부"
+        ]
       }
     },
     "007390": {
       "name": "네이처셀",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "줄기세포 치료제 관련 논란 속 투자자 불신 심화. 공매도 세력과의 갈등 및 경영진에 대한 비판.",
-        "sentiment": "-6",
+        "posts_summary": "줄기세포 치료제(조인트스템) 관련 논쟁. FDA 승인 기대와 경영진에 대한 불신 및 비판.",
+        "sentiment": "-2",
         "keywords": [
           "줄기세포",
-          "공매도",
-          "IR"
+          "FDA",
+          "논란"
         ]
       }
     },
@@ -27,9 +31,13 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈에 대한 부정적 언급이 다수.",
-        "sentiment": "-8",
-        "keywords": []
+        "posts_summary": "정치적 이슈로 인한 시장 불안감 및 정부 정책 비판. 주가 상승에 대한 회의적 전망.",
+        "sentiment": "-5",
+        "keywords": [
+          "정치",
+          "정부",
+          "시장"
+        ]
       }
     },
     "064400": {
@@ -49,12 +57,12 @@
       "name": "노타",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "국가 AI 사업 및 엔비디아 협력 기반 수혜 기대. 급락 후 반등 시도와 함께 공매도 및 특정 금융사 비판.",
-        "sentiment": "-5",
+        "posts_summary": "AI 사업 연계 및 협력 기대감. 국가 AI 사업 수혜 전망과 공매도 관련 이슈.",
+        "sentiment": "2",
         "keywords": [
-          "국가 AI 사업",
-          "엔비디아",
-          "공매도"
+          "AI",
+          "국가사업",
+          "협력"
         ]
       }
     },
@@ -75,11 +83,12 @@
       "name": "대한항공",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "항공주 전반에 대한 부정적 전망과 함께 제주항공 상승에 대한 언급. 기관 및 외국인 동반 매도세 확인.",
-        "sentiment": "-5",
+        "posts_summary": "항공주 전반의 하락세 속 개별 종목의 목표가 및 보유 관점에 대한 논쟁. 일부 상승 기대와 기관/외인 매도 관찰.",
+        "sentiment": "-3",
         "keywords": [
           "항공주",
-          "매도세"
+          "매도",
+          "목표가"
         ]
       }
     },
@@ -87,11 +96,12 @@
       "name": "인텔리빅스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 및 로봇 테마 관련 기술력 언급과 사업 확장 가능성 전망.",
+        "posts_summary": "AI 및 로봇 테마 연계, 투자 유치 기대감. 드론 무기 탑재 가능성 및 군수/보안용 수주 전망.",
         "sentiment": "7",
         "keywords": [
           "AI",
-          "로봇"
+          "로봇",
+          "수주"
         ]
       }
     },

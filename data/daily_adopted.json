@@ -5,13 +5,9 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈와 정부 정책 비판에 따른 주가 하락 우려.",
-        "sentiment": "-7",
-        "keywords": [
-          "공매도",
-          "정부",
-          "이재명"
-        ]
+        "posts_summary": "공매도 금지 및 정부 정책에 대한 불만, 특정 정치인에 대한 비난 등 정치적 이슈가 주된 내용.",
+        "sentiment": "-6",
+        "keywords": []
       }
     },
     "007390": {
@@ -31,25 +27,21 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈에 대한 불만으로 주가 하락 및 정부 무능 비판.",
+        "posts_summary": "이재명 관련 정치적 발언만 다수. 주식 시장이나 기업 내용과는 무관한 게시글.",
         "sentiment": "-5",
-        "keywords": [
-          "탄핵",
-          "정부",
-          "주식"
-        ]
+        "keywords": []
       }
     },
     "064400": {
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "AI 및 반도체 관련 업황 개선 기대와 공매도 관련 이슈 언급.",
-        "sentiment": "3",
+        "posts_summary": "AI 테마 연관성, 삼성 SDS 등 동종업계 호재 및 공매도 물량 차익 실현 기대감으로 인한 상승 전망.",
+        "sentiment": "4",
         "keywords": [
           "AI",
           "공매도",
-          "SDS"
+          "상승"
         ]
       }
     },
@@ -57,11 +49,11 @@
       "name": "노타",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 사업 연계 및 협력 기대감. 국가 AI 사업 수혜 전망과 공매도 관련 이슈.",
+        "posts_summary": "국가 AI 사업 및 엔비디아·삼성전자·Arm 등과의 협력 기반으로 인한 수혜 기대감.",
         "sentiment": "2",
         "keywords": [
           "AI",
-          "국가사업",
+          "국가 사업",
           "협력"
         ]
       }
@@ -83,12 +75,12 @@
       "name": "대한항공",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "항공주 전반의 하락세 속에서 제주항공과의 비교 언급.",
-        "sentiment": "-3",
+        "posts_summary": "항공주 전반의 하락세 속에서 개별 종목의 주가 하락 원인 분석 및 향후 전망에 대한 혼조세.",
+        "sentiment": "-2",
         "keywords": [
           "항공주",
-          "제주항공",
-          "기관 외국인"
+          "매도",
+          "하락"
         ]
       }
     },
@@ -96,7 +88,7 @@
       "name": "인텔리빅스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 및 로봇 테마, 특히 드론 무기 탑재 가능성과 라이온로보틱스 협력 등 구체적인 기술 및 사업 전망에 대한 긍정적 분석.",
+        "posts_summary": "AI 및 로봇 테마 연관성, 기업 간 협력 및 기술력을 바탕으로 군수·보안용 수주 기대감 상승.",
         "sentiment": "7",
         "keywords": [
           "AI",
@@ -224,12 +216,12 @@
       "name": "코나아이",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "지역화폐 관련 긍정적 재료 및 지분 관계 분석. 공매도 과열 우려.",
-        "sentiment": "4",
+        "posts_summary": "지역화폐 관련 정책 수혜 기대감, 쿠콘과의 지분 관계 및 경쟁 구도 속에서 단기 급등 전망.",
+        "sentiment": "6",
         "keywords": [
           "지역화폐",
-          "공매도",
-          "지분"
+          "핀테크",
+          "급등"
         ]
       }
     }

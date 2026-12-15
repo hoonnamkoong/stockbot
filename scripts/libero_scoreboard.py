@@ -17,9 +17,12 @@ import os
 import subprocess
 import sys
 from datetime import datetime
-from zoneinfo import ZoneInfo
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+sys.path.insert(0, ROOT)   # 스크립트는 PYTHONPATH 없이도 돌아야 한다
+
+from src.core.clock import KST  # noqa: E402  (sys.path 설정 뒤라야 import된다)
+
 STATE = 'data/sim_libero_state.json'
 
 
@@ -157,4 +160,4 @@ if __name__ == '__main__':
     if a.days:
         multi_day(st, a.days)
     else:
-        one_day(st, a.date or datetime.now(ZoneInfo('Asia/Seoul')).strftime('%Y-%m-%d'))
+        one_day(st, a.date or datetime.now(KST).strftime('%Y-%m-%d'))

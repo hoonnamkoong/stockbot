@@ -5,7 +5,7 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정부 정책 및 특정 정치인에 대한 강한 불신과 비판. 증시 부진의 원인으로 지목하며 탄핵 촉구.",
+        "posts_summary": "정치적 이슈와 정부 정책에 대한 강한 불만 표출.",
         "sentiment": "-9",
         "keywords": []
       }
@@ -27,7 +27,7 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "주가 하락 원인으로 특정 정치인 및 정부 정책 비판. 시장 참여자들의 분노와 정부에 대한 불신 표출.",
+        "posts_summary": "정치적 이슈에 대한 부정적 언급이 다수.",
         "sentiment": "-8",
         "keywords": []
       }
@@ -87,12 +87,11 @@
       "name": "인텔리빅스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 및 로봇 테마 관련 기술력 언급. 수주 기대감 및 주가 상승 전망.",
+        "posts_summary": "AI 및 로봇 테마 관련 기술력 언급과 사업 확장 가능성 전망.",
         "sentiment": "7",
         "keywords": [
           "AI",
-          "로봇",
-          "피지컬AI"
+          "로봇"
         ]
       }
     },

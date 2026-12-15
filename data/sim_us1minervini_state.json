@@ -1,7 +1,7 @@
 {
   "initial_cash": 20000,
-  "cash": 8592.159999999998,
-  "invested": 11092.089999999998,
+  "cash": 4818.279999999998,
+  "invested": 14865.969999999998,
   "portfolio": {
     "BBIO": {
       "name": "BridgeBio Pharma, Inc. Common Stock",
@@ -26,6 +26,14 @@
       "entry_date": "2026-12-14",
       "peak_price": 203.0,
       "is_scaled_out": false
+    },
+    "LLYVK": {
+      "name": "Liberty Live Holdings, Inc. Series C Liberty Live Group Common Stock",
+      "quantity": 33,
+      "avg_price": 114.36,
+      "entry_date": "2026-12-16",
+      "peak_price": 114.36,
+      "is_scaled_out": false
     }
   },
   "peak_nav": 20089.58,
@@ -48,33 +56,33 @@
     "U": "2026-12-18"
   },
   "raw_stats": {
-    "cash": 8592.159999999998,
-    "total_asset": 19298.53,
-    "profit_rate": -3.5073500000000055,
-    "holdings_count": 3,
+    "cash": 4818.279999999998,
+    "total_asset": 19301.985,
+    "profit_rate": -3.4900749999999974,
+    "holdings_count": 4,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 3.9376134294495095,
-    "turnover": 1.28873,
-    "frequency": 1.1666666666666667,
+    "mdd": 3.920415459158435,
+    "turnover": 1.477424,
+    "frequency": 1.3333333333333333,
     "total_fees": 3.79569,
     "current_prices": {
-      "ANET": 191.98,
-      "GKOS": 267.855,
+      "BBIO": 90.665,
+      "GKOS": 267.925,
+      "PTGX": 141.255,
+      "ANET": 192.32,
       "BTSGU": 226.49,
-      "BBIO": 90.73,
+      "U": 48.125,
+      "LLYVA": 112.56,
       "BTSG": 67.9,
-      "U": 47.903,
-      "LLYVA": 112.245,
-      "PTGX": 141.275,
-      "LLYVK": 113.97
+      "LLYVK": 114.36
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 88.18715971165147,
-    "거래빈도": 5.833333333333334,
-    "자본회전율": 2.57746
+    "MDD": 88.2387536225247,
+    "거래빈도": 6.666666666666666,
+    "자본회전율": 2.954848
   }
 }

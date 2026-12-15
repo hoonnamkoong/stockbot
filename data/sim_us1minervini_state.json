@@ -1,7 +1,7 @@
 {
   "initial_cash": 20000,
-  "cash": 973.8999999999983,
-  "invested": 18710.35,
+  "cash": 4396.799999999998,
+  "invested": 14992.869999999999,
   "portfolio": {
     "BBIO": {
       "name": "BridgeBio Pharma, Inc. Common Stock",
@@ -9,14 +9,6 @@
       "avg_price": 91.19,
       "entry_date": "2026-12-12",
       "peak_price": 92.235,
-      "is_scaled_out": false
-    },
-    "BTSG": {
-      "name": "BrightSpring Health Services, Inc. Common Stock",
-      "quantity": 52,
-      "avg_price": 71.49,
-      "entry_date": "2026-12-12",
-      "peak_price": 71.55,
       "is_scaled_out": false
     },
     "ANET": {
@@ -57,41 +49,46 @@
     {
       "date": "2026-12-15",
       "is_win": false
+    },
+    {
+      "date": "2026-12-16",
+      "is_win": false
     }
   ],
   "cooldown_codes": {
     "SHOP": "2026-12-13",
-    "U": "2026-12-18"
+    "U": "2026-12-18",
+    "BTSG": "2026-12-19"
   },
   "raw_stats": {
-    "cash": 973.8999999999983,
-    "total_asset": 19127.445,
-    "profit_rate": -4.362775000000001,
-    "holdings_count": 5,
+    "cash": 4396.799999999998,
+    "total_asset": 19087.789999999997,
+    "profit_rate": -4.561050000000014,
+    "holdings_count": 4,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 4.789224065411034,
-    "turnover": 1.669643,
-    "frequency": 1.5,
+    "mdd": 4.9866149516316645,
+    "turnover": 1.840788,
+    "frequency": 1.6666666666666667,
     "total_fees": 3.79569,
     "current_prices": {
-      "GKOS": 261.81,
-      "BBIO": 90.885,
-      "PTGX": 142.605,
-      "BTSGU": 223.48,
-      "LLYVK": 113.64,
-      "LYV": 193.375,
-      "LLYVA": 111.83,
-      "ANET": 190.84,
-      "BTSG": 66.15,
-      "PANW": 439.139
+      "BTSGU": 217.22,
+      "BTSG": 65.825,
+      "ANET": 190.435,
+      "LYV": 193.585,
+      "LLYVA": 111.59,
+      "PTGX": 142.92,
+      "PANW": 440.09,
+      "LLYVK": 113.4,
+      "GKOS": 261.75,
+      "BBIO": 90.9
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 85.6323278037669,
-    "거래빈도": 7.5,
-    "자본회전율": 3.339286
+    "MDD": 85.040155145105,
+    "거래빈도": 8.333333333333334,
+    "자본회전율": 3.681576
   }
 }

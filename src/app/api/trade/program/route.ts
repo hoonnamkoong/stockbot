@@ -145,7 +145,7 @@ async function getLivePrices(): Promise<{ ok: boolean; prices: Record<string, nu
 async function freezeTurn(cfgTurn: any, sim: string | null, endedAt: string, startedAt: string | undefined): Promise<LastTurnResult> {
     const base = { id: cfgTurn.id as string, ended_at: endedAt, started_at: startedAt, sim, capital: Number(cfgTurn.capital) || 0 };
 
-    const { ok: ledgerOk, positions, turn } = await getPositions();
+    const { ok: ledgerOk, positions, turn, fee_rates: feeRates } = await getPositions();
     if (!ledgerOk) return { ...base, pnl: null, by_tag: {}, fees: null, degraded: 'ledger_unavailable' };
 
     // 원장의 턴 id가 config와 다르면 이번 턴에 파이썬이 한 번도 안 돌았다(장 외 ON→OFF 등).
@@ -159,14 +159,19 @@ async function freezeTurn(cfgTurn: any, sim: string | null, endedAt: string, sta
     const capital = Number(matched.capital) || base.capital;
     const held = Object.keys(positions).length > 0;
     const { ok: pricesOk, prices } = await getLivePrices();
-    // 보유 종목이 있는데 그중 어느 것도 양수 시세를 못 얻었으면 사실상 조회 실패다
-    // (getLivePrices는 성공 응답에 빈 holdings/0가만 와도 ok:true를 주므로 별도로 걸러야 한다).
-    const noUsablePrice = held && !Object.keys(positions).some((c) => Number(prices[c]) > 0);
+    // 요율을 넘긴다 — 화면(실시간)은 보유분 매수 수수료를 뺀 값을 보여주는데 여기서
+    // 안 넘기면 동결값만 안 뺀 값이 돼, 같은 턴의 숫자가 OFF 순간 점프했다
+    // (2026-12-16 실측 9,640 → 10,000원). 원장에 요율이 없으면 undefined → 예전과 같다.
+    const r = computeTurnPnl(matched, positions, prices, feeRates ?? undefined);
+    // 보유 중 **하나라도** 양수 시세를 못 붙였으면 합계가 반쪽이다. 예전에는 '어느
+    // 것도 못 얻었을 때'만 걸러서, 2종목 중 1종목만 빠지면 반쪽 합계가 그대로
+    // 동결됐다. 화면 실시간 경로(summarizeTurn)와 같은 규칙으로 맞춘다 — 규칙이
+    // 갈리면 같은 턴이 화면에선 '측정 불가'인데 원장엔 숫자로 남는다.
     // 보유 종목이 없으면 시세가 없어도 확정분(by_tag)만으로 손익이 정확하다.
-    if (held && (!pricesOk || noUsablePrice)) return { ...base, capital, pnl: null, by_tag: {}, fees, degraded: 'prices_unavailable' };
-
-    const { pnl, byTag } = computeTurnPnl(matched, positions, prices);
-    return { ...base, capital, pnl, by_tag: byTag, fees };
+    if ((held && !pricesOk) || r.missingPrices.length > 0) {
+        return { ...base, capital, pnl: null, by_tag: {}, fees, degraded: 'prices_unavailable' };
+    }
+    return { ...base, capital, pnl: r.pnl, by_tag: r.byTag, fees: r.fees ?? fees };
 }
 
 // PIN 무차별 대입 방어는 `src/lib/pin-lockout.ts`로 옮겼다 — 같은 4자리 PIN을

@@ -190,3 +190,56 @@ test('숫자가 아닌 예수금은 null이다 — NaN을 금액으로 흘리지
   assert.strictEqual(summarizeAccount({ deposit: '  ' as any, holdings: [] }).deposit, null);
   assert.strictEqual(summarizeAccount({ deposit: [] as any, holdings: [] }).deposit, null);
 });
+
+// ── 턴 수익률은 시세 커버리지가 온전할 때만 측정됐다고 말한다 ──────────
+//
+// 2026-12-16: `measurable`이 `isLive || lastTurn.pnl != null`이라, 프로그램이 ON이면
+// 시세를 몇 개나 붙였는지와 무관하게 무조건 true였다. 같은 턴·같은 보유로 잔고
+// 응답만 바꿔 실측한 결과:
+//
+//     시세 전부 있음(정답)      0.10%   measurable=true
+//     2종목 중 1종목 결손       1.50%   measurable=true   ← 15배
+//     잔고 조회 실패            0.50%   measurable=true
+//
+// 서버(freezeTurn)에는 이미 같은 취지의 가드가 있었다 — 보유가 있는데 시세를 못
+// 얻으면 pnl:null + degraded:'prices_unavailable'. 브라우저 실시간 경로에만 없었다.
+
+const 턴 = { id: 't1', capital: 1_000_000, basis: { a: 100, b: 200 },
+             by_tag: { sim4: 1_000 }, active_tag: 'sim4' };
+const 보유 = { a: { name: 'A', quantity: 10, avg_price: 100, tag: 'sim4' },
+               b: { name: 'B', quantity: 5, avg_price: 200, tag: 'sim4' } };
+
+test('ON이어도 보유 중 시세를 못 붙인 종목이 있으면 측정 불가다', () => {
+  const s = summarizeTurn({
+    turn: 턴, lastTurn: null, positions: 보유,
+    prices: { a: 120 },            // b 결손
+    programEnabled: true,
+  });
+  assert.equal(s.measurable, false);
+});
+
+test('시세가 전부 붙으면 측정 가능하다', () => {
+  const s = summarizeTurn({
+    turn: 턴, lastTurn: null, positions: 보유,
+    prices: { a: 120, b: 180 },
+    programEnabled: true,
+  });
+  assert.equal(s.measurable, true);
+});
+
+test('잔고 조회가 통째로 실패하면 측정 불가다 — 확정분만으로 수익률을 내지 않는다', () => {
+  const s = summarizeTurn({
+    turn: 턴, lastTurn: null, positions: 보유,
+    prices: {},                    // buildPriceMap(undefined)의 결과
+    programEnabled: true,
+  });
+  assert.equal(s.measurable, false);
+});
+
+test('보유가 없으면 시세가 없어도 측정 가능하다 — 확정분이 곧 전체다', () => {
+  const s = summarizeTurn({
+    turn: 턴, lastTurn: null, positions: {}, prices: {}, programEnabled: true,
+  });
+  assert.equal(s.measurable, true);
+  assert.equal(s.pnl, 1_000);
+});

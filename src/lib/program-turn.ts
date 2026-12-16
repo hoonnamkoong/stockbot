@@ -27,6 +27,15 @@ export type TurnResult = {
     byTag: Record<string, number>;
     /** 이 턴에 실제로 낸 비용. 요율을 못 받았으면 null(= 측정 불가). */
     fees: number | null;
+    /**
+     * 양수 시세를 못 붙여 손익을 **안 센** 보유 종목 코드.
+     *
+     * 비어 있지 않으면 `pnl`은 반쪽짜리 합계다. 건너뛰는 것 자체는 맞지만(0원으로
+     * 계상하지 않는다) 그 사실이 위로 안 올라가면 화면이 반쪽을 '측정됨'으로
+     * 그린다 — 2026-12-16 실측에서 2종목 중 손실 종목 하나가 빠지자 턴 수익률이
+     * 0.10% → 1.50%로 부풀었다. 그래서 세어서 함께 낸다.
+     */
+    missingPrices: string[];
 };
 
 /**
@@ -87,15 +96,16 @@ export function computeTurnPnl(
     prices: Record<string, number>,
     feeRates?: FeeRates,
 ): TurnResult {
-    if (!turn || !turn.id) return { pnl: 0, byTag: {}, fees: feeRates ? 0 : null };
+    if (!turn || !turn.id) return { pnl: 0, byTag: {}, fees: feeRates ? 0 : null, missingPrices: [] };
 
     const byTag: Record<string, number> = { ...(turn.by_tag || {}) };
     const basis = turn.basis || {};
     let holdingFee = 0;
+    const missingPrices: string[] = [];
 
     for (const [code, pos] of Object.entries(positions || {})) {
         const px = Number(prices[code]) || 0;
-        if (px <= 0) continue;
+        if (px <= 0) { missingPrices.push(code); continue; }
         // ||(falsy 폴백): 파이썬 new_turn()의 `or` 체인과 동일. basis에 0이 들어오면
         // ??는 0을 통과시켜 (px-0)*qty = 시가총액 전체가 턴 수익으로 계상된다.
         const b = Number(basis[code] || px);
@@ -108,7 +118,7 @@ export function computeTurnPnl(
     const pnl = Object.values(byTag).reduce((s, v) => s + v, 0);
     // 실현 비용(turn.fees_realized)은 파이썬이 원장에 누적해 둔 값이다.
     const fees = feeRates ? (Number(turn.fees_realized) || 0) + holdingFee : null;
-    return { pnl, byTag, fees };
+    return { pnl, byTag, fees, missingPrices };
 }
 
 /**

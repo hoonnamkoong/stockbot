@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { computeTurnPnl, basisFromPositions, type ProgramTurn, type ProgramPosition } from './program-turn.ts';
 
 // 실전 프로그램 매매의 턴 손익을 그리는 계산이다. 화면에만 쓰이지만 사용자가 이 숫자를
@@ -15,15 +16,15 @@ const pos = (over: Partial<ProgramPosition> = {}): ProgramPosition => ({
 });
 
 test('턴이 없으면 0원이 아니라 빈 결과', () => {
-  assert.deepEqual(computeTurnPnl(null, {}, {}), { pnl: 0, byTag: {}, fees: null });
-  assert.deepEqual(computeTurnPnl(undefined, {}, {}), { pnl: 0, byTag: {}, fees: null });
+  assert.deepEqual(computeTurnPnl(null, {}, {}), { pnl: 0, byTag: {}, fees: null, missingPrices: [] });
+  assert.deepEqual(computeTurnPnl(undefined, {}, {}), { pnl: 0, byTag: {}, fees: null, missingPrices: [] });
   // id가 빈 문자열인 턴은 열린 적 없는 턴이다(파이썬 new_turn이 항상 id를 넣는다).
-  assert.deepEqual(computeTurnPnl(turn({ id: '' }), {}, {}), { pnl: 0, byTag: {}, fees: null });
+  assert.deepEqual(computeTurnPnl(turn({ id: '' }), {}, {}), { pnl: 0, byTag: {}, fees: null, missingPrices: [] });
 });
 
 test('보유가 없으면 확정분(by_tag)이 그대로 턴 손익', () => {
   const r = computeTurnPnl(turn({ by_tag: { sim4_bull_daytrading: 500 } }), {}, {});
-  assert.deepEqual(r, { pnl: 500, byTag: { sim4_bull_daytrading: 500 }, fees: null });
+  assert.deepEqual(r, { pnl: 500, byTag: { sim4_bull_daytrading: 500 }, fees: null, missingPrices: [] });
 });
 
 test('미실현은 종목의 tag에 귀속된다 — active_tag보다 우선', () => {
@@ -208,4 +209,59 @@ test('시세를 못 구한 종목은 수수료도 안 뺀다 — 손익을 안 �
 
   assert.equal(pnl, 0);
   assert.equal(fees, 0);
+});
+
+// ── 시세 커버리지 ───────────────────────────────────────────────────
+//
+// 2026-12-16: 시세를 못 구한 종목을 건너뛰는 것 자체는 맞다(0원으로 계상하지
+// 않는다). 문제는 **그 사실이 위로 안 올라가서** 화면이 반쪽짜리 합계를 "측정됨"
+// 으로 그린 것이다. 실측: 2종목 중 손실 종목 하나의 시세가 빠지자 턴 수익률이
+// 0.10% → 1.50%로 15배 부풀었고 measurable은 true였다.
+//
+// 원장에는 **실계좌에 있는 종목만** 남는다(program_trader.py의 kept 필터). 그래서
+// 시세가 안 붙는 경우는 ①잔고 조회 실패 ②수동 청산 후 파이썬이 아직 안 돈 창
+// 둘뿐이고, 둘 다 수익률을 믿으면 안 되는 상태다. 특히 ②는 2026-11 수동 청산
+// 179만원 누락 사고와 같은 모양이다 — 손실만 빠져 수익률이 좋아 보인다.
+
+test('시세를 못 구한 종목의 코드를 보고한다 — 합계가 반쪽인 걸 위에서 알아야 한다', () => {
+  const r = computeTurnPnl(
+    turn({ basis: { a: 100, b: 200 }, active_tag: 'sim4' }),
+    { a: pos({ quantity: 10, avg_price: 100 }), b: pos({ quantity: 5, avg_price: 200 }) },
+    { a: 120 },   // b는 시세 없음
+  );
+  assert.deepEqual(r.missingPrices, ['b']);
+});
+
+test('시세가 전부 있으면 결손 목록이 비어 있다', () => {
+  const r = computeTurnPnl(
+    turn({ basis: { a: 100 }, active_tag: 'sim4' }),
+    { a: pos({ quantity: 10, avg_price: 100 }) },
+    { a: 120 },
+  );
+  assert.deepEqual(r.missingPrices, []);
+});
+
+test('보유가 없으면 결손도 없다 — 확정분만으로 손익이 정확하다', () => {
+  const r = computeTurnPnl(turn({ by_tag: { sim4: 500 } }), {}, {});
+  assert.deepEqual(r.missingPrices, []);
+  assert.equal(r.pnl, 500);
+});
+
+// ── freezeTurn은 실시간과 같은 눈금으로 동결해야 한다 ──────────────────
+//
+// 2026-12-16: `freezeTurn`이 computeTurnPnl에 요율을 안 넘겨, 화면(실시간)은
+// 보유분 매수 수수료를 뺀 값을 보여주는데 OFF로 동결된 같은 턴의 값은 안 뺀
+// 값이었다. 실측에서 9,640원 → 10,000원으로 점프했다. 라우트는 node --test에서
+// import할 수 없으므로(Next 런타임) 소스를 읽어 확인한다.
+
+test('freezeTurn이 computeTurnPnl에 수수료 요율을 넘긴다', () => {
+  const src = readFileSync('src/app/api/trade/program/route.ts', 'utf8');
+  const call = src.match(/computeTurnPnl\([^)]*\)/);
+  assert.ok(call, 'route에서 computeTurnPnl 호출을 못 찾았다 — 스캔이 깨졌다');
+  assert.match(
+    call[0],
+    /fee/i,
+    'freezeTurn이 요율 없이 computeTurnPnl을 부른다 — 동결값이 실시간과 다른 눈금이 된다. '
+    + `호출: ${call[0]}`,
+  );
 });

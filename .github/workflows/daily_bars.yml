@@ -100,7 +100,15 @@ jobs:
             [ -e "$f" ] || continue
             cp "$f" db_data_repo/data/ && found=1
           done
-          if [ "$found" = "0" ]; then echo "[Deploy] 올릴 파일이 없다"; exit 1; fi
+          # exit 0이다. 파일이 하나도 없다는 것은 **수집이 쓴 행이 없다**는 뜻과
+          # 같다 — 행을 썼으면 파일이 반드시 있고, 쓸 게 없던 다른 경우(창에
+          # 거래일 없음·성공률 미달)는 수집이 1을 내 이 스텝이 스킵된다. 남는
+          # 경우는 "확정 전 당일뿐인 창 + 복원도 빈손"뿐이고 그건 고장이 아니다.
+          # 1을 내면 가드가 제 일을 한 런이 🚨를 쏜다(2026-12-16 런 49711310281과
+          # 같은 부류의 실패를 배포 스텝에서 되풀이하는 것).
+          if [ "$found" = "0" ]; then
+            echo "[Deploy] 올릴 파일이 없다 — 수집이 쓴 행이 없다"; exit 0
+          fi
           # 복원 목록과 배포 목록이 갈리면 상태가 매 런 초기화된다 — 같이 올린다.
           if [ -e data/delisted_kind.csv ]; then cp data/delisted_kind.csv db_data_repo/data/; fi
           cd db_data_repo

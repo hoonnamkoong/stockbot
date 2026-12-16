@@ -3,11 +3,11 @@
     "code": "005930",
     "name": "삼성전자",
     "market": "KOSPI",
-    "price": 169800,
+    "price": 168800,
     "recent_posts_count": 800,
-    "unique_posters": 545,
+    "unique_posters": 542,
     "fact_score": 0.0,
-    "total_likes": 1639,
+    "total_likes": 1620,
     "foreign_rate": 45.66,
     "foreign_change": -0.08,
     "inst_net_buy": 914730,
@@ -16,21 +16,21 @@
     "day_high": 170800,
     "day_low": 166700,
     "prev_foreign_rate": 45.74,
-    "posts_summary": "종목의 내용이 정치적 논쟁에 치우쳐 있어 주가 관련 분석이나 팩트 기반 정보 부재.",
+    "posts_summary": "대통령 정책 비판 및 공매도 금지 요구, 코스피 저평가 주장.",
     "sentiment": "-8",
     "top_keywords": [],
     "consecutive_days": 27,
     "status": "활성",
-    "change_rate": "-1.11%",
+    "change_rate": "-1.69%",
     "signal": null,
-    "current_price": 169800,
-    "volume": 4084004,
-    "amount": 687029020650,
+    "current_price": 168800,
+    "volume": 4429378,
+    "amount": 745447398700,
     "posts": [
       {
         "nid": "433909449",
         "title": "이재명 탄핵하자",
-        "likes": 21
+        "likes": 23
       },
       {
         "nid": "433903514",
@@ -48,9 +48,14 @@
         "likes": 17
       },
       {
-        "nid": "433901532",
-        "title": "선거 없다고 아예 무관심이네. 한준호 같은",
-        "likes": 16
+        "nid": "433911563",
+        "title": "사법부 독립도 안되는 후진국 시장에 외국인이 달려들겠냐?",
+        "likes": 14
+      },
+      {
+        "nid": "433911062",
+        "title": "정신나간 정부",
+        "likes": 14
       },
       {
         "nid": "433903684",
@@ -63,19 +68,24 @@
         "likes": 13
       },
       {
+        "nid": "433910979",
+        "title": "이재명 정권의  신뢰 추락이",
+        "likes": 12
+      },
+      {
         "nid": "433906366",
         "title": "재명아..",
+        "likes": 12
+      },
+      {
+        "nid": "433905685",
+        "title": "더이상 코리아디스카운트는 이재명이다.",
         "likes": 12
       },
       {
         "nid": "433904685",
         "title": "살벌한 구간",
         "likes": 12
-      },
-      {
-        "nid": "433905685",
-        "title": "더이상 코리아디스카운트는 이재명이다.",
-        "likes": 11
       },
       {
         "nid": "433904866",
@@ -123,6 +133,11 @@
         "likes": 8
       },
       {
+        "nid": "433908682",
+        "title": "코스피 PBR이 0.8배 수준이네 이건 뭐 진짜 어렵다 어려워",
+        "likes": 8
+      },
+      {
         "nid": "433908124",
         "title": "찌쮜맹이 저평가라고 입 터는 순간",
         "likes": 8
@@ -160,21 +175,6 @@
       {
         "nid": "433904068",
         "title": "전과자   4  0  시켜야   50만원  간다",
-        "likes": 8
-      },
-      {
-        "nid": "433903655",
-        "title": "정부와 여당",
-        "likes": 8
-      },
-      {
-        "nid": "433902295",
-        "title": "정부가 배상해야합니다",
-        "likes": 8
-      },
-      {
-        "nid": "433901999",
-        "title": "재명이는 참 편하게 산다",
         "likes": 8
       }
     ],
@@ -302,8 +302,8 @@
       2690059344000,
       3602096068000
     ],
-    "tick_power": 145.74,
-    "bid_ask_ratio": 0.897589868445281,
+    "tick_power": 140.99,
+    "bid_ask_ratio": 0.9773133016561839,
     "frgn_fake_ntby_qty": -1156000,
     "orgn_fake_ntby_qty": -86000,
     "sum_fake_ntby_qty": -1242000,
@@ -317,18 +317,22 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 25.87,
-    "pbr": 2.65,
+    "per": 25.72,
+    "pbr": 2.64,
     "eps": 6564,
     "bps": 63997,
     "w52_hgpr": 374500,
     "w52_lwpr": 102700,
-    "mkt_cap": 9926981,
-    "keywords": [],
+    "mkt_cap": 9868518,
+    "keywords": [
+      "코리아디스카운트",
+      "공매도",
+      "주가"
+    ],
     "sparkline_price": [
-      169400,
       169500,
-      169800
+      169800,
+      168800
     ],
     "sparkline_posts": [
       800,
@@ -342,34 +346,34 @@
     "code": "377300",
     "name": "카카오페이",
     "market": "KOSPI",
-    "price": 38100,
-    "recent_posts_count": 217,
-    "unique_posters": 142,
-    "fact_score": 0.1,
-    "total_likes": 373,
+    "price": 37600,
+    "recent_posts_count": 233,
+    "unique_posters": 148,
+    "fact_score": 0.2,
+    "total_likes": 415,
     "foreign_rate": 27.88,
     "foreign_change": -0.2,
     "inst_net_buy": 101388,
     "prev_close": 39050,
     "open_price": 42450,
     "day_high": 42600,
-    "day_low": 37950,
+    "day_low": 37550,
     "prev_foreign_rate": 28.08,
-    "posts_summary": "카카오페이, 2026년 산타랠리 기대감 있으나, 공매도 및 급락 언급으로 부정적 전망.",
-    "sentiment": "-5",
+    "posts_summary": "결제 독점 기대감 속 공매도 및 급락, AI 관련 부정적 뉴스.",
+    "sentiment": "-3",
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "활성",
-    "change_rate": "-2.43%",
+    "change_rate": "-3.71%",
     "signal": null,
-    "current_price": 38100,
-    "volume": 1394905,
-    "amount": 55593920625,
+    "current_price": 37600,
+    "volume": 1477730,
+    "amount": 58723005900,
     "posts": [
       {
         "nid": "433910221",
         "title": "국민발암 기업  ",
-        "likes": 11
+        "likes": 12
       },
       {
         "nid": "433909926",
@@ -380,6 +384,11 @@
         "nid": "433901195",
         "title": "2026 산타랠리는 카카오페이같다",
         "likes": 7
+      },
+      {
+        "nid": "433911776",
+        "title": "와 이런게 조작이지 ㅋ",
+        "likes": 6
       },
       {
         "nid": "433910999",
@@ -422,6 +431,11 @@
         "likes": 6
       },
       {
+        "nid": "433911853",
+        "title": "잔인하다. 진짜 주식은",
+        "likes": 5
+      },
+      {
         "nid": "433910557",
         "title": "주가가 좀 오르니",
         "likes": 5
@@ -457,8 +471,23 @@
         "likes": 5
       },
       {
+        "nid": "433911777",
+        "title": "엄청나네.. 천당과 지옥을",
+        "likes": 4
+      },
+      {
+        "nid": "433911308",
+        "title": "이런미친주식도있네",
+        "likes": 4
+      },
+      {
         "nid": "433910984",
         "title": "카카오는 내 재산을 정말 심하게 마이너스로 만듦",
+        "likes": 4
+      },
+      {
+        "nid": "433910596",
+        "title": "여러분 얘 왜이러는건가요 사자마자-13%",
         "likes": 4
       },
       {
@@ -489,31 +518,6 @@
       {
         "nid": "433907629",
         "title": "개관들아..",
-        "likes": 4
-      },
-      {
-        "nid": "433907480",
-        "title": "깨미덜 물타기 그만해",
-        "likes": 4
-      },
-      {
-        "nid": "433907446",
-        "title": "외늠들 무진장 파네...",
-        "likes": 4
-      },
-      {
-        "nid": "433906889",
-        "title": "44000에삿어요 ㅠㅠ",
-        "likes": 4
-      },
-      {
-        "nid": "433903070",
-        "title": "흠",
-        "likes": 4
-      },
-      {
-        "nid": "433901303",
-        "title": "오늘 거래량만 본다...",
         "likes": 4
       }
     ],
@@ -641,8 +645,8 @@
       21275116200,
       67675375650
     ],
-    "tick_power": 61.3,
-    "bid_ask_ratio": 1.140365222131371,
+    "tick_power": 60.44,
+    "bid_ask_ratio": 0.18051840236140576,
     "frgn_fake_ntby_qty": -396000,
     "orgn_fake_ntby_qty": -13000,
     "sum_fake_ntby_qty": -409000,
@@ -656,40 +660,40 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 113.73,
-    "pbr": 2.71,
+    "per": 112.24,
+    "pbr": 2.67,
     "eps": 335,
     "bps": 14062,
     "w52_hgpr": 79200,
     "w52_lwpr": 30400,
-    "mkt_cap": 51563,
+    "mkt_cap": 50887,
     "keywords": [
-      "카카오페이",
-      "산타랠리",
-      "공매도"
+      "결제",
+      "공매도",
+      "AI"
     ],
     "sparkline_price": [
-      39050,
       38250,
-      38100
+      38100,
+      37600
     ],
     "sparkline_posts": [
-      174,
       194,
-      217
+      217,
+      233
     ],
-    "avg_posts": 195.0,
-    "total_posts": 585
+    "avg_posts": 214.7,
+    "total_posts": 644
   },
   {
     "code": "047040",
     "name": "대우건설",
     "market": "KOSPI",
-    "price": 10920,
-    "recent_posts_count": 44,
-    "unique_posters": 28,
+    "price": 10860,
+    "recent_posts_count": 47,
+    "unique_posters": 29,
     "fact_score": 0.1,
-    "total_likes": 82,
+    "total_likes": 104,
     "foreign_rate": 10.53,
     "foreign_change": -0.05,
     "inst_net_buy": -134864,
@@ -698,16 +702,16 @@
     "day_high": 11060,
     "day_low": 10610,
     "prev_foreign_rate": 10.58,
-    "posts_summary": "대우건설, 5조원 수주 공시 언급에도 불구하고 전반적인 게시글 톤은 매우 부정적.",
-    "sentiment": "-7",
+    "posts_summary": "정부 비판 및 공매도, 증안펀드 관련 부정적 언급, 수주 실적 언급.",
+    "sentiment": "-5",
     "top_keywords": [],
     "consecutive_days": 2,
     "status": "활성",
-    "change_rate": "-3.53%",
+    "change_rate": "-4.06%",
     "signal": null,
-    "current_price": 10920,
-    "volume": 772559,
-    "amount": 8334084710,
+    "current_price": 10860,
+    "volume": 865142,
+    "amount": 9343604135,
     "posts": [
       {
         "nid": "433905497",
@@ -730,6 +734,16 @@
         "likes": 5
       },
       {
+        "nid": "433910249",
+        "title": "■전부 남탓하는 희안한 이재명 정부■",
+        "likes": 4
+      },
+      {
+        "nid": "433905733",
+        "title": "■어짜피 무차입으로 공매쳐도 정부에서 ■",
+        "likes": 4
+      },
+      {
         "nid": "433904695",
         "title": "안티들 하는짓이라니..",
         "likes": 4
@@ -740,8 +754,8 @@
         "likes": 4
       },
       {
-        "nid": "433905733",
-        "title": "■어짜피 무차입으로 공매쳐도 정부에서 ■",
+        "nid": "433905371",
+        "title": "■말만 번드르르 아무것도 안하는 이재명정부 ■",
         "likes": 3
       },
       {
@@ -750,8 +764,43 @@
         "likes": 3
       },
       {
-        "nid": "433910249",
-        "title": "■전부 남탓하는 희안한 이재명 정부■",
+        "nid": "433903766",
+        "title": "■말만 번드르르 아무것도 안하는 이재명정부 ■",
+        "likes": 3
+      },
+      {
+        "nid": "433903111",
+        "title": "■이재명대통령은 설명하라■",
+        "likes": 3
+      },
+      {
+        "nid": "433903015",
+        "title": "■국민과 국회를 우습게 보는 증권사들■",
+        "likes": 3
+      },
+      {
+        "nid": "433900968",
+        "title": "대차해지 함께 해봅시다!!",
+        "likes": 3
+      },
+      {
+        "nid": "433900786",
+        "title": "[전부 남탓하는 희안한 이재명정부]",
+        "likes": 3
+      },
+      {
+        "nid": "433910497",
+        "title": "얼릉 11000원 위로  올려 놓자",
+        "likes": 2
+      },
+      {
+        "nid": "433910382",
+        "title": "개딸들도 이재명이를 개 애비라한다고라고라.",
+        "likes": 2
+      },
+      {
+        "nid": "433910072",
+        "title": "■어짜피 무차입으로 공매쳐도 정부에서 ■",
         "likes": 2
       },
       {
@@ -760,13 +809,23 @@
         "likes": 2
       },
       {
+        "nid": "433908338",
+        "title": "주주님들~ 대차해지 꼭 부탁드려요!!",
+        "likes": 2
+      },
+      {
         "nid": "433907189",
         "title": "■말만 번드르르 아무것도 안하는 이재명정부■",
         "likes": 2
       },
       {
-        "nid": "433905371",
-        "title": "■말만 번드르르 아무것도 안하는 이재명정부 ■",
+        "nid": "433906429",
+        "title": "증안펀드 우끼고들있네",
+        "likes": 2
+      },
+      {
+        "nid": "433905364",
+        "title": "■이재명대통령은 설명하라■",
         "likes": 2
       },
       {
@@ -775,13 +834,13 @@
         "likes": 2
       },
       {
-        "nid": "433902854",
-        "title": "3800원",
+        "nid": "433904197",
+        "title": "[어짜피 무차입으로 공매쳐도 정부에서]",
         "likes": 2
       },
       {
-        "nid": "433900786",
-        "title": "[전부 남탓하는 희안한 이재명정부]",
+        "nid": "433902854",
+        "title": "3800원",
         "likes": 2
       },
       {
@@ -803,61 +862,6 @@
         "nid": "433897883",
         "title": "주주님들~ 대차해지 꼭 부탁드려요!!",
         "likes": 2
-      },
-      {
-        "nid": "433910497",
-        "title": "얼릉 11000원 위로  올려 놓자",
-        "likes": 1
-      },
-      {
-        "nid": "433910382",
-        "title": "개딸들도 이재명이를 개 애비라한다고라고라.",
-        "likes": 1
-      },
-      {
-        "nid": "433910072",
-        "title": "■어짜피 무차입으로 공매쳐도 정부에서 ■",
-        "likes": 1
-      },
-      {
-        "nid": "433908338",
-        "title": "주주님들~ 대차해지 꼭 부탁드려요!!",
-        "likes": 1
-      },
-      {
-        "nid": "433906429",
-        "title": "증안펀드 우끼고들있네",
-        "likes": 1
-      },
-      {
-        "nid": "433905364",
-        "title": "■이재명대통령은 설명하라■",
-        "likes": 1
-      },
-      {
-        "nid": "433904956",
-        "title": "오늘 9천원 진입, 다음박스권은 6천원",
-        "likes": 1
-      },
-      {
-        "nid": "433904606",
-        "title": "오호라 이번엔 예상보다 빨리 내려오네? ㅋ",
-        "likes": 1
-      },
-      {
-        "nid": "433903766",
-        "title": "■말만 번드르르 아무것도 안하는 이재명정부 ■",
-        "likes": 1
-      },
-      {
-        "nid": "433903111",
-        "title": "■이재명대통령은 설명하라■",
-        "likes": 1
-      },
-      {
-        "nid": "433903015",
-        "title": "■국민과 국회를 우습게 보는 증권사들■",
-        "likes": 1
       }
     ],
     "price_history": [
@@ -984,8 +988,8 @@
       22246188840,
       22575845760
     ],
-    "tick_power": 120.45,
-    "bid_ask_ratio": 0.582074805928017,
+    "tick_power": 104.68,
+    "bid_ask_ratio": 0.09709894332372719,
     "frgn_fake_ntby_qty": 73000,
     "orgn_fake_ntby_qty": -172000,
     "sum_fake_ntby_qty": -99000,
@@ -999,38 +1003,40 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": -4.97,
-    "pbr": 1.34,
+    "per": -4.95,
+    "pbr": 1.33,
     "eps": -2195,
     "bps": 8148,
     "w52_hgpr": 40350,
     "w52_lwpr": 3575,
-    "mkt_cap": 44869,
+    "mkt_cap": 44622,
     "keywords": [
-      "대우건설",
       "수주",
-      "공시"
+      "공매도",
+      "정부"
     ],
     "sparkline_price": [
       10880,
-      10920
+      10920,
+      10860
     ],
     "sparkline_posts": [
       40,
-      44
+      44,
+      47
     ],
-    "avg_posts": 42.0,
-    "total_posts": 84
+    "avg_posts": 43.7,
+    "total_posts": 131
   },
   {
     "code": "000660",
     "name": "SK하이닉스",
     "market": "KOSPI",
-    "price": 1124000,
+    "price": 1123000,
     "recent_posts_count": 800,
-    "unique_posters": 553,
-    "fact_score": 0.05,
-    "total_likes": 1572,
+    "unique_posters": 548,
+    "fact_score": 0.1,
+    "total_likes": 1577,
     "foreign_rate": 49.09,
     "foreign_change": -0.1,
     "inst_net_buy": -186972,
@@ -1039,25 +1045,25 @@
     "day_high": 1136000,
     "day_low": 1101000,
     "prev_foreign_rate": 49.19,
-    "posts_summary": "SK하이닉스, 반도체 산업 전망에 대한 팩트 기반 분석 없이 정치적 이슈에 대한 불만만 다수.",
-    "sentiment": "-8",
+    "posts_summary": "정부 및 특정 정치인 비판, 반도체 산업 및 주가 하락 우려.",
+    "sentiment": "-7",
     "top_keywords": [],
     "consecutive_days": 27,
     "status": "활성",
-    "change_rate": "-2.68%",
+    "change_rate": "-2.77%",
     "signal": null,
-    "current_price": 1124000,
-    "volume": 671927,
-    "amount": 751671231000,
+    "current_price": 1123000,
+    "volume": 739925,
+    "amount": 827966526000,
     "posts": [
-      {
-        "nid": "433902474",
-        "title": "하닉 개잡주가",
-        "likes": 17
-      },
       {
         "nid": "433902463",
         "title": "무릎에 사서 어깨에 팔랬더니",
+        "likes": 19
+      },
+      {
+        "nid": "433902474",
+        "title": "하닉 개잡주가",
         "likes": 17
       },
       {
@@ -1113,11 +1119,6 @@
       {
         "nid": "433902625",
         "title": "죄명이좀 끌어 내릴수 없나요?",
-        "likes": 10
-      },
-      {
-        "nid": "433900358",
-        "title": "난 현 정부가 역대 가장 악마라고 보기 때문에 내가 이상한가 착각을 하게 됨",
         "likes": 10
       },
       {
@@ -1181,9 +1182,19 @@
         "likes": 8
       },
       {
-        "nid": "433900320",
-        "title": "이재명 한국오지마라 거기서 .ㅡ대통령해라 .ㅡ핰국대통령감이 못된다 .ㅡ젘국민 거지 맠들지말고 .ㅡ한국오지마라 .ㅡ",
-        "likes": 8
+        "nid": "433911743",
+        "title": "나라 돌아가는꼴이 외인들이 탈출할만하지 ",
+        "likes": 7
+      },
+      {
+        "nid": "433911323",
+        "title": "이제 더 이상 이재명을 믿지 않는다~",
+        "likes": 7
+      },
+      {
+        "nid": "433908538",
+        "title": "이제 날아가자~",
+        "likes": 7
       },
       {
         "nid": "433907808",
@@ -1193,11 +1204,6 @@
       {
         "nid": "433907592",
         "title": "확근하게 하한가로 밀어봐유",
-        "likes": 7
-      },
-      {
-        "nid": "433904198",
-        "title": "대통령님이 월요일 주가가 제일 싸다고",
         "likes": 7
       }
     ],
@@ -1325,8 +1331,8 @@
       3046703762000,
       3844326950000
     ],
-    "tick_power": 191.16,
-    "bid_ask_ratio": 1.5977382875605817,
+    "tick_power": 185.63,
+    "bid_ask_ratio": 0.6405993296970494,
     "frgn_fake_ntby_qty": -99000,
     "orgn_fake_ntby_qty": -9000,
     "sum_fake_ntby_qty": -108000,
@@ -1340,21 +1346,22 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 19.07,
+    "per": 19.05,
     "pbr": 6.54,
     "eps": 58955,
     "bps": 171751,
     "w52_hgpr": 2987000,
     "w52_lwpr": 525000,
-    "mkt_cap": 7944422,
+    "mkt_cap": 7937354,
     "keywords": [
-      "SK하이닉스",
-      "반도체"
+      "반도체",
+      "정부",
+      "주가"
     ],
     "sparkline_price": [
-      1130500,
       1124000,
-      1124000
+      1124000,
+      1123000
     ],
     "sparkline_posts": [
       800,
@@ -1368,29 +1375,29 @@
     "code": "035720",
     "name": "카카오",
     "market": "KOSPI",
-    "price": 29900,
-    "recent_posts_count": 60,
-    "unique_posters": 43,
+    "price": 29650,
+    "recent_posts_count": 71,
+    "unique_posters": 49,
     "fact_score": 0.1,
-    "total_likes": 214,
+    "total_likes": 273,
     "foreign_rate": 28.65,
     "foreign_change": -0.11,
     "inst_net_buy": 398260,
     "prev_close": 31300,
     "open_price": 31050,
     "day_high": 31200,
-    "day_low": 29800,
+    "day_low": 29600,
     "prev_foreign_rate": 28.76,
-    "posts_summary": "카카오, 분할 이후 주가 하락에 대한 불만 제기 및 경영진 사퇴 요구.",
-    "sentiment": "-6",
+    "posts_summary": "주가 하락 및 AI 관련 부정적 평가, 경영진 책임론.",
+    "sentiment": "-5",
     "top_keywords": [],
     "consecutive_days": 3,
     "status": "활성",
-    "change_rate": "-4.47%",
+    "change_rate": "-5.27%",
     "signal": null,
-    "current_price": 29900,
-    "volume": 542931,
-    "amount": 16416775225,
+    "current_price": 29650,
+    "volume": 682861,
+    "amount": 20580302375,
     "posts": [
       {
         "nid": "433895705",
@@ -1400,7 +1407,7 @@
       {
         "nid": "433896915",
         "title": "와 하도 주변에서 카카오 욕하길래 와봤더니...",
-        "likes": 13
+        "likes": 15
       },
       {
         "nid": "433903021",
@@ -1408,14 +1415,14 @@
         "likes": 8
       },
       {
-        "nid": "433906318",
-        "title": "진짜 2.6만 정조준이네",
+        "nid": "433908340",
+        "title": "내 생각에는 정ㅅ아 김ㅂ수는",
         "likes": 7
       },
       {
-        "nid": "433908340",
-        "title": "내 생각에는 정ㅅ아 김ㅂ수는",
-        "likes": 6
+        "nid": "433906318",
+        "title": "진짜 2.6만 정조준이네",
+        "likes": 7
       },
       {
         "nid": "433905781",
@@ -1436,6 +1443,21 @@
         "nid": "433894539",
         "title": "다른 ai와 가장 큰 차이가..(단점)",
         "likes": 6
+      },
+      {
+        "nid": "433911667",
+        "title": "정신아 말하는거보니 띨하던데",
+        "likes": 5
+      },
+      {
+        "nid": "433911190",
+        "title": "와 결국 3만 뚫리네",
+        "likes": 5
+      },
+      {
+        "nid": "433909940",
+        "title": "이란에 남는 미사일 있나요?",
+        "likes": 5
       },
       {
         "nid": "433907493",
@@ -1488,59 +1510,44 @@
         "likes": 5
       },
       {
-        "nid": "433911190",
-        "title": "와 결국 3만 뚫리네",
+        "nid": "433911385",
+        "title": "와따~정말 징글징글하다",
         "likes": 4
       },
       {
-        "nid": "433909940",
-        "title": "이란에 남는 미사일 있나요?",
+        "nid": "433911048",
+        "title": "범수야! 피클대표  데리고 와",
+        "likes": 4
+      },
+      {
+        "nid": "433910953",
+        "title": "지수반등하는데",
+        "likes": 4
+      },
+      {
+        "nid": "433910866",
+        "title": "뭘해도",
+        "likes": 4
+      },
+      {
+        "nid": "433910502",
+        "title": "이재명",
+        "likes": 4
+      },
+      {
+        "nid": "433910136",
+        "title": "상반기에 ai가 증시에 호재일때도 반토막, ai가 거품이라는 지금도 폭락",
+        "likes": 4
+      },
+      {
+        "nid": "433909408",
+        "title": "공매도 스바",
         "likes": 4
       },
       {
         "nid": "433908263",
         "title": "모두의Al언론 혹평 신아야 진짜나가라",
         "likes": 4
-      },
-      {
-        "nid": "433907194",
-        "title": "하 진짜 너무하네...이게 주가냐?",
-        "likes": 4
-      },
-      {
-        "nid": "433903991",
-        "title": "아 2박자 쉰다는거 깜빡했네",
-        "likes": 4
-      },
-      {
-        "nid": "433903587",
-        "title": "아침에 사서 또 물렸네",
-        "likes": 4
-      },
-      {
-        "nid": "433897130",
-        "title": "시간이 필요합니다. 인적분할은 무조건 할겁니다.",
-        "likes": 4
-      },
-      {
-        "nid": "433893437",
-        "title": "애매하다",
-        "likes": 4
-      },
-      {
-        "nid": "433911048",
-        "title": "범수야! 피클대표  데리고 와",
-        "likes": 3
-      },
-      {
-        "nid": "433910953",
-        "title": "지수반등하는데",
-        "likes": 3
-      },
-      {
-        "nid": "433910866",
-        "title": "뭘해도",
-        "likes": 3
       }
     ],
     "price_history": [
@@ -1667,8 +1674,8 @@
       50424489500,
       54570613500
     ],
-    "tick_power": 54.53,
-    "bid_ask_ratio": 0.06735921544838742,
+    "tick_power": 52.07,
+    "bid_ask_ratio": 0.26738820946467473,
     "frgn_fake_ntby_qty": -113000,
     "orgn_fake_ntby_qty": -19000,
     "sum_fake_ntby_qty": -132000,
@@ -1678,385 +1685,44 @@
     "current_ratio": 0.0,
     "invest_opinion": "BUY",
     "target_price": 39000,
-    "opinion_divergence": -21.28,
+    "opinion_divergence": -24.1,
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 26.94,
-    "pbr": 1.17,
+    "per": 26.71,
+    "pbr": 1.16,
     "eps": 1110,
     "bps": 25625,
     "w52_hgpr": 64500,
     "w52_lwpr": 28300,
-    "mkt_cap": 132457,
+    "mkt_cap": 131350,
     "keywords": [
-      "카카오",
-      "분할",
-      "주가"
+      "AI",
+      "주가",
+      "경영진"
     ],
     "sparkline_price": [
       30000,
-      29900
+      29900,
+      29650
     ],
     "sparkline_posts": [
       42,
-      60
+      60,
+      71
     ],
-    "avg_posts": 51.0,
-    "total_posts": 102
-  },
-  {
-    "code": "051630",
-    "name": "진양화학",
-    "market": "KOSPI",
-    "price": 7220,
-    "recent_posts_count": 54,
-    "unique_posters": 31,
-    "fact_score": 0.2,
-    "total_likes": 61,
-    "foreign_rate": 1.99,
-    "foreign_change": -0.35,
-    "inst_net_buy": -422,
-    "prev_close": 7690,
-    "open_price": 7350,
-    "day_high": 7610,
-    "day_low": 7010,
-    "prev_foreign_rate": 2.34,
-    "posts_summary": "진양화학, 차기 대선 관련주 언급과 함께 2만 목표가 제시. 외인 매수 중.",
-    "sentiment": "2",
-    "top_keywords": [],
-    "consecutive_days": 2,
-    "status": "활성",
-    "change_rate": "-6.11%",
-    "signal": null,
-    "current_price": 7220,
-    "volume": 491949,
-    "amount": 3573204270,
-    "posts": [
-      {
-        "nid": "433897412",
-        "title": "차기 대선 적합도 오세훈 21.0%…장동혁 14.7%·한동훈 14.4% 팽팽 ",
-        "likes": 9
-      },
-      {
-        "nid": "433900224",
-        "title": "배신자 한동훈은 설자리가 없다는거 확실해졌네,,,,",
-        "likes": 8
-      },
-      {
-        "nid": "433891941",
-        "title": "2만까지는 논스톱으로 간다 ㅡ",
-        "likes": 8
-      },
-      {
-        "nid": "433899580",
-        "title": "할머니가 한동훈에 핫팩 던진건데",
-        "likes": 5
-      },
-      {
-        "nid": "433899346",
-        "title": "이재명 지지율 30%붕괴(한길리서치29.8%.조원29.4%)",
-        "likes": 4
-      },
-      {
-        "nid": "433894627",
-        "title": "진짜 주식 개하수에 전문대 출신인데 40억만들기 쉽네",
-        "likes": 4
-      },
-      {
-        "nid": "433896806",
-        "title": "차기 대선 적합도 오세훈 21.0%…장동혁 14.7%·한동훈 14.4% 팽팽",
-        "likes": 3
-      },
-      {
-        "nid": "433901379",
-        "title": "목표가 도달했기에  ,,ㅋ",
-        "likes": 2
-      },
-      {
-        "nid": "433900350",
-        "title": "1인시위 함 더해죠야",
-        "likes": 2
-      },
-      {
-        "nid": "433897923",
-        "title": "다시 8천 돌파 ㅡ 2만까지 홀딩",
-        "likes": 2
-      },
-      {
-        "nid": "433897159",
-        "title": "차기 텐버거 가능 오세훈 정책주 웹스 시총 100억대",
-        "likes": 2
-      },
-      {
-        "nid": "433893240",
-        "title": "쩜하네요,,",
-        "likes": 2
-      },
-      {
-        "nid": "433910239",
-        "title": "크라운해태홀딩스 이게 진짜 배기",
-        "likes": 1
-      },
-      {
-        "nid": "433908401",
-        "title": "오세훈이랑  매번 만나서 싸우나도 가고 밥도먹고 사진도 찍고",
-        "likes": 1
-      },
-      {
-        "nid": "433906443",
-        "title": "대선때까지...홀딩....?!",
-        "likes": 1
-      },
-      {
-        "nid": "433904073",
-        "title": "죠홋됨,,,,",
-        "likes": 1
-      },
-      {
-        "nid": "433902304",
-        "title": "시가 폭락중...?!",
-        "likes": 1
-      },
-      {
-        "nid": "433901737",
-        "title": "강남주민이 이번 지방선거때 오세훈한테 해준게 뭐있노~~강남고터 꿈깨라",
-        "likes": 1
-      },
-      {
-        "nid": "433899419",
-        "title": "이거뜨면 끝난겨,,",
-        "likes": 1
-      },
-      {
-        "nid": "433898388",
-        "title": "오늘 9천원 돌파예상.................",
-        "likes": 1
-      },
-      {
-        "nid": "433896328",
-        "title": "기가 막히게 고점 매도했내....?!",
-        "likes": 1
-      },
-      {
-        "nid": "433896300",
-        "title": "오세훈 서울시는 강남고속터미널 재개발을, 내년 중 마무리를 검토하고 있습니다",
-        "likes": 1
-      },
-      {
-        "nid": "433911297",
-        "title": "크라운",
-        "likes": 0
-      },
-      {
-        "nid": "433911185",
-        "title": "대통령 오세훈대세다.",
-        "likes": 0
-      },
-      {
-        "nid": "433911179",
-        "title": "Per 188 pbr3.8  실화입니까?",
-        "likes": 0
-      },
-      {
-        "nid": "433911142",
-        "title": "외인이 매수 중 ",
-        "likes": 0
-      },
-      {
-        "nid": "433910112",
-        "title": "오세훈 서울시장 극적 생환ㅡ진양형제가 1등 공신 ",
-        "likes": 0
-      },
-      {
-        "nid": "433909454",
-        "title": "유일한 종친주",
-        "likes": 0
-      },
-      {
-        "nid": "433909261",
-        "title": "악재 ",
-        "likes": 0
-      },
-      {
-        "nid": "433909090",
-        "title": "명심해라~",
-        "likes": 0
-      }
-    ],
-    "price_history": [
-      {
-        "date": "20261111",
-        "close": 3620
-      },
-      {
-        "date": "20261112",
-        "close": 4180
-      },
-      {
-        "date": "20261113",
-        "close": 4950
-      },
-      {
-        "date": "20261116",
-        "close": 5010
-      },
-      {
-        "date": "20261117",
-        "close": 5470
-      },
-      {
-        "date": "20261118",
-        "close": 5040
-      },
-      {
-        "date": "20261119",
-        "close": 4645
-      },
-      {
-        "date": "20261120",
-        "close": 4550
-      },
-      {
-        "date": "20261123",
-        "close": 4335
-      },
-      {
-        "date": "20261124",
-        "close": 4475
-      },
-      {
-        "date": "20261125",
-        "close": 4970
-      },
-      {
-        "date": "20261126",
-        "close": 5230
-      },
-      {
-        "date": "20261127",
-        "close": 4660
-      },
-      {
-        "date": "20261130",
-        "close": 4590
-      },
-      {
-        "date": "20261201",
-        "close": 4825
-      },
-      {
-        "date": "20261202",
-        "close": 4615
-      },
-      {
-        "date": "20261203",
-        "close": 5380
-      },
-      {
-        "date": "20261204",
-        "close": 5090
-      },
-      {
-        "date": "20261207",
-        "close": 5220
-      },
-      {
-        "date": "20261208",
-        "close": 5650
-      },
-      {
-        "date": "20261209",
-        "close": 5380
-      },
-      {
-        "date": "20261210",
-        "close": 5350
-      },
-      {
-        "date": "20261211",
-        "close": 5510
-      },
-      {
-        "date": "20261214",
-        "close": 6600
-      },
-      {
-        "date": "20261215",
-        "close": 7280
-      }
-    ],
-    "amount_history": [
-      7011174240,
-      5067695000,
-      3820343800,
-      2909990130,
-      3539886100,
-      5176185420,
-      4013753040,
-      4893638420,
-      4684434660,
-      3841978625,
-      2458193595,
-      11917194960,
-      5001337290,
-      3089258640,
-      5258974800,
-      2750573420,
-      2227226400,
-      2506410840,
-      8902594800,
-      13482094080
-    ],
-    "tick_power": 52.09,
-    "bid_ask_ratio": 0.0884964581462636,
-    "frgn_fake_ntby_qty": 8000,
-    "orgn_fake_ntby_qty": 0,
-    "sum_fake_ntby_qty": 8000,
-    "roe": 0.0,
-    "net_profit_rate": 0.0,
-    "debt_ratio": 999.0,
-    "current_ratio": 0.0,
-    "invest_opinion": "",
-    "target_price": 0,
-    "opinion_divergence": 0.0,
-    "consensus_buy_count": 0,
-    "consensus_avg_target": 0,
-    "consensus_summary": "",
-    "per": -28.31,
-    "pbr": 3.95,
-    "eps": -255,
-    "bps": 1829,
-    "w52_hgpr": 7700,
-    "w52_lwpr": 880,
-    "mkt_cap": 1531,
-    "keywords": [
-      "진양화학",
-      "대선주",
-      "외인"
-    ],
-    "sparkline_price": [
-      7100,
-      7170,
-      7220
-    ],
-    "sparkline_posts": [
-      51,
-      53,
-      54
-    ],
-    "avg_posts": 52.7,
-    "total_posts": 158
+    "avg_posts": 57.7,
+    "total_posts": 173
   },
   {
     "code": "468670",
     "name": "브릴스",
     "market": "KOSDAQ",
-    "price": 17710,
-    "recent_posts_count": 54,
-    "unique_posters": 28,
+    "price": 17880,
+    "recent_posts_count": 59,
+    "unique_posters": 29,
     "fact_score": 0.4,
-    "total_likes": 71,
+    "total_likes": 81,
     "foreign_rate": 0.91,
     "foreign_change": -1.32,
     "inst_net_buy": 5825,
@@ -2065,16 +1731,16 @@
     "day_high": 19320,
     "day_low": 16810,
     "prev_foreign_rate": 2.23,
-    "posts_summary": "브릴스, CES 2027 로봇 모듈화 플랫폼 부각 및 현지 생산 거점 확보로 긍정적 전망.",
-    "sentiment": "5",
+    "posts_summary": "CES 로봇 모듈화 플랫폼 및 미국 현지 생산 거점 확보, 대체 수요 기대.",
+    "sentiment": "4",
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "활성",
-    "change_rate": "+4.73%",
+    "change_rate": "+5.74%",
     "signal": null,
-    "current_price": 17710,
-    "volume": 2580868,
-    "amount": 47394381500,
+    "current_price": 17880,
+    "volume": 2665500,
+    "amount": 48903803525,
     "posts": [
       {
         "nid": "433904811",
@@ -2085,6 +1751,11 @@
         "nid": "433904158",
         "title": "브릴스, CES 2027 로봇 모듈화 플랫폼 부각",
         "likes": 5
+      },
+      {
+        "nid": "433907375",
+        "title": "브릴스, 美 중국산 로봇 규제 AMR까지 확대…2000평 현지 생산거점 확보·대체 수요 기대",
+        "likes": 4
       },
       {
         "nid": "433906139",
@@ -2102,8 +1773,8 @@
         "likes": 4
       },
       {
-        "nid": "433907375",
-        "title": "브릴스, 美 중국산 로봇 규제 AMR까지 확대…2000평 현지 생산거점 확보·대체 수요 기대",
+        "nid": "433908042",
+        "title": "핸들링....",
         "likes": 3
       },
       {
@@ -2122,8 +1793,33 @@
         "likes": 3
       },
       {
-        "nid": "433908042",
-        "title": "핸들링....",
+        "nid": "433910301",
+        "title": "빅웨이브  비교하면 이해가 안되?",
+        "likes": 2
+      },
+      {
+        "nid": "433909875",
+        "title": "많이 당해봤자나. 종가는 음전 ㅋㅋㅋ",
+        "likes": 2
+      },
+      {
+        "nid": "433908928",
+        "title": "이번달말 3만 가겟다",
+        "likes": 2
+      },
+      {
+        "nid": "433907939",
+        "title": "공모가 19,500원",
+        "likes": 2
+      },
+      {
+        "nid": "433907816",
+        "title": "전고점 뚫고 ",
+        "likes": 2
+      },
+      {
+        "nid": "433907554",
+        "title": "타짜만 모여있나 팔 가격이 아닌데?",
         "likes": 2
       },
       {
@@ -2177,53 +1873,23 @@
         "likes": 2
       },
       {
+        "nid": "433911395",
+        "title": "끝났네",
+        "likes": 1
+      },
+      {
         "nid": "433910622",
         "title": "상승이든 하락이든",
         "likes": 1
       },
       {
-        "nid": "433910301",
-        "title": "빅웨이브  비교하면 이해가 안되?",
-        "likes": 1
-      },
-      {
-        "nid": "433909875",
-        "title": "많이 당해봤자나. 종가는 음전 ㅋㅋㅋ",
-        "likes": 1
-      },
-      {
-        "nid": "433908928",
-        "title": "이번달말 3만 가겟다",
-        "likes": 1
-      },
-      {
-        "nid": "433907939",
-        "title": "공모가 19,500원",
-        "likes": 1
-      },
-      {
-        "nid": "433907816",
-        "title": "전고점 뚫고 ",
-        "likes": 1
-      },
-      {
-        "nid": "433907554",
-        "title": "타짜만 모여있나 팔 가격이 아닌데?",
+        "nid": "433909463",
+        "title": "브릴스 ",
         "likes": 1
       },
       {
         "nid": "433906744",
         "title": "ㅋㅋㅋ하이랭커 ㅋㅋㅋㅋ 글삭하고 튀었네 ㅋㅋㅋ",
-        "likes": 1
-      },
-      {
-        "nid": "433905710",
-        "title": "로봇주",
-        "likes": 1
-      },
-      {
-        "nid": "433905180",
-        "title": "6만가야지",
         "likes": 1
       }
     ],
@@ -2351,8 +2017,8 @@
       31246600100,
       48574050600
     ],
-    "tick_power": 91.3,
-    "bid_ask_ratio": 0.46678345236491037,
+    "tick_power": 90.23,
+    "bid_ask_ratio": 0.32649712879409354,
     "frgn_fake_ntby_qty": -11000,
     "orgn_fake_ntby_qty": 29000,
     "sum_fake_ntby_qty": 18000,
@@ -2372,34 +2038,34 @@
     "bps": 0,
     "w52_hgpr": 62100,
     "w52_lwpr": 9250,
-    "mkt_cap": 2013,
+    "mkt_cap": 2032,
     "keywords": [
-      "브릴스",
       "로봇",
-      "CES"
+      "플랫폼",
+      "생산"
     ],
     "sparkline_price": [
-      18410,
       18270,
-      17710
+      17710,
+      17880
     ],
     "sparkline_posts": [
-      49,
       51,
-      54
+      54,
+      59
     ],
-    "avg_posts": 51.3,
-    "total_posts": 154
+    "avg_posts": 54.7,
+    "total_posts": 164
   },
   {
     "code": "443670",
     "name": "에스피소프트",
     "market": "KOSDAQ",
-    "price": 6840,
-    "recent_posts_count": 41,
+    "price": 6910,
+    "recent_posts_count": 44,
     "unique_posters": 34,
-    "fact_score": 0.2,
-    "total_likes": 65,
+    "fact_score": 0.3,
+    "total_likes": 70,
     "foreign_rate": 0.6,
     "foreign_change": -0.22,
     "inst_net_buy": -50132,
@@ -2408,16 +2074,16 @@
     "day_high": 7480,
     "day_low": 6750,
     "prev_foreign_rate": 0.82,
-    "posts_summary": "에스피소프트, AI 인프라 관련 미 증시 상승에도 불구하고 국내 게시글은 매도 및 부정적 전망.",
-    "sentiment": "-4",
+    "posts_summary": "AI 인프라 관련 기업 주가 상승 및 보안 관련 뉴스, 사이버 보안 사업 발진.",
+    "sentiment": "-2",
     "top_keywords": [],
     "consecutive_days": 8,
     "status": "활성",
-    "change_rate": "-6.17%",
+    "change_rate": "-5.21%",
     "signal": null,
-    "current_price": 6840,
-    "volume": 1825412,
-    "amount": 12876803860,
+    "current_price": 6910,
+    "volume": 1899017,
+    "amount": 13384466485,
     "posts": [
       {
         "nid": "433897348",
@@ -2445,6 +2111,11 @@
         "likes": 5
       },
       {
+        "nid": "433910771",
+        "title": "아니 ㅋㅋ 아직도 주포 찾는애들 개웃기네",
+        "likes": 3
+      },
+      {
         "nid": "433908307",
         "title": "다 끝났다싶을때  올리것지요",
         "likes": 3
@@ -2458,6 +2129,16 @@
         "nid": "433901660",
         "title": "기사 퍼나르며 처절하네",
         "likes": 3
+      },
+      {
+        "nid": "433911199",
+        "title": "설거지",
+        "likes": 2
+      },
+      {
+        "nid": "433909742",
+        "title": "손절했네요",
+        "likes": 2
       },
       {
         "nid": "433908595",
@@ -2495,11 +2176,6 @@
         "likes": 2
       },
       {
-        "nid": "433910771",
-        "title": "아니 ㅋㅋ 아직도 주포 찾는애들 개웃기네",
-        "likes": 1
-      },
-      {
         "nid": "433910236",
         "title": "주가매수 주포 주포매도",
         "likes": 1
@@ -2507,11 +2183,6 @@
       {
         "nid": "433910120",
         "title": "1차매수",
-        "likes": 1
-      },
-      {
-        "nid": "433909742",
-        "title": "손절했네요",
         "likes": 1
       },
       {
@@ -2550,23 +2221,18 @@
         "likes": 1
       },
       {
-        "nid": "433911199",
-        "title": "설거지",
+        "nid": "433912477",
+        "title": "내가 이 종목 전문가임 ㅋㅋ",
         "likes": 0
       },
       {
-        "nid": "433911145",
-        "title": "오늘 저점 6750 안깨면 추세 전환",
+        "nid": "433911830",
+        "title": "  밑에서  3개월간  뒹군다 ...",
         "likes": 0
       },
       {
-        "nid": "433910912",
-        "title": "외국인 어제는 들어왔다 나가더만",
-        "likes": 0
-      },
-      {
-        "nid": "433910692",
-        "title": "이젠",
+        "nid": "433911412",
+        "title": "1200억 사이버보안 모델 연계 사업 발진\"...내년 1월 '데이터 공급 컨소' 선정",
         "likes": 0
       }
     ],
@@ -2694,8 +2360,8 @@
       79492260560,
       45298091700
     ],
-    "tick_power": 77.48,
-    "bid_ask_ratio": 0.1852271723447484,
+    "tick_power": 79.14,
+    "bid_ask_ratio": 0.7195630034256087,
     "frgn_fake_ntby_qty": 59000,
     "orgn_fake_ntby_qty": 0,
     "sum_fake_ntby_qty": 59000,
@@ -2709,36 +2375,38 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 44.13,
-    "pbr": 2.47,
+    "per": 44.58,
+    "pbr": 2.49,
     "eps": 155,
     "bps": 2772,
     "w52_hgpr": 10100,
     "w52_lwpr": 2520,
-    "mkt_cap": 1642,
+    "mkt_cap": 1659,
     "keywords": [
-      "에스피소프트",
       "AI",
-      "미증시"
+      "보안",
+      "클라우드"
     ],
     "sparkline_price": [
-      6840
+      6840,
+      6910
     ],
     "sparkline_posts": [
-      41
+      41,
+      44
     ],
-    "avg_posts": 41.0,
-    "total_posts": 41
+    "avg_posts": 42.5,
+    "total_posts": 85
   },
   {
     "code": "034020",
     "name": "두산에너빌리티",
     "market": "KOSPI",
-    "price": 46750,
-    "recent_posts_count": 63,
-    "unique_posters": 50,
+    "price": 46650,
+    "recent_posts_count": 66,
+    "unique_posters": 53,
     "fact_score": 0.15,
-    "total_likes": 191,
+    "total_likes": 197,
     "foreign_rate": 21.96,
     "foreign_change": -0.06,
     "inst_net_buy": 215182,
@@ -2752,11 +2420,11 @@
     "top_keywords": [],
     "consecutive_days": 26,
     "status": "활성",
-    "change_rate": "-2.20%",
+    "change_rate": "-2.41%",
     "signal": null,
-    "current_price": 46750,
-    "volume": 462942,
-    "amount": 21473245525,
+    "current_price": 46650,
+    "volume": 493015,
+    "amount": 22876838200,
     "posts": [
       {
         "nid": "433896281",
@@ -2807,6 +2475,11 @@
         "nid": "433897604",
         "title": "신규대차 190만주",
         "likes": 6
+      },
+      {
+        "nid": "433908657",
+        "title": "이런개잡주는그냥상폐가답이다",
+        "likes": 5
       },
       {
         "nid": "433905955",
@@ -2867,11 +2540,6 @@
         "nid": "433895506",
         "title": "아 …. 개망했다 ",
         "likes": 4
-      },
-      {
-        "nid": "433908657",
-        "title": "이런개잡주는그냥상폐가답이다",
-        "likes": 3
       },
       {
         "nid": "433906821",
@@ -3033,8 +2701,8 @@
       61787936750,
       107153835600
     ],
-    "tick_power": 83.23,
-    "bid_ask_ratio": 1.2529211043325406,
+    "tick_power": 82.68,
+    "bid_ask_ratio": 0.9544597798990697,
     "frgn_fake_ntby_qty": -36000,
     "orgn_fake_ntby_qty": -14000,
     "sum_fake_ntby_qty": -50000,
@@ -3048,40 +2716,383 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 354.17,
-    "pbr": 3.85,
+    "per": 353.41,
+    "pbr": 3.84,
     "eps": 132,
     "bps": 12156,
     "w52_hgpr": 139200,
     "w52_lwpr": 38400,
-    "mkt_cap": 299462,
+    "mkt_cap": 298822,
     "keywords": [
       "두산에너빌리티",
       "수주",
       "공매도"
     ],
     "sparkline_price": [
-      46900,
       46600,
-      46750
+      46750,
+      46650
     ],
     "sparkline_posts": [
-      58,
       60,
-      63
+      63,
+      66
     ],
-    "avg_posts": 60.3,
-    "total_posts": 181
+    "avg_posts": 63.0,
+    "total_posts": 189
+  },
+  {
+    "code": "051630",
+    "name": "진양화학",
+    "market": "KOSPI",
+    "price": 7200,
+    "recent_posts_count": 58,
+    "unique_posters": 32,
+    "fact_score": 0.1,
+    "total_likes": 63,
+    "foreign_rate": 1.99,
+    "foreign_change": -0.35,
+    "inst_net_buy": -422,
+    "prev_close": 7690,
+    "open_price": 7350,
+    "day_high": 7610,
+    "day_low": 7010,
+    "prev_foreign_rate": 2.34,
+    "posts_summary": "차기 대선 주자 관련 언급, 재개발 사업 및 외인 매수세.",
+    "sentiment": "0",
+    "top_keywords": [],
+    "consecutive_days": 2,
+    "status": "활성",
+    "change_rate": "-6.37%",
+    "signal": null,
+    "current_price": 7200,
+    "volume": 507063,
+    "amount": 3682101860,
+    "posts": [
+      {
+        "nid": "433897412",
+        "title": "차기 대선 적합도 오세훈 21.0%…장동혁 14.7%·한동훈 14.4% 팽팽 ",
+        "likes": 9
+      },
+      {
+        "nid": "433900224",
+        "title": "배신자 한동훈은 설자리가 없다는거 확실해졌네,,,,",
+        "likes": 8
+      },
+      {
+        "nid": "433891941",
+        "title": "2만까지는 논스톱으로 간다 ㅡ",
+        "likes": 8
+      },
+      {
+        "nid": "433899580",
+        "title": "할머니가 한동훈에 핫팩 던진건데",
+        "likes": 5
+      },
+      {
+        "nid": "433899346",
+        "title": "이재명 지지율 30%붕괴(한길리서치29.8%.조원29.4%)",
+        "likes": 4
+      },
+      {
+        "nid": "433894627",
+        "title": "진짜 주식 개하수에 전문대 출신인데 40억만들기 쉽네",
+        "likes": 4
+      },
+      {
+        "nid": "433896806",
+        "title": "차기 대선 적합도 오세훈 21.0%…장동혁 14.7%·한동훈 14.4% 팽팽",
+        "likes": 3
+      },
+      {
+        "nid": "433901379",
+        "title": "목표가 도달했기에  ,,ㅋ",
+        "likes": 2
+      },
+      {
+        "nid": "433900350",
+        "title": "1인시위 함 더해죠야",
+        "likes": 2
+      },
+      {
+        "nid": "433897923",
+        "title": "다시 8천 돌파 ㅡ 2만까지 홀딩",
+        "likes": 2
+      },
+      {
+        "nid": "433897159",
+        "title": "차기 텐버거 가능 오세훈 정책주 웹스 시총 100억대",
+        "likes": 2
+      },
+      {
+        "nid": "433893240",
+        "title": "쩜하네요,,",
+        "likes": 2
+      },
+      {
+        "nid": "433911297",
+        "title": "크라운",
+        "likes": 1
+      },
+      {
+        "nid": "433911185",
+        "title": "대통령 오세훈대세다.",
+        "likes": 1
+      },
+      {
+        "nid": "433910239",
+        "title": "크라운해태홀딩스 이게 진짜 배기",
+        "likes": 1
+      },
+      {
+        "nid": "433908401",
+        "title": "오세훈이랑  매번 만나서 싸우나도 가고 밥도먹고 사진도 찍고",
+        "likes": 1
+      },
+      {
+        "nid": "433906443",
+        "title": "대선때까지...홀딩....?!",
+        "likes": 1
+      },
+      {
+        "nid": "433904073",
+        "title": "죠홋됨,,,,",
+        "likes": 1
+      },
+      {
+        "nid": "433902304",
+        "title": "시가 폭락중...?!",
+        "likes": 1
+      },
+      {
+        "nid": "433901737",
+        "title": "강남주민이 이번 지방선거때 오세훈한테 해준게 뭐있노~~강남고터 꿈깨라",
+        "likes": 1
+      },
+      {
+        "nid": "433899419",
+        "title": "이거뜨면 끝난겨,,",
+        "likes": 1
+      },
+      {
+        "nid": "433898388",
+        "title": "오늘 9천원 돌파예상.................",
+        "likes": 1
+      },
+      {
+        "nid": "433896328",
+        "title": "기가 막히게 고점 매도했내....?!",
+        "likes": 1
+      },
+      {
+        "nid": "433896300",
+        "title": "오세훈 서울시는 강남고속터미널 재개발을, 내년 중 마무리를 검토하고 있습니다",
+        "likes": 1
+      },
+      {
+        "nid": "433912409",
+        "title": "오세훈 서울시장 강남몰표로 극적생환ㅡ강남고터 재개발 뉴욕,도쿄 랜드마크",
+        "likes": 0
+      },
+      {
+        "nid": "433912096",
+        "title": "모아,모아 가믄서,,",
+        "likes": 0
+      },
+      {
+        "nid": "433911589",
+        "title": "웹스 급등중..텐버거 출발합니다",
+        "likes": 0
+      },
+      {
+        "nid": "433911179",
+        "title": "Per 188 pbr3.8  실화입니까?",
+        "likes": 0
+      },
+      {
+        "nid": "433911142",
+        "title": "외인이 매수 중 ",
+        "likes": 0
+      },
+      {
+        "nid": "433910112",
+        "title": "오세훈 서울시장 극적 생환ㅡ진양형제가 1등 공신 ",
+        "likes": 0
+      }
+    ],
+    "price_history": [
+      {
+        "date": "20261111",
+        "close": 3620
+      },
+      {
+        "date": "20261112",
+        "close": 4180
+      },
+      {
+        "date": "20261113",
+        "close": 4950
+      },
+      {
+        "date": "20261116",
+        "close": 5010
+      },
+      {
+        "date": "20261117",
+        "close": 5470
+      },
+      {
+        "date": "20261118",
+        "close": 5040
+      },
+      {
+        "date": "20261119",
+        "close": 4645
+      },
+      {
+        "date": "20261120",
+        "close": 4550
+      },
+      {
+        "date": "20261123",
+        "close": 4335
+      },
+      {
+        "date": "20261124",
+        "close": 4475
+      },
+      {
+        "date": "20261125",
+        "close": 4970
+      },
+      {
+        "date": "20261126",
+        "close": 5230
+      },
+      {
+        "date": "20261127",
+        "close": 4660
+      },
+      {
+        "date": "20261130",
+        "close": 4590
+      },
+      {
+        "date": "20261201",
+        "close": 4825
+      },
+      {
+        "date": "20261202",
+        "close": 4615
+      },
+      {
+        "date": "20261203",
+        "close": 5380
+      },
+      {
+        "date": "20261204",
+        "close": 5090
+      },
+      {
+        "date": "20261207",
+        "close": 5220
+      },
+      {
+        "date": "20261208",
+        "close": 5650
+      },
+      {
+        "date": "20261209",
+        "close": 5380
+      },
+      {
+        "date": "20261210",
+        "close": 5350
+      },
+      {
+        "date": "20261211",
+        "close": 5510
+      },
+      {
+        "date": "20261214",
+        "close": 6600
+      },
+      {
+        "date": "20261215",
+        "close": 7280
+      }
+    ],
+    "amount_history": [
+      7011174240,
+      5067695000,
+      3820343800,
+      2909990130,
+      3539886100,
+      5176185420,
+      4013753040,
+      4893638420,
+      4684434660,
+      3841978625,
+      2458193595,
+      11917194960,
+      5001337290,
+      3089258640,
+      5258974800,
+      2750573420,
+      2227226400,
+      2506410840,
+      8902594800,
+      13482094080
+    ],
+    "tick_power": 52.96,
+    "bid_ask_ratio": 0.32967213114754096,
+    "frgn_fake_ntby_qty": 8000,
+    "orgn_fake_ntby_qty": 0,
+    "sum_fake_ntby_qty": 8000,
+    "roe": 0.0,
+    "net_profit_rate": 0.0,
+    "debt_ratio": 999.0,
+    "current_ratio": 0.0,
+    "invest_opinion": "",
+    "target_price": 0,
+    "opinion_divergence": 0.0,
+    "consensus_buy_count": 0,
+    "consensus_avg_target": 0,
+    "consensus_summary": "",
+    "per": -28.24,
+    "pbr": 3.94,
+    "eps": -255,
+    "bps": 1829,
+    "w52_hgpr": 7700,
+    "w52_lwpr": 880,
+    "mkt_cap": 1526,
+    "keywords": [
+      "대선",
+      "재개발",
+      "외인"
+    ],
+    "sparkline_price": [
+      7170,
+      7220,
+      7200
+    ],
+    "sparkline_posts": [
+      53,
+      54,
+      58
+    ],
+    "avg_posts": 55.0,
+    "total_posts": 165
   },
   {
     "code": "471800",
     "name": "에이엘로봇",
     "market": "KOSDAQ",
-    "price": 23700,
-    "recent_posts_count": 49,
+    "price": 23800,
+    "recent_posts_count": 52,
     "unique_posters": 29,
     "fact_score": 0.1,
-    "total_likes": 40,
+    "total_likes": 46,
     "foreign_rate": 2.64,
     "foreign_change": 0.86,
     "inst_net_buy": 203809,
@@ -3090,21 +3101,36 @@
     "day_high": 27150,
     "day_low": 22900,
     "prev_foreign_rate": 1.78,
-    "posts_summary": "에이엘로봇, 로봇 테마 상승 기대감 있으나, 투경 종목 언급 및 종가 음봉으로 부정적 전망.",
-    "sentiment": "-3",
+    "posts_summary": "기관 및 외인 매도세, 주가 하락 및 반등 기대.",
+    "sentiment": "-6",
     "top_keywords": [],
     "consecutive_days": 2,
     "status": "활성",
-    "change_rate": "+0.42%",
+    "change_rate": "+0.85%",
     "signal": null,
-    "current_price": 23700,
-    "volume": 1838834,
-    "amount": 46552912175,
+    "current_price": 23800,
+    "volume": 1911841,
+    "amount": 48285834075,
     "posts": [
       {
         "nid": "433891971",
         "title": "오늘은 28,500원까지만 상승시켜 주세요!!",
         "likes": 4
+      },
+      {
+        "nid": "433912177",
+        "title": "잘먹었습니다",
+        "likes": 2
+      },
+      {
+        "nid": "433911995",
+        "title": "외인, 기관",
+        "likes": 2
+      },
+      {
+        "nid": "433911577",
+        "title": "좋아 다넘기네 24주간 하락시작",
+        "likes": 2
       },
       {
         "nid": "433910957",
@@ -3167,11 +3193,6 @@
         "likes": 1
       },
       {
-        "nid": "433910661",
-        "title": "삼성로봇손 관절 KH바텍 힌지기술 도입 ",
-        "likes": 1
-      },
-      {
         "nid": "433910621",
         "title": "종가 음봉이다",
         "likes": 1
@@ -3184,6 +3205,11 @@
       {
         "nid": "433910352",
         "title": "안티들 반응이 재밌네ㅋㅋㅋ",
+        "likes": 1
+      },
+      {
+        "nid": "433910335",
+        "title": "너무 화끈해서 좋아!!",
         "likes": 1
       },
       {
@@ -3235,21 +3261,6 @@
         "nid": "433895665",
         "title": "주식 첨하냐 초짜들아 이번주는 14일 종가 밑에 주차시켜야 할거아니냐",
         "likes": 1
-      },
-      {
-        "nid": "433910921",
-        "title": "롤러코스터 ",
-        "likes": 0
-      },
-      {
-        "nid": "433910335",
-        "title": "너무 화끈해서 좋아!!",
-        "likes": 0
-      },
-      {
-        "nid": "433910320",
-        "title": "일단 조금만 삼 ㅋ.",
-        "likes": 0
       }
     ],
     "price_history": [
@@ -3356,8 +3367,8 @@
       33979382400,
       99996622000
     ],
-    "tick_power": 82.5,
-    "bid_ask_ratio": 0.615886141369166,
+    "tick_power": 82.16,
+    "bid_ask_ratio": 0.30350980557192153,
     "frgn_fake_ntby_qty": -3000,
     "orgn_fake_ntby_qty": -50000,
     "sum_fake_ntby_qty": -53000,
@@ -3377,23 +3388,23 @@
     "bps": 0,
     "w52_hgpr": 27150,
     "w52_lwpr": 9160,
-    "mkt_cap": 2862,
+    "mkt_cap": 2874,
     "keywords": [
-      "에이엘로봇",
-      "로봇",
-      "투경"
+      "기관",
+      "외인",
+      "주가"
     ],
     "sparkline_price": [
-      24750,
       24500,
-      23700
+      23700,
+      23800
     ],
     "sparkline_posts": [
-      41,
       42,
-      49
+      49,
+      52
     ],
-    "avg_posts": 44.0,
-    "total_posts": 132
+    "avg_posts": 47.7,
+    "total_posts": 143
   }
 ]

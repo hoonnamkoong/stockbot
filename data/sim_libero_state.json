@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-16 09:50:30",
-  "current_regime": "BULL",
-  "instant_regime": null,
+  "last_run": "2026-12-16 10:00:39",
+  "current_regime": "SIDEWAYS",
+  "instant_regime": "SIDEWAYS",
   "regime_confidence": null,
-  "bull_score": 26.5,
+  "bull_score": 30.5,
   "metrics": {
-    "breadth_score": 15.0,
-    "momentum_score": -2.08,
+    "breadth_score": 23.0,
+    "momentum_score": -1.67,
     "trend_strength": 26.7,
     "foreign_score": null,
     "volatility_score": null
@@ -30,9 +30,8 @@
     "SIDEWAYS"
   ],
   "recommended_sims": [
-    "sim4_bull",
-    "sim_psych",
-    "sim_risk"
+    "sim5_sideways",
+    "sim_psych"
   ],
   "sample_size": 100,
   "cooldown_codes": {},
@@ -235,8 +234,8 @@
       "date": "2026-12-16",
       "bull_score": 26.9,
       "breadth": 18.0,
-      "regime": "BULL",
-      "regime6": "BULL"
+      "regime": "SIDEWAYS",
+      "regime6": "STRONG_SIDEWAYS"
     }
   ],
   "calibration_log": [
@@ -1022,6 +1021,10 @@
       {
         "t": "09:00",
         "breadth": 3.0
+      },
+      {
+        "t": "10:00",
+        "breadth": 23.0
       }
     ],
     "predictions": [
@@ -1031,7 +1034,7 @@
         "type": "h1",
         "model": "naive",
         "value": 3.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "09:00",
@@ -1055,6 +1058,38 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 21.8,
+        "scored": false
+      },
+      {
+        "made_at": "10:00",
+        "target": "11:00",
+        "type": "h1",
+        "model": "naive",
+        "value": 23.0,
+        "scored": false
+      },
+      {
+        "made_at": "10:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "naive",
+        "value": 23.0,
+        "scored": false
+      },
+      {
+        "made_at": "10:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "anchor50",
+        "value": 36.5,
+        "scored": false
+      },
+      {
+        "made_at": "10:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "anchor50_tod",
+        "value": 27.9,
         "scored": false
       }
     ]
@@ -13219,6 +13254,16 @@
       "pred": 16.7,
       "actual": 19.0,
       "gap": -2.3
+    },
+    {
+      "date": "2026-12-16",
+      "type": "h1",
+      "made_at": "09:00",
+      "model": "naive",
+      "target": "10:00",
+      "pred": 3.0,
+      "actual": 23.0,
+      "gap": -20.0
     }
   ],
   "regime6_state": {
@@ -13237,23 +13282,33 @@
         "ret1": -0.021189655413474933
       }
     },
-    "today": null
+    "today": {
+      "date": "2026-12-16",
+      "source": "live",
+      "metrics": {
+        "D": -0.3336967489658441,
+        "ab20": 43.43434343434343,
+        "ret10": -0.024286034118325528,
+        "vol10": 2.552536858986354,
+        "ret1": -0.013895121288968961
+      }
+    }
   },
-  "regime6": "BULL",
-  "regime6_level": 1,
-  "regime6_candidate": "STRONG_SIDEWAYS",
-  "regime6_candidate_days": 1,
-  "regime6_confirmed_since": "2026-12-14",
-  "regime6_status": "hold_pre10",
+  "regime6": "STRONG_SIDEWAYS",
+  "regime6_level": 0,
+  "regime6_candidate": null,
+  "regime6_candidate_days": 0,
+  "regime6_confirmed_since": "2026-12-16",
+  "regime6_status": "ok",
   "regime6_metrics": {
-    "D": 0.109,
-    "ab20": 57.0,
-    "ret10": -0.37,
-    "vol10": 2.531,
-    "raw_level": null,
-    "source": "prev_confirmed:2026-12-15",
-    "judged_at": "2026-12-16 09:50:30",
-    "reason": "before 10:00: previous confirmed kept"
+    "D": -0.3337,
+    "ab20": 43.4,
+    "ret10": -2.43,
+    "vol10": 2.553,
+    "raw_level": 0,
+    "source": "live",
+    "judged_at": "2026-12-16 10:00:39",
+    "reason": null
   },
   "feature_log": [
     {
@@ -13300,6 +13355,15 @@
       "nikkei": 0.0,
       "es_fut": -0.176,
       "usdkrw": 1.625
+    },
+    {
+      "date": "2026-12-16",
+      "t": "10:00",
+      "breadth": 23.0,
+      "kospi": -1.553,
+      "nikkei": -1.556,
+      "es_fut": -0.273,
+      "usdkrw": 0.713
     }
   ]
 }

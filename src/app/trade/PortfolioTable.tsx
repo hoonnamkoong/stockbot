@@ -39,12 +39,15 @@ export default function PortfolioTable({
                     <Table.Tr>
                         {isReal && <Table.Th style={{ width: 40, position: 'sticky', left: 0, backgroundColor: 'var(--mantine-color-body)', zIndex: 2 }}></Table.Th>}
                         <Table.Th style={{ width: 120, position: 'sticky', left: isReal ? 40 : 0, backgroundColor: 'var(--mantine-color-body)', zIndex: 1, borderRight: '1px solid #eee' }}>종목명</Table.Th>
+                        {/* 수익률·손익을 종목명 바로 옆에 둔다 — 가로 스크롤이 생겨도
+                            고정된 종목명 옆에서 바로 읽히는 것이 이 표에서 제일 자주
+                            보는 두 값이다. 수량·평단가는 그 뒤로 밀린다. */}
+                        <Table.Th style={{ textAlign: 'center' }}>수익률(%)</Table.Th>
+                        <Table.Th style={{ textAlign: 'right' }}>손익({currency === 'USD' ? '$' : '원'})</Table.Th>
                         <Table.Th style={{ textAlign: 'right' }}>수량</Table.Th>
                         <Table.Th style={{ textAlign: 'right' }}>평단가</Table.Th>
                         <Table.Th style={{ textAlign: 'right' }}>현재가</Table.Th>
                         <Table.Th style={{ textAlign: 'right' }}>체결금액</Table.Th>
-                        <Table.Th style={{ textAlign: 'center' }}>수익률(%)</Table.Th>
-                        <Table.Th style={{ textAlign: 'right' }}>손익({currency === 'USD' ? '$' : '원'})</Table.Th>
                     </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -69,20 +72,6 @@ export default function PortfolioTable({
                                     <Text size="sm" fw={700} truncate maw={100} c={onPickCode ? 'blue' : undefined} style={onPickCode ? { textDecoration: 'underline', textUnderlineOffset: '2px' } : undefined}>{h.name}</Text>
                                     <Text size="xs" c="dimmed">{h.code}</Text>
                                 </Table.Td>
-                                <Table.Td style={{ textAlign: 'right' }}>
-                                    <Text size="sm">{qty.toLocaleString()}주</Text>
-                                </Table.Td>
-                                <Table.Td style={{ textAlign: 'right' }}>
-                                    <Text size="sm">{formatMoney(avgPrice, currency)}</Text>
-                                </Table.Td>
-                                <Table.Td style={{ textAlign: 'right' }}>
-                                    {priceKnown
-                                        ? <Text size="sm" fw={500} c="teal">{formatMoney(currentPrice, currency)}</Text>
-                                        : <Text size="sm" c="dimmed">시세 미확인</Text>}
-                                </Table.Td>
-                                <Table.Td style={{ textAlign: 'right' }}>
-                                    <Text size="sm" fw={700}>{formatMoney(amount, currency)}</Text>
-                                </Table.Td>
                                 <Table.Td style={{ textAlign: 'center' }}>
                                     {/* 시세를 모르면 등락률도 모른다. 0%로 그리면 '안 움직였다'는 거짓이 된다. */}
                                     {priceKnown ? (
@@ -97,6 +86,20 @@ export default function PortfolioTable({
                                     {priceKnown
                                         ? <Text size="sm" fw={700} c={pnlColor(plAmount)}>{plAmount >= 0 ? '+' : ''}{formatMoney(plAmount, currency)}</Text>
                                         : <Text size="xs" c="dimmed">측정 불가</Text>}
+                                </Table.Td>
+                                <Table.Td style={{ textAlign: 'right' }}>
+                                    <Text size="sm">{qty.toLocaleString()}주</Text>
+                                </Table.Td>
+                                <Table.Td style={{ textAlign: 'right' }}>
+                                    <Text size="sm">{formatMoney(avgPrice, currency)}</Text>
+                                </Table.Td>
+                                <Table.Td style={{ textAlign: 'right' }}>
+                                    {priceKnown
+                                        ? <Text size="sm" fw={500} c="teal">{formatMoney(currentPrice, currency)}</Text>
+                                        : <Text size="sm" c="dimmed">시세 미확인</Text>}
+                                </Table.Td>
+                                <Table.Td style={{ textAlign: 'right' }}>
+                                    <Text size="sm" fw={700}>{formatMoney(amount, currency)}</Text>
                                 </Table.Td>
                             </Table.Tr>
                         );

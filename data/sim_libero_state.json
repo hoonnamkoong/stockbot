@@ -10,15 +10,15 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-16 09:00:39",
+  "last_run": "2026-12-16 09:10:38",
   "current_regime": "BULL",
   "instant_regime": null,
   "regime_confidence": null,
-  "bull_score": 26.9,
+  "bull_score": 21.0,
   "metrics": {
-    "breadth_score": 18.0,
-    "momentum_score": -1.93,
-    "trend_strength": 22.5,
+    "breadth_score": 3.0,
+    "momentum_score": -2.52,
+    "trend_strength": 26.7,
     "foreign_score": null,
     "volatility_score": null
   },
@@ -1017,39 +1017,11 @@
   ],
   "breadth_source": "top100_live",
   "intraday": {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "measurements": [
       {
         "t": "09:00",
-        "breadth": 27.0
-      },
-      {
-        "t": "10:00",
-        "breadth": 14.0
-      },
-      {
-        "t": "11:00",
-        "breadth": 6.0
-      },
-      {
-        "t": "12:00",
-        "breadth": 5.0
-      },
-      {
-        "t": "13:00",
-        "breadth": 6.0
-      },
-      {
-        "t": "14:00",
-        "breadth": 6.0
-      },
-      {
-        "t": "15:00",
-        "breadth": 16.0
-      },
-      {
-        "t": "15:30",
-        "breadth": 19.0
+        "breadth": 3.0
       }
     ],
     "predictions": [
@@ -1058,152 +1030,32 @@
         "target": "10:00",
         "type": "h1",
         "model": "naive",
-        "value": 27.0,
-        "scored": true
+        "value": 3.0,
+        "scored": false
       },
       {
         "made_at": "09:00",
         "target": "EOD",
         "type": "eod",
         "model": "naive",
-        "value": 27.0,
-        "scored": true
+        "value": 3.0,
+        "scored": false
       },
       {
-        "made_at": "10:00",
-        "target": "11:00",
-        "type": "h1",
-        "model": "naive",
-        "value": 14.0,
-        "scored": true
-      },
-      {
-        "made_at": "10:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "naive",
-        "value": 14.0,
-        "scored": true
-      },
-      {
-        "made_at": "11:00",
-        "target": "12:00",
-        "type": "h1",
-        "model": "naive",
-        "value": 6.0,
-        "scored": true
-      },
-      {
-        "made_at": "11:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "naive",
-        "value": 6.0,
-        "scored": true
-      },
-      {
-        "made_at": "12:00",
-        "target": "13:00",
-        "type": "h1",
-        "model": "naive",
-        "value": 5.0,
-        "scored": true
-      },
-      {
-        "made_at": "12:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "naive",
-        "value": 5.0,
-        "scored": true
-      },
-      {
-        "made_at": "13:00",
-        "target": "14:00",
-        "type": "h1",
-        "model": "naive",
-        "value": 6.0,
-        "scored": true
-      },
-      {
-        "made_at": "13:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "naive",
-        "value": 6.0,
-        "scored": true
-      },
-      {
-        "made_at": "13:00",
+        "made_at": "09:00",
         "target": "EOD",
         "type": "eod",
         "model": "anchor50",
-        "value": 28.0,
-        "scored": true
+        "value": 26.5,
+        "scored": false
       },
       {
-        "made_at": "13:00",
+        "made_at": "09:00",
         "target": "EOD",
         "type": "eod",
         "model": "anchor50_tod",
-        "value": 9.1,
-        "scored": true
-      },
-      {
-        "made_at": "14:00",
-        "target": "15:00",
-        "type": "h1",
-        "model": "naive",
-        "value": 6.0,
-        "scored": true
-      },
-      {
-        "made_at": "14:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "naive",
-        "value": 6.0,
-        "scored": true
-      },
-      {
-        "made_at": "14:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "anchor50",
-        "value": 28.0,
-        "scored": true
-      },
-      {
-        "made_at": "14:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "anchor50_tod",
-        "value": 6.0,
-        "scored": true
-      },
-      {
-        "made_at": "15:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "naive",
-        "value": 16.0,
-        "scored": true
-      },
-      {
-        "made_at": "15:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "anchor50",
-        "value": 33.0,
-        "scored": true
-      },
-      {
-        "made_at": "15:00",
-        "target": "EOD",
-        "type": "eod",
-        "model": "anchor50_tod",
-        "value": 16.7,
-        "scored": true
+        "value": 21.8,
+        "scored": false
       }
     ]
   },
@@ -13400,7 +13252,7 @@
     "vol10": 2.531,
     "raw_level": null,
     "source": "prev_confirmed:2026-12-15",
-    "judged_at": "2026-12-16 09:00:39",
+    "judged_at": "2026-12-16 09:10:38",
     "reason": "before 10:00: previous confirmed kept"
   },
   "feature_log": [
@@ -13439,6 +13291,15 @@
       "nikkei": -0.654,
       "es_fut": 0.787,
       "usdkrw": 1.225
+    },
+    {
+      "date": "2026-12-16",
+      "t": "09:00",
+      "breadth": 3.0,
+      "kospi": -2.362,
+      "nikkei": 0.0,
+      "es_fut": -0.176,
+      "usdkrw": 1.625
     }
   ]
 }

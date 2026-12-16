@@ -112,7 +112,7 @@ def test_확정_시각은_정규장_마감_뒤다():
 _ENOUGH = cdb.MIN_POPULATION // 2 + 50
 
 
-def _patch(monkeypatch, *, n_kospi, n_kosdaq, fail=0):
+def _patch(monkeypatch, *, n_kospi, n_kosdaq, fail=0, bar_date='20261204'):
     def stock_list(kind, market, limit, **kw):
         n = n_kospi if market == 'KOSPI' else n_kosdaq
         pre = 'A' if market == 'KOSPI' else 'B'
@@ -125,7 +125,9 @@ def _patch(monkeypatch, *, n_kospi, n_kosdaq, fail=0):
         state['n'] += 1
         if state['n'] <= fail:
             return None
-        return [{'date': '20261204', 'open': 100.0, 'close': 110.0,
+        if bar_date is None:
+            return []                      # 창에 거래일이 없다 — 실패가 아니다
+        return [{'date': bar_date, 'open': 100.0, 'close': 110.0,
                  'high': 120.0, 'low': 90.0, 'volume': 1000}]
     monkeypatch.setattr(cdb.yahoo_daily, 'daily_bars', bars)
     return state
@@ -156,6 +158,31 @@ def test_성공률이_낮으면_쓰지_않는다(tmp_path, monkeypatch):
     """결손이 많은 날의 횡단면은 기울어 벤치마크가 못 된다. 그런 날을 써 두면
     그 날만 초과수익이 이상하게 나오고, 원인이 전략으로 보인다."""
     _patch(monkeypatch, n_kospi=_ENOUGH, n_kosdaq=_ENOUGH, fail=1000)
+    rc = cdb.main(['--data-dir', str(tmp_path), '--since', '20261204',
+                   '--until', '20261205', '--workers', '2'])
+    assert rc == 1
+    assert not list(tmp_path.glob('daily_bars_*.csv'))
+
+
+def test_확정_전_당일만_있는_창은_실패가_아니다(tmp_path, monkeypatch):
+    """2026-12-16 12:35 실측(런 49711310281): `--since 20261216`으로 장중에 돌린
+    백필이 당일 봉 2,562행을 설계대로 전부 버린 뒤 '쓸 행이 없다'로 exit 1을 냈다.
+    가드가 제 일을 한 결과가 🚨 알림이 됐다 — 같은 출력에서 '다음 런이 채운다'고
+    말해 놓고서다. 그날의 봉은 16:10 정기 런이 멱등하게 채운다."""
+    _patch(monkeypatch, n_kospi=_ENOUGH, n_kosdaq=_ENOUGH, bar_date='20261216')
+    monkeypatch.setattr(cdb.clock, 'now',
+                        lambda: datetime(2026, 12, 16, 12, 35, tzinfo=KST))
+    rc = cdb.main(['--data-dir', str(tmp_path), '--since', '20261216',
+                   '--until', '20261216', '--workers', '2'])
+    assert rc == 0
+    assert not list(tmp_path.glob('daily_bars_*.csv')), '잠정 봉은 쓰지 않는다'
+
+
+def test_버린_것_없이_0행이면_실패다(tmp_path, monkeypatch):
+    """위 완화가 '0행이면 무조건 성공'이 되면 안 된다. 버린 것이 없는데 0행이면
+    원천이 조용히 빈 응답을 준 것이고, 그건 고장이다 — 이 테스트가 없으면
+    '항상 성공하는 가드'도 위 테스트를 통과한다."""
+    _patch(monkeypatch, n_kospi=_ENOUGH, n_kosdaq=_ENOUGH, bar_date=None)
     rc = cdb.main(['--data-dir', str(tmp_path), '--since', '20261204',
                    '--until', '20261205', '--workers', '2'])
     assert rc == 1

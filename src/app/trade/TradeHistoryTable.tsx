@@ -52,12 +52,16 @@ export default function TradeHistoryTable({
                             sticky가 죽어 있던 동안은 겹치지 않았을 뿐이고, 살리는 순간
                             종목이 일시 위에 포개진다. */}
                         <Table.Th style={{ fontSize: '11px', position: 'sticky', left: 0, backgroundColor: 'var(--mantine-color-body)', zIndex: 1, borderRight: '1px solid #eee' }}>종목</Table.Th>
+                        {/* ROI 두 칸을 종목 바로 옆에 둔다 — 보유 표와 같은 규칙이다.
+                            이 표에서 제일 자주 보는 값이 "그 매도가 얼마를 벌었나"인데,
+                            오른쪽 끝에 있어 좁은 화면에서는 스크롤해야 보였다.
+                            매수 행은 ROI가 '-'다(판 적이 없으니 수익률이 없다). */}
+                        <Table.Th style={{ fontSize: '11px', textAlign: 'center' }}>ROI(%)</Table.Th>
+                        <Table.Th style={{ fontSize: '11px', textAlign: 'right' }}>ROI(금액)</Table.Th>
                         <Table.Th style={{ fontSize: '11px' }}>일시</Table.Th>
                         <Table.Th style={{ fontSize: '11px' }}>구분</Table.Th>
                         <Table.Th style={{ fontSize: '11px', textAlign: 'right' }}>체결가</Table.Th>
                         <Table.Th style={{ fontSize: '11px', textAlign: 'right' }}>수량</Table.Th>
-                        <Table.Th style={{ fontSize: '11px', textAlign: 'center' }}>ROI(%)</Table.Th>
-                        <Table.Th style={{ fontSize: '11px', textAlign: 'right' }}>ROI(금액)</Table.Th>
                         {!isReal && <Table.Th style={{ fontSize: '11px' }}>판단 사유</Table.Th>}
                     </Table.Tr>
                 </Table.Thead>
@@ -70,6 +74,12 @@ export default function TradeHistoryTable({
                                 <Table.Td style={{ position: 'sticky', left: 0, backgroundColor: 'var(--mantine-color-body)', zIndex: 1, borderRight: '1px solid #eee' }}>
                                     <Text size="xs" fw={700}>{String(h.symbol ?? '').split('(')[0]}</Text>
                                 </Table.Td>
+                                <Table.Td style={{ textAlign: 'center' }}>
+                                    {roi.pct.kind === 'value'
+                                        ? <Badge color={roi.pct.color} variant="light" size="xs">{roi.pct.text}</Badge>
+                                        : <RoiText cell={roi.pct} />}
+                                </Table.Td>
+                                <Table.Td style={{ textAlign: 'right' }}><RoiText cell={roi.amount} /></Table.Td>
                                 <Table.Td style={{ whiteSpace: 'nowrap' }}>
                                     <Text size="xs" c="dimmed" style={{ fontSize: '10px' }}>{date}</Text>
                                     <Text size="xs" fw={500} style={{ fontSize: '10px' }}>{clock}</Text>
@@ -81,12 +91,6 @@ export default function TradeHistoryTable({
                                 </Table.Td>
                                 <Table.Td style={{ textAlign: 'right' }}><Text size="xs">{h.price}</Text></Table.Td>
                                 <Table.Td style={{ textAlign: 'right' }}><Text size="xs">{h.qty}</Text></Table.Td>
-                                <Table.Td style={{ textAlign: 'center' }}>
-                                    {roi.pct.kind === 'value'
-                                        ? <Badge color={roi.pct.color} variant="light" size="xs">{roi.pct.text}</Badge>
-                                        : <RoiText cell={roi.pct} />}
-                                </Table.Td>
-                                <Table.Td style={{ textAlign: 'right' }}><RoiText cell={roi.amount} /></Table.Td>
                                 {!isReal && (
                                     <Table.Td>
                                         <Button variant="subtle" size="compact-xs" onClick={() => onShowReason(`${h.symbol} 판단 근거`, h.reason)}>

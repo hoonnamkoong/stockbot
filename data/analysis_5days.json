@@ -4,10 +4,10 @@
     "name": "KBI동양철관",
     "market": "KOSPI",
     "price": 1435,
-    "recent_posts_count": 209,
-    "unique_posters": 107,
+    "recent_posts_count": 215,
+    "unique_posters": 109,
     "fact_score": 0.4,
-    "total_likes": 336,
+    "total_likes": 341,
     "foreign_rate": 1.14,
     "foreign_change": 0.04,
     "inst_net_buy": 149,
@@ -24,8 +24,8 @@
     "change_rate": "+27.67%",
     "signal": null,
     "current_price": 1435,
-    "volume": 44100365,
-    "amount": 59509971812,
+    "volume": 44690539,
+    "amount": 60358015626,
     "posts": [
       {
         "nid": "433899225",
@@ -302,8 +302,8 @@
       1395502540,
       818007472
     ],
-    "tick_power": 93.49,
-    "bid_ask_ratio": 1.9810009476961956,
+    "tick_power": 93.23,
+    "bid_ask_ratio": 2.300639336834863,
     "frgn_fake_ntby_qty": 305000,
     "orgn_fake_ntby_qty": 0,
     "sum_fake_ntby_qty": 305000,
@@ -330,31 +330,31 @@
       "협의"
     ],
     "sparkline_price": [
-      1439,
       1419,
       1437,
       1449,
+      1435,
       1435
     ],
     "sparkline_posts": [
-      173,
       179,
       193,
       202,
-      209
+      209,
+      215
     ],
-    "avg_posts": 191.2,
-    "total_posts": 956
+    "avg_posts": 199.6,
+    "total_posts": 998
   },
   {
     "code": "005930",
     "name": "삼성전자",
     "market": "KOSPI",
-    "price": 174600,
+    "price": 173500,
     "recent_posts_count": 800,
-    "unique_posters": 483,
+    "unique_posters": 484,
     "fact_score": 0.1,
-    "total_likes": 1258,
+    "total_likes": 1247,
     "foreign_rate": 45.66,
     "foreign_change": -0.08,
     "inst_net_buy": 914730,
@@ -363,21 +363,26 @@
     "day_high": 175100,
     "day_low": 166700,
     "prev_foreign_rate": 45.74,
-    "posts_summary": "상속세 및 정치 관련 언급 다수. 단기 바닥 가능성 및 배당 기대감 언급되었으나, 검증 가능한 팩트 기반 분석은 부족.",
+    "posts_summary": "이재명 관련 정치적 발언과 미국장, 국장 단기 바닥 가능성 언급. 이재용 관련 언급 및 증여세 절세 논란, 공매도 금지 요구 등 정치적 이슈가 혼재된 의견.",
     "sentiment": "-2",
     "top_keywords": [],
     "consecutive_days": 27,
     "status": "활성",
-    "change_rate": "+1.69%",
+    "change_rate": "+1.05%",
     "signal": null,
-    "current_price": 174600,
-    "volume": 12381794,
-    "amount": 2112163030950,
+    "current_price": 173500,
+    "volume": 12649031,
+    "amount": 2158660689600,
     "posts": [
       {
         "nid": "433935843",
         "title": "■이재명이 현재 저점이라고 입터는 이유",
-        "likes": 11
+        "likes": 15
+      },
+      {
+        "nid": "433928651",
+        "title": "결국 손절하고 가요ㅜㅜ",
+        "likes": 12
       },
       {
         "nid": "433930270",
@@ -385,19 +390,9 @@
         "likes": 11
       },
       {
-        "nid": "433928651",
-        "title": "결국 손절하고 가요ㅜㅜ",
-        "likes": 11
-      },
-      {
         "nid": "433921848",
         "title": "미국장도 국장도 단기 바닥이 완성 되어가고 있습니다 ㅎ",
         "likes": 11
-      },
-      {
-        "nid": "433935951",
-        "title": "죄명이",
-        "likes": 10
       },
       {
         "nid": "433930234",
@@ -500,8 +495,8 @@
         "likes": 6
       },
       {
-        "nid": "433936113",
-        "title": "죄명이 따잇 따잇",
+        "nid": "433936592",
+        "title": "올리는척하고 역대급 설거지하네 ~~세력들 털고나가기  바쁘네~~종가  5%이상  하락~~",
         "likes": 5
       },
       {
@@ -522,6 +517,11 @@
       {
         "nid": "433933856",
         "title": "엔비디아. 오늘 폭등시 ..내일 급등 가능할듯",
+        "likes": 5
+      },
+      {
+        "nid": "433933645",
+        "title": "트럼프가  국가정상중에 착한척 하는 살인자가 있다던데?",
         "likes": 5
       }
     ],
@@ -649,8 +649,8 @@
       2690059344000,
       3602096068000
     ],
-    "tick_power": 133.52,
-    "bid_ask_ratio": 4.265950569396788,
+    "tick_power": 131.53,
+    "bid_ask_ratio": 2.7795962096163436,
     "frgn_fake_ntby_qty": -2047000,
     "orgn_fake_ntby_qty": 400000,
     "sum_fake_ntby_qty": -1647000,
@@ -664,24 +664,24 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 26.6,
-    "pbr": 2.73,
+    "per": 26.43,
+    "pbr": 2.71,
     "eps": 6564,
     "bps": 63997,
     "w52_hgpr": 374500,
     "w52_lwpr": 102700,
-    "mkt_cap": 10207602,
+    "mkt_cap": 10143293,
     "keywords": [
+      "정치",
       "상속세",
-      "배당",
-      "정치"
+      "공매도"
     ],
     "sparkline_price": [
-      173500,
       174400,
       175000,
       174600,
-      174600
+      174600,
+      173500
     ],
     "sparkline_posts": [
       800,
@@ -697,11 +697,11 @@
     "code": "000660",
     "name": "SK하이닉스",
     "market": "KOSPI",
-    "price": 1191000,
+    "price": 1181000,
     "recent_posts_count": 800,
-    "unique_posters": 459,
+    "unique_posters": 458,
     "fact_score": 0.3,
-    "total_likes": 1523,
+    "total_likes": 1458,
     "foreign_rate": 49.09,
     "foreign_change": -0.1,
     "inst_net_buy": -186972,
@@ -715,11 +715,11 @@
     "top_keywords": [],
     "consecutive_days": 27,
     "status": "활성",
-    "change_rate": "+3.12%",
+    "change_rate": "+2.25%",
     "signal": null,
-    "current_price": 1191000,
-    "volume": 2633712,
-    "amount": 3039975415000,
+    "current_price": 1181000,
+    "volume": 2691255,
+    "amount": 3108257153500,
     "posts": [
       {
         "nid": "433926624",
@@ -750,6 +750,11 @@
         "nid": "433927400",
         "title": "미장 계속간다.",
         "likes": 9
+      },
+      {
+        "nid": "433931157",
+        "title": "특보, 미중 서로 반도체 협력",
+        "likes": 8
       },
       {
         "nid": "433922289",
@@ -834,11 +839,6 @@
       {
         "nid": "433931896",
         "title": "외국인들 매집중",
-        "likes": 6
-      },
-      {
-        "nid": "433931157",
-        "title": "특보, 미중 서로 반도체 협력",
         "likes": 6
       },
       {
@@ -996,8 +996,8 @@
       3046703762000,
       3844326950000
     ],
-    "tick_power": 161.37,
-    "bid_ask_ratio": 2.0297008993934322,
+    "tick_power": 157.04,
+    "bid_ask_ratio": 1.5853062852016149,
     "frgn_fake_ntby_qty": -152000,
     "orgn_fake_ntby_qty": 4000,
     "sum_fake_ntby_qty": -148000,
@@ -1011,24 +1011,24 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 20.2,
-    "pbr": 6.93,
+    "per": 20.03,
+    "pbr": 6.88,
     "eps": 58955,
     "bps": 171751,
     "w52_hgpr": 2987000,
     "w52_lwpr": 525000,
-    "mkt_cap": 8417977,
+    "mkt_cap": 8347297,
     "keywords": [
       "외인",
       "자사주",
       "반도체"
     ],
     "sparkline_price": [
-      1182000,
       1193000,
       1198000,
       1191000,
-      1191000
+      1191000,
+      1181000
     ],
     "sparkline_posts": [
       800,
@@ -1044,11 +1044,11 @@
     "code": "377300",
     "name": "카카오페이",
     "market": "KOSPI",
-    "price": 36350,
-    "recent_posts_count": 507,
-    "unique_posters": 264,
+    "price": 36200,
+    "recent_posts_count": 508,
+    "unique_posters": 266,
     "fact_score": 0.1,
-    "total_likes": 1063,
+    "total_likes": 1086,
     "foreign_rate": 27.88,
     "foreign_change": -0.2,
     "inst_net_buy": 101388,
@@ -1057,16 +1057,16 @@
     "day_high": 42600,
     "day_low": 36000,
     "prev_foreign_rate": 28.08,
-    "posts_summary": "주가 급락 및 공매도 관련 부정적 언급 다수. 정부 정책의 한계와 개인 투자자의 불안감 표출.",
+    "posts_summary": "카카오페이 메타 협업에 대한 부정적 해석과 함께 주가 급락에 대한 불만 토로. 공매도 및 조작 의혹 제기.",
     "sentiment": "-8",
     "top_keywords": [],
     "consecutive_days": 1,
     "status": "활성",
-    "change_rate": "-6.91%",
+    "change_rate": "-7.30%",
     "signal": null,
-    "current_price": 36350,
-    "volume": 2458785,
-    "amount": 94670570675,
+    "current_price": 36200,
+    "volume": 2487454,
+    "amount": 95708967150,
     "posts": [
       {
         "nid": "433910221",
@@ -1077,6 +1077,11 @@
         "nid": "433912763",
         "title": "손절. 진짜악랄하다",
         "likes": 8
+      },
+      {
+        "nid": "433935873",
+        "title": "악재가 메타와 협업이냐?",
+        "likes": 7
       },
       {
         "nid": "433932645",
@@ -1097,6 +1102,11 @@
         "nid": "433901195",
         "title": "2026 산타랠리는 카카오페이같다",
         "likes": 7
+      },
+      {
+        "nid": "433936783",
+        "title": "메타랑 페이결제 협약체결한게 악재냐?",
+        "likes": 6
       },
       {
         "nid": "433934133",
@@ -1204,18 +1214,8 @@
         "likes": 6
       },
       {
-        "nid": "433935646",
-        "title": "이건 금융감독원 신고감인데?ㅋㅋ",
-        "likes": 5
-      },
-      {
-        "nid": "433934362",
-        "title": "역시 상종하면 안될 종목이야",
-        "likes": 5
-      },
-      {
-        "nid": "433931840",
-        "title": "어제 고점대비 폭락 거래대금 보면 ",
+        "nid": "433936057",
+        "title": "상승전 가격 3만원으로 회귀중",
         "likes": 5
       }
     ],
@@ -1343,8 +1343,8 @@
       21275116200,
       67675375650
     ],
-    "tick_power": 67.95,
-    "bid_ask_ratio": 0.07443276781830253,
+    "tick_power": 68.04,
+    "bid_ask_ratio": 0.0778011969414914,
     "frgn_fake_ntby_qty": -621000,
     "orgn_fake_ntby_qty": -7000,
     "sum_fake_ntby_qty": -628000,
@@ -1358,44 +1358,44 @@
     "consensus_buy_count": 0,
     "consensus_avg_target": 0,
     "consensus_summary": "",
-    "per": 108.51,
-    "pbr": 2.58,
+    "per": 108.06,
+    "pbr": 2.57,
     "eps": 335,
     "bps": 14062,
     "w52_hgpr": 79200,
     "w52_lwpr": 30400,
-    "mkt_cap": 49195,
+    "mkt_cap": 48992,
     "keywords": [
-      "공매도",
-      "급락",
-      "정부"
+      "메타",
+      "카카오페이",
+      "공매도"
     ],
     "sparkline_price": [
-      36350,
       36300,
       36200,
       36150,
-      36350
+      36350,
+      36200
     ],
     "sparkline_posts": [
-      479,
       483,
       490,
       498,
-      507
+      507,
+      508
     ],
-    "avg_posts": 491.4,
-    "total_posts": 2457
+    "avg_posts": 497.2,
+    "total_posts": 2486
   },
   {
     "code": "035720",
     "name": "카카오",
     "market": "KOSPI",
     "price": 29700,
-    "recent_posts_count": 282,
-    "unique_posters": 169,
-    "fact_score": 0.2,
-    "total_likes": 1097,
+    "recent_posts_count": 283,
+    "unique_posters": 171,
+    "fact_score": 0.1,
+    "total_likes": 1142,
     "foreign_rate": 28.65,
     "foreign_change": -0.11,
     "inst_net_buy": 398260,
@@ -1404,7 +1404,7 @@
     "day_high": 31200,
     "day_low": 29150,
     "prev_foreign_rate": 28.76,
-    "posts_summary": "인적분할 발표 이후 주가 하락에 대한 극심한 불만과 경영진에 대한 비판. 호재가 악재로 작용하는 상황에 대한 좌절감 표현.",
+    "posts_summary": "카카오의 잦은 인적분할 발표와 이에 따른 주가 하락에 대한 강한 불만과 비판. 김범수 의장에 대한 비난.",
     "sentiment": "-9",
     "top_keywords": [],
     "consecutive_days": 3,
@@ -1412,8 +1412,8 @@
     "change_rate": "-5.11%",
     "signal": null,
     "current_price": 29700,
-    "volume": 1822076,
-    "amount": 54217615725,
+    "volume": 1836254,
+    "amount": 54638299975,
     "posts": [
       {
         "nid": "433895705",
@@ -1426,6 +1426,11 @@
         "likes": 26
       },
       {
+        "nid": "433928253",
+        "title": "카카오는 대한민국에서 시간이 거꾸로 흐르는 기업인가요?",
+        "likes": 14
+      },
+      {
         "nid": "433918032",
         "title": "범수 다시  감방가라",
         "likes": 12
@@ -1434,11 +1439,6 @@
         "nid": "433915899",
         "title": "모두의 AI  홍보 하더만",
         "likes": 11
-      },
-      {
-        "nid": "433928253",
-        "title": "카카오는 대한민국에서 시간이 거꾸로 흐르는 기업인가요?",
-        "likes": 10
       },
       {
         "nid": "433926438",
@@ -1489,6 +1489,11 @@
         "nid": "433914667",
         "title": "이범수 이 인간 수염을 뽑아버리고 싶네....",
         "likes": 9
+      },
+      {
+        "nid": "433931857",
+        "title": "뱀수야",
+        "likes": 8
       },
       {
         "nid": "433930201",
@@ -1551,18 +1556,13 @@
         "likes": 8
       },
       {
-        "nid": "433931857",
-        "title": "뱀수야",
+        "nid": "433932293",
+        "title": "젠슨황 복귀가 악재라고 하는 요즘",
         "likes": 7
       },
       {
-        "nid": "433928848",
-        "title": "족같은 카카오",
-        "likes": 7
-      },
-      {
-        "nid": "433926939",
-        "title": "정말 버릴수도 없구 이놈의 주식 저까오ㅜㅜㅜㅜㅜ",
+        "nid": "433931884",
+        "title": "무죄. 자사주. 모두의ai. 그래서 뭐 ",
         "likes": 7
       }
     ],
@@ -1690,8 +1690,8 @@
       50424489500,
       54570613500
     ],
-    "tick_power": 62.03,
-    "bid_ask_ratio": 0.2766868233485028,
+    "tick_power": 62.14,
+    "bid_ask_ratio": 0.2993326718947497,
     "frgn_fake_ntby_qty": -769000,
     "orgn_fake_ntby_qty": -77000,
     "sum_fake_ntby_qty": -846000,
@@ -1714,35 +1714,35 @@
     "mkt_cap": 131571,
     "keywords": [
       "인적분할",
-      "주가 하락",
-      "경영진 비판"
+      "카카오",
+      "김범수"
     ],
     "sparkline_price": [
-      29650,
       29600,
+      29700,
       29700,
       29700,
       29700
     ],
     "sparkline_posts": [
-      260,
       265,
       273,
       276,
-      282
+      282,
+      283
     ],
-    "avg_posts": 271.2,
-    "total_posts": 1356
+    "avg_posts": 275.8,
+    "total_posts": 1379
   },
   {
     "code": "471800",
     "name": "에이엘로봇",
     "market": "KOSDAQ",
-    "price": 21500,
-    "recent_posts_count": 144,
-    "unique_posters": 60,
+    "price": 21250,
+    "recent_posts_count": 146,
+    "unique_posters": 61,
     "fact_score": 0.2,
-    "total_likes": 197,
+    "total_likes": 200,
     "foreign_rate": 2.64,
     "foreign_change": 0.86,
     "inst_net_buy": 203809,
@@ -1751,16 +1751,16 @@
     "day_high": 27150,
     "day_low": 21050,
     "prev_foreign_rate": 1.78,
-    "posts_summary": "보호예수 물량 출회 및 기관 매도 관련 하락 압력 언급. 로봇 부품 관련 기대감과 고점 매도 우려 공존.",
-    "sentiment": "-4",
+    "posts_summary": "투신사 보호예수 물량 출회로 인한 주가 하락 및 고점 매도 언급. 로봇 부품 관련 언급 및 단기 급등 가능성에 대한 기대와 경계 혼재.",
+    "sentiment": "-5",
     "top_keywords": [],
     "consecutive_days": 2,
     "status": "활성",
-    "change_rate": "-8.90%",
+    "change_rate": "-9.96%",
     "signal": null,
-    "current_price": 21500,
-    "volume": 3330179,
-    "amount": 80209338400,
+    "current_price": 21250,
+    "volume": 3372485,
+    "amount": 81115702375,
     "posts": [
       {
         "nid": "433925010",
@@ -1771,6 +1771,11 @@
         "nid": "433891971",
         "title": "오늘은 28,500원까지만 상승시켜 주세요!!",
         "likes": 5
+      },
+      {
+        "nid": "433935521",
+        "title": "나스닥선물 폭등중이다,이새가슴 개미 걸림돌들 제거중,이총대장주야 시간외상",
+        "likes": 4
       },
       {
         "nid": "433931366",
@@ -1906,11 +1911,6 @@
         "nid": "433932471",
         "title": "난 50주 이지만 다들 조심하쇼",
         "likes": 2
-      },
-      {
-        "nid": "433932394",
-        "title": "기관 장난질에 당장 매도",
-        "likes": 2
       }
     ],
     "price_history": [
@@ -2017,8 +2017,8 @@
       33979382400,
       99996622000
     ],
-    "tick_power": 72.48,
-    "bid_ask_ratio": 1.374269819193324,
+    "tick_power": 72.2,
+    "bid_ask_ratio": 2.9546805349182765,
     "frgn_fake_ntby_qty": -15000,
     "orgn_fake_ntby_qty": -204000,
     "sum_fake_ntby_qty": -219000,
@@ -2038,27 +2038,27 @@
     "bps": 0,
     "w52_hgpr": 27150,
     "w52_lwpr": 9160,
-    "mkt_cap": 2597,
+    "mkt_cap": 2567,
     "keywords": [
       "보호예수",
-      "기관",
-      "로봇"
+      "로봇",
+      "기관매도"
     ],
     "sparkline_price": [
-      21450,
       21500,
       22250,
       22250,
-      21500
+      21500,
+      21250
     ],
     "sparkline_posts": [
-      135,
       138,
       141,
       141,
-      144
+      144,
+      146
     ],
-    "avg_posts": 139.8,
-    "total_posts": 699
+    "avg_posts": 142.0,
+    "total_posts": 710
   }
 ]

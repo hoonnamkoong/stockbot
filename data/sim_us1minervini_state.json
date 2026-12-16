@@ -1,7 +1,7 @@
 {
   "initial_cash": 20000,
-  "cash": 4396.799999999998,
-  "invested": 14992.869999999999,
+  "cash": 612.8799999999987,
+  "invested": 18776.789999999997,
   "portfolio": {
     "BBIO": {
       "name": "BridgeBio Pharma, Inc. Common Stock",
@@ -34,6 +34,14 @@
       "entry_date": "2026-12-16",
       "peak_price": 113.07,
       "is_scaled_out": false
+    },
+    "GKOS": {
+      "name": "Glaukos Corporation Common Stock",
+      "quantity": 14,
+      "avg_price": 270.28,
+      "entry_date": "2026-12-17",
+      "peak_price": 270.28,
+      "is_scaled_out": false
     }
   },
   "peak_nav": 20089.58,
@@ -61,33 +69,33 @@
     "BTSG": "2026-12-19"
   },
   "raw_stats": {
-    "cash": 4396.799999999998,
-    "total_asset": 19291.765,
-    "profit_rate": -3.5411750000000026,
-    "holdings_count": 4,
+    "cash": 612.8799999999987,
+    "total_asset": 19292.174999999996,
+    "profit_rate": -3.539125000000022,
+    "holdings_count": 5,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 3.971287602826949,
-    "turnover": 1.840788,
-    "frequency": 1.4285714285714286,
+    "mdd": 3.969246743834396,
+    "turnover": 2.0299840000000002,
+    "frequency": 1.5714285714285714,
     "total_fees": 3.79569,
     "current_prices": {
-      "GKOS": 269.81,
-      "BTSG": 68.26,
-      "BBIO": 91.89,
-      "U": 46.36,
-      "LLYVA": 111.31,
-      "BTSGU": 224.4,
-      "PTGX": 144.72,
+      "PTGX": 144.525,
       "ANET": 200.05,
-      "LLYVK": 113.395
+      "GKOS": 270.28,
+      "U": 46.41,
+      "LLYVA": 111.31,
+      "LLYVK": 113.395,
+      "BTSGU": 224.4,
+      "BBIO": 91.9,
+      "BTSG": 68.24
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 88.08613719151916,
-    "거래빈도": 7.142857142857143,
-    "자본회전율": 3.681576
+    "MDD": 88.09225976849682,
+    "거래빈도": 7.857142857142857,
+    "자본회전율": 4.0599680000000005
   }
 }

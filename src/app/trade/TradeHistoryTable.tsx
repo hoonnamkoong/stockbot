@@ -1,7 +1,8 @@
 'use client';
 
-import { Table, Text, Badge, Button, ScrollArea, Box } from '@mantine/core';
+import { Table, Text, Badge, Button, Box } from '@mantine/core';
 import { roiCells, splitTimestamp, type RoiCell } from '@/lib/trade-display';
+import StickyScrollArea from './StickyScrollArea';
 
 /** 값 없음을 그리는 규칙 — 매도는 '측정 불가', 매수는 '-'. 0%로 뭉개지 않는다. */
 function RoiText({ cell }: { cell: RoiCell }) {
@@ -40,12 +41,18 @@ export default function TradeHistoryTable({
         );
     }
     return (
-        <ScrollArea.Autosize mah={maxHeight} offsetScrollbars>
+        // 종목 열을 가로로 고정하므로 ScrollArea.Autosize가 아니라 이걸 쓴다 —
+        // Autosize를 그대로 쓰면 sticky가 조용히 안 붙는다. 이유는 그 파일 주석에.
+        <StickyScrollArea mah={maxHeight}>
             <Table striped highlightOnHover stickyHeader verticalSpacing="xs" style={{ minWidth: 500 }}>
                 <Table.Thead>
                     <Table.Tr>
-                        <Table.Th style={{ fontSize: '11px' }}>일시</Table.Th>
+                        {/* 종목을 맨 앞에 둔다 — 고정되는 열은 왼쪽 끝이어야 한다.
+                            전에는 일시가 1번, 종목이 2번인데 종목에 left:0이 걸려 있었다.
+                            sticky가 죽어 있던 동안은 겹치지 않았을 뿐이고, 살리는 순간
+                            종목이 일시 위에 포개진다. */}
                         <Table.Th style={{ fontSize: '11px', position: 'sticky', left: 0, backgroundColor: 'var(--mantine-color-body)', zIndex: 1, borderRight: '1px solid #eee' }}>종목</Table.Th>
+                        <Table.Th style={{ fontSize: '11px' }}>일시</Table.Th>
                         <Table.Th style={{ fontSize: '11px' }}>구분</Table.Th>
                         <Table.Th style={{ fontSize: '11px', textAlign: 'right' }}>체결가</Table.Th>
                         <Table.Th style={{ fontSize: '11px', textAlign: 'right' }}>수량</Table.Th>
@@ -60,12 +67,12 @@ export default function TradeHistoryTable({
                         const roi = roiCells(h, currency);
                         return (
                             <Table.Tr key={i}>
+                                <Table.Td style={{ position: 'sticky', left: 0, backgroundColor: 'var(--mantine-color-body)', zIndex: 1, borderRight: '1px solid #eee' }}>
+                                    <Text size="xs" fw={700}>{String(h.symbol ?? '').split('(')[0]}</Text>
+                                </Table.Td>
                                 <Table.Td style={{ whiteSpace: 'nowrap' }}>
                                     <Text size="xs" c="dimmed" style={{ fontSize: '10px' }}>{date}</Text>
                                     <Text size="xs" fw={500} style={{ fontSize: '10px' }}>{clock}</Text>
-                                </Table.Td>
-                                <Table.Td style={{ position: 'sticky', left: 0, backgroundColor: 'var(--mantine-color-body)', zIndex: 1, borderRight: '1px solid #eee' }}>
-                                    <Text size="xs" fw={700}>{String(h.symbol ?? '').split('(')[0]}</Text>
                                 </Table.Td>
                                 <Table.Td>
                                     <Badge color={h.action === 'BUY' ? 'red' : 'blue'} variant="light" size="xs">
@@ -92,6 +99,6 @@ export default function TradeHistoryTable({
                     })}
                 </Table.Tbody>
             </Table>
-        </ScrollArea.Autosize>
+        </StickyScrollArea>
     );
 }

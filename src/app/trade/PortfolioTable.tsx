@@ -1,8 +1,9 @@
 'use client';
 
-import { Table, Text, Badge, Checkbox, ScrollArea, Box } from '@mantine/core';
+import { Table, Text, Badge, Checkbox, Box } from '@mantine/core';
 import { derivePosition, pnlColor } from '@/lib/trade-display';
 import { formatMoney } from '@/lib/currency-format';
+import StickyScrollArea from './StickyScrollArea';
 
 /**
  * 보유 종목 표. 실계좌(isReal)일 때만 일괄매도용 체크박스 열이 붙는다.
@@ -33,7 +34,9 @@ export default function PortfolioTable({
         );
     }
     return (
-        <ScrollArea.Autosize mah={maxHeight} offsetScrollbars>
+        // 종목명 열을 가로로 고정하므로 ScrollArea.Autosize가 아니라 이걸 쓴다 —
+        // Autosize를 그대로 쓰면 sticky가 조용히 안 붙는다. 이유는 그 파일 주석에.
+        <StickyScrollArea mah={maxHeight}>
             <Table striped highlightOnHover verticalSpacing="xs" style={{ minWidth: isReal ? 650 : 600 }}>
                 <Table.Thead>
                     <Table.Tr>
@@ -106,6 +109,6 @@ export default function PortfolioTable({
                     })}
                 </Table.Tbody>
             </Table>
-        </ScrollArea.Autosize>
+        </StickyScrollArea>
     );
 }

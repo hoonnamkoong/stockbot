@@ -189,6 +189,24 @@ def test_버린_것_없이_0행이면_실패다(tmp_path, monkeypatch):
     assert not list(tmp_path.glob('daily_bars_*.csv'))
 
 
+def test_배포는_올릴_것_없음을_실패로_세지_않는다():
+    """`not rows`를 0으로 바꾼 뒤 생긴 2차 효과를 막는다.
+
+    `커밋 (db-data)` 스텝에는 `if:`가 없어서, 수집이 실패→성공으로 바뀌면 전에
+    스킵되던 그 스텝이 **실제로 돈다**. 확정 전 당일뿐인 창은 아무 행도 쓰지
+    않으므로, 복원까지 빈손이면 `data/daily_bars_*.csv`가 하나도 없다.
+
+    그 상태(`found=0`)는 이제 **"수집이 쓴 행이 없다"와 정확히 같은 말**이다 —
+    행을 썼다면 파일이 반드시 있고, 다른 0행 경우는 여전히 1을 내 이 스텝이
+    스킵되기 때문이다. 올릴 것이 없는 것이지 고장이 아니다.
+    """
+    wf = open('.github/workflows/daily_bars.yml', encoding='utf-8').read()
+    hit = [ln for ln in wf.splitlines() if '올릴 파일이 없다' in ln]
+    assert len(hit) == 1, '배포 스텝의 빈손 분기를 못 찾았다'
+    assert 'exit 0' in hit[0], (
+        '빈손을 exit 1로 세면 확정 전 당일뿐인 런이 🚨를 쏜다')
+
+
 def test_모집단은_선별하지_않는다():
     """비선택이 이 산출물의 전부다. 거래대금·시총 상위 N으로 자르면 지금 고치려는
     문제(KOSPI top100 한정)를 그대로 재생산한다."""

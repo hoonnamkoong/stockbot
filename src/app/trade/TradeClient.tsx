@@ -18,7 +18,7 @@ import {
 } from '@tabler/icons-react';
 import axios from 'axios';
 import { signOut } from 'next-auth/react';
-import { buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurn } from '@/lib/real-account-summary';
+import { buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurn, summarizeToday } from '@/lib/real-account-summary';
 import { SIM_REGISTRY, SIM_INITIAL_CASH } from '@/lib/sim-registry.generated';
 import PortfolioTable from './PortfolioTable';
 import TradeHistoryTable from './TradeHistoryTable';
@@ -103,7 +103,7 @@ function TradeContent() {
         programBudget, setProgramBudget, programConfirmedBudget,
         programSims, programValid, programBusy,
         programPinOpen, setProgramPinOpen, programPin, setProgramPin,
-        programPositions, programLedgerOk,
+        programPositions, programLedgerOk, programRealizedPnl,
         programTurn, programLastTurn, programUnreconciled,
         programFeeRates, programTurnHistory,
         submitProgram, onToggleProgram,
@@ -332,6 +332,18 @@ function TradeContent() {
             feeRates: programFeeRates,
         });
 
+        // 오늘은 턴과 다른 축이다 — 턴은 ON할 때마다 새로 열려서, 하루 중간에 심을
+        // 바꾸면 그 전에 번 돈이 화면에서 사라진다. 날짜는 KST로 만든다(`sv-SE`는
+        // ISO 형식 `YYYY-MM-DD`를 준다). 기록의 시각은 KIS 주문일시라 한국 시각이다.
+        const todayKst = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+        const today = summarizeToday({
+            history,
+            realizedPnl: programRealizedPnl,
+            budget: programConfirmedBudget,
+            ledgerOk: programLedgerOk,
+            today: todayKst,
+        });
+
         // 태그 → 표시명. 하위 전략도 매매 가능 심이라 programSims에 이름이 들어있다.
         const tagLabel = (tag: string) =>
             tag === 'cash' ? '현금(하락장)' : (programSims.find(s => s.id === tag)?.name ?? tag);
@@ -461,6 +473,41 @@ function TradeContent() {
                                     </Stack>
                                 </Alert>
                             )}
+                            {/* 오늘 — 턴 그리드와 **일부러 다르게** 생겼다. 턴은 ON마다 리셋되므로
+                                하루 중간에 심을 바꾸면 아래 턴 수치에서 오전 수익이 빠진다. */}
+                            <Paper withBorder p="sm" mb="md" radius="md">
+                                <Group justify="space-between" wrap="wrap" gap="xs">
+                                    <Group gap={6}>
+                                        <Text size="xs" c="dimmed">오늘 ({todayKst.slice(5)}) 확정 실현손익</Text>
+                                        {today.measurable && today.sellCount > 0 && (
+                                            <Badge size="xs" variant="light" color="gray">매도 {today.sellCount}건</Badge>
+                                        )}
+                                    </Group>
+                                    {!today.measurable ? (
+                                        <Group gap={6}>
+                                            <Text fw={700} size="lg" c="dimmed">측정 불가</Text>
+                                            {today.missingRoi.length > 0 && (
+                                                <Text size="xs" c="dimmed">
+                                                    매도 {today.missingRoi.length}건의 확정 실현손익을 못 받았습니다
+                                                </Text>
+                                            )}
+                                        </Group>
+                                    ) : (
+                                        <Group gap="sm">
+                                            <Text fw={800} size="lg" c={today.pnl! >= 0 ? 'red' : 'blue'}>
+                                                {today.pnl! >= 0 ? '+' : ''}{Math.round(today.pnl!).toLocaleString()} 원
+                                            </Text>
+                                            <Text fw={700} size="md" c={today.pnl! >= 0 ? 'red' : 'blue'}>
+                                                ({today.pnl! >= 0 ? '+' : ''}{today.ratePct!.toFixed(2)}%)
+                                            </Text>
+                                        </Group>
+                                    )}
+                                </Group>
+                                {/* 보유분 평가손익은 안 들어간다 — 전일 종가가 없어 지어내지 않는다. */}
+                                <Text size="xs" c="dimmed" mt={4}>
+                                    한국투자증권 확정 실현손익 기준 · 보유 중인 종목의 평가손익은 빠져 있습니다
+                                </Text>
+                            </Paper>
                             <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md" mb="md">
                                 <Stack gap={2}>
                                     <Text size="xs" c="dimmed">수익률</Text>

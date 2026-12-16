@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import {
-  buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurn,
+  buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurn, summarizeToday,
 } from './real-account-summary.ts';
 
 // 실제 돈이다. 못 구한 값은 0이 아니라 null로 올라와야 한다.
@@ -242,4 +242,94 @@ test('보유가 없으면 시세가 없어도 측정 가능하다 — 확정분�
   });
   assert.equal(s.measurable, true);
   assert.equal(s.pnl, 1_000);
+});
+
+// ── 오늘 ────────────────────────────────────────────────────────────
+// 턴은 ON할 때마다 새로 열린다. 그래서 하루 중간에 심을 바꾸면 그 전에 번 돈이
+// 화면에서 사라진다. '오늘'은 턴 경계와 무관한 별도 축이다.
+// 수치는 전부 가짜다 — 실계좌 값을 픽스처에 적으면 public 레포에 영구히 남는다
+// ([[test-fixtures-leak-account-data]]).
+
+const 오늘 = '2026-03-04';
+const 매도 = (time: string, roiAmount: number | null, type = 'real') => ({
+  time, type, action: 'SELL', roi: roiAmount == null ? '-' : '+1.0',
+  ...(roiAmount == null ? {} : { roiAmount }),
+});
+
+test('오늘 매도의 확정 실현손익을 합산하고, 오늘 시작 자본으로 나눈다', () => {
+  const s = summarizeToday({
+    history: [매도(`${오늘} 09:30:00`, 30_000), 매도(`${오늘} 14:10:00`, -10_000)],
+    realizedPnl: 120_000, budget: 1_000_000, ledgerOk: true, today: 오늘,
+  });
+  assert.equal(s.pnl, 20_000);
+  assert.equal(s.sellCount, 2);
+  // 오늘 번 20,000은 누적 120,000에 이미 들어 있다 → 오늘 시작은 1,100,000.
+  assert.equal(s.capital, 1_100_000);
+  assert.ok(s.ratePct != null && Math.abs(s.ratePct - (20_000 / 1_100_000) * 100) < 1e-9);
+  assert.equal(s.measurable, true);
+});
+
+test('매도 한 건이라도 실현손익을 못 붙이면 전체가 측정 불가다 — 남은 건만 더하지 않는다', () => {
+  const s = summarizeToday({
+    history: [매도(`${오늘} 09:30:00`, 30_000), 매도(`${오늘} 14:10:00`, null)],
+    realizedPnl: 120_000, budget: 1_000_000, ledgerOk: true, today: 오늘,
+  });
+  assert.equal(s.measurable, false);
+  assert.equal(s.pnl, null);        // 30,000만 더한 값이 조용히 뜨면 안 된다
+  assert.deepEqual(s.missingRoi, [`${오늘} 14:10:00`]);
+});
+
+test('오늘 매도가 없으면 0원이다 — 측정 불가가 아니라 확정된 사실이다', () => {
+  const s = summarizeToday({
+    history: [매도('2026-03-03 14:10:00', 50_000)],
+    realizedPnl: 120_000, budget: 1_000_000, ledgerOk: true, today: 오늘,
+  });
+  assert.equal(s.pnl, 0);
+  assert.equal(s.sellCount, 0);
+  assert.equal(s.measurable, true);
+  assert.equal(s.capital, 1_120_000);   // 오늘 움직임이 없으니 누적이 그대로 시작값
+});
+
+test('매수 행과 심 기록은 세지 않는다', () => {
+  const s = summarizeToday({
+    history: [
+      { time: `${오늘} 09:30:00`, type: 'real', action: 'BUY', roiAmount: 999 },
+      { ...매도(`${오늘} 10:00:00`, 777), type: 'sim_psych' },
+      매도(`${오늘} 11:00:00`, 5_000),
+    ],
+    realizedPnl: 120_000, budget: 1_000_000, ledgerOk: true, today: 오늘,
+  });
+  assert.equal(s.pnl, 5_000);
+  assert.equal(s.sellCount, 1);
+});
+
+test('원장을 못 읽으면 측정 불가다 — 분모를 지어내지 않는다', () => {
+  const s = summarizeToday({
+    history: [매도(`${오늘} 09:30:00`, 30_000)],
+    realizedPnl: null, budget: 1_000_000, ledgerOk: false, today: 오늘,
+  });
+  assert.equal(s.measurable, false);
+  assert.equal(s.capital, null);
+  assert.equal(s.ratePct, null);
+});
+
+test('오늘 시작 자본이 0 이하면 측정 불가다', () => {
+  const s = summarizeToday({
+    history: [매도(`${오늘} 09:30:00`, 30_000)],
+    realizedPnl: -1_030_000, budget: 1_000_000, ledgerOk: true, today: 오늘,
+  });
+  assert.equal(s.measurable, false);   // 시작 자본 0원 → 나눗셈 불성립
+  assert.equal(s.ratePct, null);
+});
+
+test('실현손익 조회가 통째로 실패하면 측정 불가다 — 매도 행은 있는데 값이 하나도 없다', () => {
+  // getRealizedProfitBuckets가 실패하면 matchRealizedRoi가 어느 행에도 roi를 못 붙인다.
+  // 그 상태를 '오늘 0원'으로 그리면 손실이 난 날이 평온한 날로 보인다.
+  const s = summarizeToday({
+    history: [매도(`${오늘} 09:30:00`, null), 매도(`${오늘} 14:10:00`, null)],
+    realizedPnl: 120_000, budget: 1_000_000, ledgerOk: true, today: 오늘,
+  });
+  assert.equal(s.measurable, false);
+  assert.equal(s.pnl, null);
+  assert.equal(s.missingRoi.length, 2);
 });

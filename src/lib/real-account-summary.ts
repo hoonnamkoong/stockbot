@@ -75,7 +75,10 @@ export type TurnSummary = {
     /** ON이라 원장 turn으로 실시간 계산 중(항상 측정 가능). false면 동결된 직전 턴. */
     isLive: boolean;
     capital: number;
-    /** 원금이 없거나 직전 턴이 조회 실패로 동결됐다 → 0%가 아니라 측정 불가. */
+    /**
+     * 원금이 없거나, 직전 턴이 조회 실패로 동결됐거나, **보유 중 시세를 못 붙인
+     * 종목이 있다** → 0%가 아니라 측정 불가.
+     */
     measurable: boolean;
     /** 파이썬이 이 턴을 아직 한 번도 안 돌았다 — 전략별 귀속이 미확정. */
     pendingFirstRun: boolean;
@@ -94,6 +97,14 @@ export type TurnSummary = {
  * 턴 요약. ON이면 원장 turn으로 실시간, OFF면 config에 동결된 직전 턴이다.
  *
  * 직전 턴의 `pnl === null`은 OFF 시점 조회 실패다 — 진짜 0원 턴과 반드시 구분한다.
+ *
+ * 실시간 쪽도 같다: 보유 중 하나라도 시세를 못 붙이면 그 종목의 미실현이 합계에서
+ * 통째로 빠지므로 **측정 불가**다. 2026-12-16까지는 ON이면 무조건 측정됐다고 말해,
+ * 같은 턴이 시세 결손 하나로 0.10% 대신 1.50%로 그려졌다(실측).
+ *
+ * 원장에는 실계좌에 있는 종목만 남으므로(program_trader.py의 kept 필터) 시세가 안
+ * 붙는 경우는 ①잔고 조회 실패 ②수동 청산 후 파이썬이 아직 안 돈 창 둘뿐이고,
+ * 둘 다 수익률을 믿으면 안 되는 상태다 — ②는 손실만 빠져 수익률이 좋아 보인다.
  */
 export function summarizeTurn(args: {
     turn: ProgramTurn | null;
@@ -114,7 +125,8 @@ export function summarizeTurn(args: {
         has: !!args.turn || !!args.lastTurn,
         isLive,
         capital,
-        measurable: (isLive || args.lastTurn?.pnl != null) && capital > 0,
+        measurable: (isLive ? !!live && live.missingPrices.length === 0 : args.lastTurn?.pnl != null)
+            && capital > 0,
         pendingFirstRun: isLive && args.turn?.active_tag == null,
         pnl,
         ratePct: capital > 0 ? (pnl / capital) * 100 : 0,

@@ -136,3 +136,79 @@ export function summarizeTurn(args: {
         tagRows: Object.entries(byTag).filter(([, v]) => v !== 0).sort((a, b) => b[1] - a[1]),
     };
 }
+
+export type TodaySummary = {
+    /** 오늘 확정된 실현손익(원). 측정 불가면 null — 0원(매매 없음)과 구분한다. */
+    pnl: number | null;
+    /** 오늘 시작 자본 = budget + (누적 실현손익 − 오늘 실현손익). 측정 불가면 null. */
+    capital: number | null;
+    ratePct: number | null;
+    measurable: boolean;
+    /** 오늘 실현손익이 확정된 매도 건수. */
+    sellCount: number;
+    /** 실현손익을 못 붙인 오늘 매도 행의 시각. 하나라도 있으면 전체가 측정 불가다. */
+    missingRoi: string[];
+};
+
+/**
+ * 오늘 하루 요약 — **턴과는 다른 축이다.**
+ *
+ * 턴은 ON할 때마다 새로 열린다(program/route.ts POST). 그래서 하루 중간에 심을 바꾸면
+ * 그 전에 번 돈이 화면에서 통째로 사라진다. 2026-12-16에 실제로 그랬다 — 오전에 번
+ * 쪽이 턴 밖으로 밀려나, 하루 전체는 이익인데 화면의 턴은 손실만 보였다. 턴 회계가
+ * 틀린 게 아니라 '오늘'이라는 축이 없었을 뿐이다.
+ *
+ * 분자는 **KIS 확정 실현손익**(`rlzt_pfls`)이다 — 증권사가 제비용까지 반영해 확정한
+ * 값이라 우리 쪽 추정보다 정확하다. 원장 CSV의 매도가는 시장가 주문 시점의 추정치고
+ * 실제로는 1틱 아래에서 체결된다(program_trader.py의 settle이 나중에 정정).
+ *
+ * 분모는 오늘 시작 자본이다. 오늘 번 돈은 누적 realized_pnl에 이미 들어 있으므로
+ * 되빼서 구한다.
+ *
+ * 알려진 한계 둘:
+ * - KIS 실현손익은 **계좌 전체**라 수동 매매가 있으면 분자에 섞인다. 반대로 분모의
+ *   realized_pnl은 프로그램 매매만 세므로, 수동 매매가 있는 날은 분모가 조금 어긋난다.
+ * - 체결 내역 조회 자체가 실패하면 빈 배열이 와서(getRealTradeHistory의 catch) '오늘
+ *   매매 없음'과 모양이 같다. 다만 그때는 화면의 매매 기록 표도 통째로 비므로 눈에 띈다.
+ *   실현손익 조회만 실패한 경우는 missingRoi가 잡는다.
+ */
+export function summarizeToday(args: {
+    history: any[] | null | undefined;
+    realizedPnl: number | null | undefined;
+    budget: number;
+    ledgerOk: boolean;
+    /** KST 기준 오늘 날짜 `YYYY-MM-DD`. 호출부가 넘긴다(서버·브라우저 시간대 차이를 막는다). */
+    today: string;
+}): TodaySummary {
+    const rows = (args.history || []).filter(
+        (h) => h?.type === 'real' && h.action === 'SELL'
+            && typeof h.time === 'string' && h.time.startsWith(args.today),
+    );
+
+    const missingRoi: string[] = [];
+    let pnl = 0;
+    for (const h of rows) {
+        const amt = h.roiAmount;
+        if (typeof amt !== 'number' || !Number.isFinite(amt)) { missingRoi.push(h.time); continue; }
+        pnl += amt;
+    }
+
+    // 못 구한 값은 0이 아니라 null이다. 일부만 더한 수치는 '조금 틀린 값'이 아니라
+    // 거짓이다 — 빠지는 쪽이 손실이면 손해 본 날이 번 날로 보인다.
+    const unmeasurable: TodaySummary = {
+        pnl: null, capital: null, ratePct: null, measurable: false,
+        sellCount: rows.length - missingRoi.length, missingRoi,
+    };
+    if (missingRoi.length > 0) return unmeasurable;
+    if (!args.ledgerOk || typeof args.realizedPnl !== 'number' || !Number.isFinite(args.realizedPnl)) {
+        return unmeasurable;
+    }
+
+    const capital = args.budget + (args.realizedPnl - pnl);
+    if (!(capital > 0)) return unmeasurable;
+
+    return {
+        pnl, capital, ratePct: (pnl / capital) * 100, measurable: true,
+        sellCount: rows.length, missingRoi,
+    };
+}

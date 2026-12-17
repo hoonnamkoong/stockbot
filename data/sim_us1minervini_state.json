@@ -16,7 +16,7 @@
       "quantity": 18,
       "avg_price": 201.99,
       "entry_date": "2026-12-14",
-      "peak_price": 211.81,
+      "peak_price": 211.93,
       "is_scaled_out": false
     },
     "LLYVK": {
@@ -40,7 +40,7 @@
       "quantity": 14,
       "avg_price": 270.28,
       "entry_date": "2026-12-17",
-      "peak_price": 274.02,
+      "peak_price": 274.49,
       "is_scaled_out": false
     }
   },
@@ -70,31 +70,31 @@
   },
   "raw_stats": {
     "cash": 612.8799999999987,
-    "total_asset": 19535.001999999997,
-    "profit_rate": -2.324990000000016,
+    "total_asset": 19565.09,
+    "profit_rate": -2.1745499999999995,
     "holdings_count": 5,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 2.7605256058115946,
+    "mdd": 2.6107564219859327,
     "turnover": 2.0299840000000002,
     "frequency": 1.375,
     "total_fees": 3.79569,
     "current_prices": {
-      "BBIO": 92.21,
-      "GKOS": 274.02,
-      "PTGX": 149.2,
-      "BTSG": 67.815,
-      "LYV": 192.08,
-      "ANET": 211.459,
-      "LLYVA": 111.095,
-      "PANW": 459.84,
-      "LLYVK": 112.78
+      "PANW": 461.135,
+      "GKOS": 274.49,
+      "LLYVK": 113.375,
+      "BBIO": 92.135,
+      "ANET": 211.93,
+      "BTSG": 67.975,
+      "LLYVA": 111.05,
+      "LYV": 192.6,
+      "PTGX": 149.2
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 91.71842318256522,
+    "MDD": 92.16773073404221,
     "거래빈도": 6.875,
     "자본회전율": 4.0599680000000005
   }

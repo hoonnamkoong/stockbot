@@ -8,7 +8,7 @@
       "quantity": 28,
       "avg_price": 131.49,
       "entry_date": "2026-12-10",
-      "peak_price": 135.44,
+      "peak_price": 135.778,
       "is_scaled_out": false
     },
     "MU": {
@@ -16,7 +16,7 @@
       "quantity": 5,
       "avg_price": 748.19,
       "entry_date": "2026-12-10",
-      "peak_price": 833.52,
+      "peak_price": 835.7,
       "is_scaled_out": false
     },
     "AMD": {
@@ -24,7 +24,7 @@
       "quantity": 8,
       "avg_price": 435.535,
       "entry_date": "2026-12-10",
-      "peak_price": 494.5,
+      "peak_price": 495.38,
       "is_scaled_out": false
     },
     "AAPL": {
@@ -44,7 +44,7 @@
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20651.869999999995,
+  "peak_nav": 20687.693999999996,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -57,8 +57,8 @@
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 20651.869999999995,
-    "profit_rate": 3.259349999999977,
+    "total_asset": 20687.693999999996,
+    "profit_rate": 3.4384699999999797,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
@@ -67,26 +67,26 @@
     "frequency": 0.625,
     "total_fees": 18.05191,
     "current_prices": {
-      "LLY": 1316.7,
-      "NVDA": 135.36,
-      "TSM": 353.575,
-      "AMD": 494.5,
-      "AAPL": 327.45,
-      "SNDK": 95.775,
-      "GOOG": 274.72,
-      "PLTR": 190.83,
-      "ORCL": 119.235,
-      "MSFT": 439.45,
-      "DELL": 350.02,
-      "TSLA": 376.55,
-      "GOOGL": 278.665,
-      "PANW": 458.31,
-      "MRVL": 172.5,
-      "AVGO": 381.17,
-      "MU": 833.52,
-      "INTC": 57.84,
-      "AMZN": 258.13,
-      "META": 702.49
+      "AAPL": 327.54,
+      "PANW": 458.49,
+      "AVGO": 381.24,
+      "LLY": 1316.625,
+      "META": 702.825,
+      "MSFT": 440.11,
+      "ORCL": 119.315,
+      "SNDK": 95.975,
+      "NVDA": 135.778,
+      "AMZN": 258.12,
+      "DELL": 350.11,
+      "GOOGL": 278.27,
+      "TSLA": 377.005,
+      "PLTR": 191.035,
+      "INTC": 57.94,
+      "MU": 835.7,
+      "MRVL": 172.575,
+      "AMD": 495.38,
+      "GOOG": 274.37,
+      "TSM": 353.81
     }
   },
   "normalized_stats": {

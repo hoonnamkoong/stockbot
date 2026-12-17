@@ -27,6 +27,31 @@
       "code": "000660",
       "name": "SK하이닉스",
       "rank": 5
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 1
+    },
+    {
+      "code": "010170",
+      "name": "대한광통신",
+      "rank": 2
+    },
+    {
+      "code": "008970",
+      "name": "KBI동양철관",
+      "rank": 3
+    },
+    {
+      "code": "035720",
+      "name": "카카오",
+      "rank": 4
+    },
+    {
+      "code": "079160",
+      "name": "CJ CGV",
+      "rank": 5
     }
   ],
   "daily_deep_dive_codes": [
@@ -34,7 +59,12 @@
     "271160",
     "136540",
     "090710",
-    "000660"
+    "000660",
+    "005930",
+    "010170",
+    "008970",
+    "035720",
+    "079160"
   ],
   "morning_reported_info": [
     {
@@ -63,7 +93,33 @@
       "rank": 5
     }
   ],
-  "afternoon_reported_info": [],
+  "afternoon_reported_info": [
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 1
+    },
+    {
+      "code": "010170",
+      "name": "대한광통신",
+      "rank": 2
+    },
+    {
+      "code": "008970",
+      "name": "KBI동양철관",
+      "rank": 3
+    },
+    {
+      "code": "035720",
+      "name": "카카오",
+      "rank": 4
+    },
+    {
+      "code": "079160",
+      "name": "CJ CGV",
+      "rank": 5
+    }
+  ],
   "morning_complete": false,
   "afternoon_complete": false,
   "daily_complete": false

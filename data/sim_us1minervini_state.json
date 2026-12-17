@@ -8,7 +8,7 @@
       "quantity": 41,
       "avg_price": 91.19,
       "entry_date": "2026-12-12",
-      "peak_price": 92.76,
+      "peak_price": 92.795,
       "is_scaled_out": false
     },
     "ANET": {
@@ -70,31 +70,31 @@
   },
   "raw_stats": {
     "cash": 612.8799999999987,
-    "total_asset": 19444.837,
-    "profit_rate": -2.7758150000000024,
+    "total_asset": 19458.085,
+    "profit_rate": -2.7095750000000045,
     "holdings_count": 5,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 3.209340364507382,
+    "mdd": 3.1433957305230007,
     "turnover": 2.0299840000000002,
     "frequency": 1.375,
     "total_fees": 3.79569,
     "current_prices": {
-      "BBIO": 92.662,
-      "BTSG": 67.24,
-      "LYV": 188.225,
-      "PANW": 461.47,
-      "LLYVK": 111.295,
-      "GKOS": 268.18,
-      "ANET": 215.15,
-      "PTGX": 151.99,
-      "LLYVA": 109.79
+      "LLYVA": 109.79,
+      "ANET": 215.37,
+      "PANW": 461.345,
+      "PTGX": 152.145,
+      "LYV": 188.12,
+      "BTSG": 67.36,
+      "LLYVK": 111.39,
+      "GKOS": 268.23,
+      "BBIO": 92.795
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 90.37197890647785,
+    "MDD": 90.569812808431,
     "거래빈도": 6.875,
     "자본회전율": 4.0599680000000005
   }

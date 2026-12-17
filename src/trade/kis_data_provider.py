@@ -378,7 +378,15 @@ class KISDataProvider:
         rows = body.get("output") or body.get("output1") or body.get("output2") or []
         if not rows:
             result = {"roe": 0.0, "net_profit_rate": 0.0}
-            self._set_disk_cache(key, result)
+            # **조회에 실패했으면 캐시하지 않는다.** `_get`은 연결 실패·rt_cd
+            # 오류·차단기 열림에 전부 `{}`를 주는데, 그 `{}`를 TTL_FINANCIAL(7일)에
+            # 박으면 "연결이 끊겼다"가 "ROE가 0이다"로 번역돼 그대로 굳는다
+            # (2026-12-17 09:10, KIS egress가 60초 끊긴 한 런이 그 모양이었다).
+            # 응답이 왔는데 rows가 비는 것(신규상장 등)은 진짜 '데이터 없음'이라
+            # 캐시해도 된다 — 가르는 기준은 rows가 아니라 **응답이 왔는가**다.
+            # 같은 파일 get_daily_history가 이미 fetch_failed로 같은 구분을 한다.
+            if body:
+                self._set_disk_cache(key, result)
             return result
 
         row = rows[0] if isinstance(rows, list) else rows
@@ -423,7 +431,8 @@ class KISDataProvider:
             )
             rows = body.get("output") or body.get("output1") or []
             cached = self._ttm_from_quarters(rows if isinstance(rows, list) else [rows])
-            self._set_disk_cache(key, cached)
+            if body:        # 조회 실패를 캐시하지 않는다(get_finance_profit_ratio 주석)
+                self._set_disk_cache(key, cached)
 
         eps, bps = cached.get("eps_ttm", 0.0), cached.get("bps", 0.0)
         out = dict(cached)
@@ -505,7 +514,8 @@ class KISDataProvider:
                 if eps_prev > 0:
                     eps_cur = self._to_float(cur.get("eps", 0))
                     result["eps_growth_yoy"] = round((eps_cur - eps_prev) / eps_prev * 100, 2)
-        self._set_disk_cache(key, result)
+        if body:            # 조회 실패를 캐시하지 않는다(get_finance_profit_ratio 주석)
+            self._set_disk_cache(key, result)
         return result
 
     def get_daily_history(self, code: str, days: int = 250) -> list[dict]:
@@ -605,7 +615,8 @@ class KISDataProvider:
         rows = body.get("output") or body.get("output1") or body.get("output2") or []
         if not rows:
             result = {"debt_ratio": 999.0, "current_ratio": 0.0}
-            self._set_disk_cache(key, result)
+            if body:        # 조회 실패를 캐시하지 않는다(get_finance_profit_ratio 주석)
+                self._set_disk_cache(key, result)
             return result
 
         row = rows[0] if isinstance(rows, list) else rows
@@ -641,7 +652,8 @@ class KISDataProvider:
         rows = body.get("output") or body.get("output1") or body.get("output2") or []
         if not rows:
             result = {"invest_opinion": "", "target_price": 0, "opinion_divergence": 0.0}
-            self._set_disk_cache(key, result)
+            if body:        # 조회 실패를 캐시하지 않는다(get_finance_profit_ratio 주석)
+                self._set_disk_cache(key, result)
             return result
 
         row = rows[0] if isinstance(rows, list) else rows
@@ -678,7 +690,8 @@ class KISDataProvider:
         rows = body.get("output") or body.get("output1") or body.get("output2") or []
         if not rows:
             result = {"consensus_buy_count": 0, "consensus_avg_target": 0, "consensus_summary": ""}
-            self._set_disk_cache(key, result)
+            if body:        # 조회 실패를 캐시하지 않는다(get_finance_profit_ratio 주석)
+                self._set_disk_cache(key, result)
             return result
 
         if not isinstance(rows, list):
@@ -1052,7 +1065,11 @@ class KISDataProvider:
                 "debt_ratio": self._to_float(r.get("lblt_rate", 999)),
             })
 
-        self._set_disk_cache(key, result)
+        # 조회 실패를 캐시하지 않는다(get_finance_profit_ratio 주석). 여기가
+        # 2026-12-17에 실제로 터진 자리다 — 빈 목록이 박히면 심3 유니버스가
+        # '0종목'이 되고, 그건 '살 종목이 없다'와 구분되지 않는다.
+        if body:
+            self._set_disk_cache(key, result)
         # 방금 만든 result도 캐시가 참조하는 바로 그 리스트다 — 이 호출자에게도
         # 복사본을 줘야 뒤이어 도는 다른 심의 enrichment가 이 심의 사본을 오염시키지 않는다.
         return [dict(row) for row in result]

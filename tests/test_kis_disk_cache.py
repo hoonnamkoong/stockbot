@@ -138,3 +138,74 @@ def test_기본값은_예전처럼_파일에_쓴다(tmp_path):
          mock.patch.object(KISDataProvider, '_get', side_effect=_fake_profit_ratio_get):
         KISDataProvider().get_finance_profit_ratio('005930')
         assert (tmp_path / "kis_financial_cache.json").exists()
+
+
+# ── 조회 실패를 캐시하지 않는다 ───────────────────────────────────────
+#
+# 2026-12-17 09:10, KIS egress가 60초 끊겼다. `_get`은 연결 실패에 `{}`를
+# 주는데, 그 `{}`가 `rows=[]`가 되고 그대로 **7일짜리 캐시에 박혔다**.
+# 심3 유니버스는 0종목, 재무비율은 `roe: 0.0`으로 — 조회 실패가 "값이 그렇다"로
+# 번역되는 바로 그 모양이다. 이 레포가 금지하는 0 폴백이다.
+#
+# 가르는 기준은 **응답이 왔는가**다. `_get`은 성공에만 body를 주고, 연결 실패도
+# rt_cd 오류도 차단기도 전부 `{}`다. 응답이 왔는데 rows가 비는 것(신규상장 등)은
+# 진짜 '데이터 없음'이라 캐시해도 된다.
+
+def test_failed_fetch_is_not_cached(tmp_path):
+    """실패를 캐시하면 다음 런이 재조회조차 하지 않는다 — 최대 7일."""
+    with _redirect_cache_file(tmp_path), \
+         mock.patch.object(KISDataProvider, '_get', return_value={}) as get_mock:
+        KISDataProvider().get_finance_profit_ratio('005930')
+        assert get_mock.call_count == 1
+
+        KISDataProvider._disk_cache.clear()
+        KISDataProvider._disk_cache_loaded = False
+        KISDataProvider().get_finance_profit_ratio('005930')
+        # 다시 물어봐야 한다
+        assert get_mock.call_count == 2
+
+
+def test_empty_rows_with_a_real_response_is_still_cached(tmp_path):
+    """응답이 온 '데이터 없음'은 사실이다 — 이건 캐시해서 콜을 아낀다."""
+    with _redirect_cache_file(tmp_path), \
+         mock.patch.object(KISDataProvider, '_get',
+                           return_value={"rt_cd": "0", "output": []}) as get_mock:
+        KISDataProvider().get_finance_profit_ratio('005930')
+        KISDataProvider._disk_cache.clear()
+        KISDataProvider._disk_cache_loaded = False
+        KISDataProvider().get_finance_profit_ratio('005930')
+        assert get_mock.call_count == 1
+
+
+def test_failed_universe_fetch_is_not_cached(tmp_path):
+    """2026-12-17에 실제로 터진 자리 — 심3 유니버스가 빈 목록으로 박혔다."""
+    with _redirect_cache_file(tmp_path), \
+         mock.patch.object(KISDataProvider, '_get', return_value={}) as get_mock:
+        assert KISDataProvider().get_finance_ratio_rank() == []
+        KISDataProvider._disk_cache.clear()
+        KISDataProvider._disk_cache_loaded = False
+        KISDataProvider().get_finance_ratio_rank()
+        assert get_mock.call_count == 2
+
+
+def test_failed_stability_opinion_and_consensus_are_not_cached(tmp_path):
+    """같은 부류를 한 번에 본다 — 하나만 고치고 나머지를 두면 다음에 또 터진다."""
+    calls = {}
+    for name, getter in (
+        ('stability', lambda p: p.get_finance_stability_ratio('005930')),
+        ('opinion', lambda p: p.get_invest_opinion('005930')),
+        ('opbysec', lambda p: p.get_invest_opbysec('005930')),
+        ('ttm', lambda p: p.get_ttm_valuation('005930', 70000)),
+        ('earnings', lambda p: p.get_earnings_growth('005930')),
+    ):
+        KISDataProvider._disk_cache.clear()
+        KISDataProvider._disk_cache_loaded = False
+        with _redirect_cache_file(tmp_path / name), \
+             mock.patch.object(KISDataProvider, '_get', return_value={}) as get_mock:
+            getter(KISDataProvider())
+            KISDataProvider._disk_cache.clear()
+            KISDataProvider._disk_cache_loaded = False
+            getter(KISDataProvider())
+            calls[name] = get_mock.call_count
+    assert calls == {'stability': 2, 'opinion': 2, 'opbysec': 2,
+                     'ttm': 2, 'earnings': 2}, calls

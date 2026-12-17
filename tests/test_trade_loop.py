@@ -980,3 +980,71 @@ def test_요청_합계가_유일_종목_수와_구분된다():
     from src.pipeline.workers.trade_engine import TradeEngineWorker as W
     line = W._universe_sizes_line([_sim('X'), _sim('Y')], [[{}] * 30, [{}] * 30])
     assert '요청 60건' in line
+
+
+# ── 준비상태 점검: 한 런의 blip으로 사람을 깨우지 않는다 ──────────────
+#
+# 2026-12-17 09:10, KIS egress가 60초 끊긴 한 런 때문에 "실전 매매 준비 실패"가
+# 나갔다. 앞의 5런도 뒤의 모든 런도 정상이었고 매매는 계속 흐르고 있었다.
+# 거짓 알림은 진짜 알림을 가린다.
+
+def _readiness_ctx():
+    return _Ctx(now=datetime(2026, 12, 17, 9, 5, 0))
+
+
+def _failing_checks():
+    return {
+        'KIS 토큰': (True, '유효'),
+        '계좌 조회': (False, '밸런스 조회 예외: timed out'),
+        '실전 심 유니버스': (False, '0종목'),
+    }
+
+
+def test_single_failed_cycle_is_logged_but_not_alerted():
+    ctx = _readiness_ctx()
+    with mock.patch('src.pipeline.readiness.collect', return_value=_failing_checks()), \
+         mock.patch.object(trade_loop.alerts, 'bump_outage_streak', return_value=1) as bump, \
+         mock.patch.object(trade_loop.alerts, 'send_alert_once') as send:
+        trade_loop._check_readiness(ctx)
+
+    send.assert_not_called()
+    bump.assert_called_once()
+    assert bump.call_args.args[0] == 'trade_readiness'
+    assert bump.call_args.args[1] is True          # 실패 = 결손 1런
+    # 억제했다는 사실이 로그에 남아야 한다 — 스킵과 미발화가 같은 모양이면 안 된다
+    assert any('준비상태' in m and '연속 1런' in m for m in ctx.logs), ctx.logs
+
+
+def test_second_consecutive_failure_alerts():
+    ctx = _readiness_ctx()
+    with mock.patch('src.pipeline.readiness.collect', return_value=_failing_checks()), \
+         mock.patch.object(trade_loop.alerts, 'bump_outage_streak', return_value=2), \
+         mock.patch.object(trade_loop.alerts, 'send_alert_once') as send:
+        trade_loop._check_readiness(ctx)
+
+    send.assert_called_once()
+    assert send.call_args.args[0] == 'trade_readiness'
+    assert '연속 2런' in send.call_args.args[1]
+
+
+def test_healthy_cycle_resets_the_streak_and_stays_silent():
+    ctx = _readiness_ctx()
+    green = {'KIS 토큰': (True, '유효'), '계좌 조회': (True, '예수금 1원'),
+             '실전 심 유니버스': (True, '30종목')}
+    with mock.patch('src.pipeline.readiness.collect', return_value=green), \
+         mock.patch.object(trade_loop.alerts, 'bump_outage_streak', return_value=0) as bump, \
+         mock.patch.object(trade_loop.alerts, 'send_alert_once') as send:
+        trade_loop._check_readiness(ctx)
+
+    send.assert_not_called()
+    assert bump.call_args.args[1] is False         # 정상 런은 카운터를 0으로 되돌린다
+
+
+def test_outside_the_window_nothing_is_measured():
+    """창 밖에서는 조회조차 하지 않는다 — KIS 유량을 쓰는 점검이다."""
+    ctx = _Ctx(now=datetime(2026, 12, 17, 13, 0, 0))
+    with mock.patch('src.pipeline.readiness.collect') as collect, \
+         mock.patch.object(trade_loop.alerts, 'bump_outage_streak') as bump:
+        trade_loop._check_readiness(ctx)
+    collect.assert_not_called()
+    bump.assert_not_called()

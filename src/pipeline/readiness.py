@@ -24,6 +24,23 @@
 """
 
 
+import html
+
+
+def _detail(text) -> str:
+    """상세 문자열을 텔레그램 HTML에 실을 수 있게 만든다.
+
+    상세는 **예외 문자열이 그대로 들어오는 자리**다. 2026-12-17 09:11에는
+    `<HTTPSConnection(host=...)>`가 실려 발송이 HTTP 400으로 떨어졌고, 서식을
+    뺀 재시도가 대신 나가 사람이 `<b>` 태그를 눈으로 봤다.
+
+    **머리글이 아니라 상세만 바꾼다.** 이 모듈과 다른 알림 호출자들이 `<b>`를
+    일부러 싣고 있어서, 발송 직전에 통째로 이스케이프하면 모든 알림의 서식이
+    같이 깨진다. 경계는 "남이 준 문자열"과 "우리가 쓴 문구" 사이에 있다.
+    """
+    return html.escape(str(text), quote=False)
+
+
 def evaluate(checks: dict) -> tuple:
     """(준비됨, 요약문). checks는 이름 → (통과여부, 상세) 이다.
 
@@ -42,8 +59,37 @@ def evaluate(checks: dict) -> tuple:
              '주문을 낼 수 없는 상태입니다. 오늘 매매가 0건이면 전략이 아니라 배선 문제입니다.', '']
     for name, (ok, detail) in checks.items():
         mark = '✅' if ok is True else ('❓' if ok is None else '❌')
-        lines.append(f'  {mark} {name}: {detail}')
+        lines.append(f'  {mark} {name}: {_detail(detail)}')
     return False, '\n'.join(lines)
+
+
+# 준비상태 실패가 이만큼 **연속**돼야 사람에게 올린다. 점검 창(09:00~09:10)에는
+# 런이 2분 간격으로 5~6번 들어오므로, 2런이면 약 2분이고 지속 장애는 반드시 걸린다.
+#
+# 1런으로 재면 안 되는 이유는 실측에 있다. 2026-12-17 09:10, KIS egress가 약 60초
+# 끊겼다(09:10:53~09:11:57). 그 런만 잔고가 connect timeout을 냈고, 연결 차단기가
+# 열려 뒤따르는 KIS 랭킹 호출이 전부 빈 응답이 되면서 유니버스를 KIS에서 받는 심
+# 5개가 동시에 0종목이 됐다. 점검은 매매 루프 **뒤**에 돌기 때문에 정확히 그
+# 상태를 쟀고, 앞 5런과 뒤 모든 런은 정상이었다. 매매도 멈추지 않았다.
+#
+# 같은 교훈이 이미 `data_fetcher.OUTAGE_ALERT_RUNS`에 적혀 있다(2026-08-13, 역시
+# 한 런짜리 KIS 연결 사고). 잦은 쪽이 드문 쪽을 묻어버리면 알림은 없는 것과 같다.
+READINESS_ALERT_RUNS = 2
+
+
+def alert_text(ok: bool, msg: str, streak: int) -> str | None:
+    """사람에게 보낼 문구. 아직 올릴 때가 아니면 `None`.
+
+    `data_fetcher.outage_alert`와 같은 모양이다 — 판정은 순수 함수에 두고,
+    호출자가 카운터(`alerts.bump_outage_streak`)와 발송만 맡는다.
+
+    **통과했으면 카운터와 무관하게 `None`이다.** 카운터가 db-data 왕복에서
+    밀릴 수 있는데, 거기서 '없는 장애'를 알리는 방향으로 틀리면 이 문턱이
+    막으려던 것을 이 문턱이 만든다.
+    """
+    if ok or streak < READINESS_ALERT_RUNS:
+        return None
+    return f'{msg}\n\n(연속 {streak}런 — 한 사이클짜리 네트워크 blip이 아닙니다.)'
 
 
 def collect(log=print, budget_sec: float = 20.0) -> dict:

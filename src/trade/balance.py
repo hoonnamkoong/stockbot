@@ -4,6 +4,7 @@ import os
 import sys
 import time
 import traceback
+from src.config_validator import mask_account
 from src.trade.auth import get_access_token, load_env
 
 # [Rule 4.3] KIS API를 통한 계좌 잔고 및 보유 종목 조회를 담당하는 모듈입니다.
@@ -58,7 +59,9 @@ def get_balance():
     # 계좌번호 분석 (8자리 계좌번호 + 2자리 상품코드)
     clean_acc = account_no_full.replace('-', '').replace(' ', '')
     if len(clean_acc) < 10:
-        return {"error": f"유효하지 않은 계좌번호 형식: {account_no_full}", "holdings": []}
+        # 값을 되돌려주지 않는다 — 이 문자열은 텔레그램으로도 나가고, 거기엔
+        # GitHub의 시크릿 마스킹이 없다. 길이만으로 "무엇이 잘못됐나"는 충분하다.
+        return {"error": f"유효하지 않은 계좌번호 형식: {len(clean_acc)}자리", "holdings": []}
         
     cano = clean_acc[:8]
     acnt_prdt_cd = clean_acc[8:10]
@@ -154,7 +157,11 @@ def get_balance():
                 time.sleep(1)
                 continue
             # Rule 4.2: 예외 트래킹을 위한 상세 정보 제공
-            return {"error": f"밸런스 조회 예외: {str(e)}", "holdings": []}
+            # 예외 문자열은 요청 URL을 통째로 싣는다 — 그 URL에 CANO(계좌번호
+            # 앞 8자리)가 들어 있다. 2026-12-17 09:10에 이 줄이 공개 레포의
+            # Actions 로그와 텔레그램에 계좌번호를 남겼다. 시크릿 마스킹은
+            # 10자리 전체만 가려서 8자리를 통과시킨다(mask_account 주석 참고).
+            return {"error": f"밸런스 조회 예외: {mask_account(str(e))}", "holdings": []}
 
 if __name__ == "__main__":
     # 독립 실행 시 결과 확인

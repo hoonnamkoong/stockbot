@@ -12,6 +12,7 @@ import os
 import requests
 from datetime import datetime, timedelta
 
+from src.config_validator import mask_account
 from src.trade.auth import get_access_token, get_base_url
 from src.core import clock
 
@@ -35,7 +36,10 @@ def _fail(odno: str, from_date: str, to_date: str, reason: str) -> None:
     돈이 걸린 경로에서 실패 사유가 안 남으면 다음에도 추측만 하게 된다.
     """
     where = f"odno={odno or '(없음)'} {from_date or '?'}~{to_date or '?'}"
-    print(f"[Executions] ❌ 체결조회 실패 — {where}: {reason}")
+    # 호출자 중 하나가 `repr(e)`를 넘기고, 그 예외는 요청 URL(= CANO 포함)을
+    # 싣는다. 지점마다 가리지 않고 **여기 한 곳에서** 가린다 — 사유 문자열이
+    # 공개 로그로 나가는 출구가 이 print 하나뿐이다.
+    print(f"[Executions] ❌ 체결조회 실패 — {where}: {mask_account(reason)}")
 
 
 def _request_executions(from_date: str | None = None, to_date: str | None = None,

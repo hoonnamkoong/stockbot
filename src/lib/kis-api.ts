@@ -301,7 +301,9 @@ export async function getRealPortfolio(): Promise<any> {
         const tr_id = config.IS_VIRTUAL ? 'VTTC8434R' : 'TTTC8434R';
         // [Cache Busting] Vercel 캐시 및 세션 꼬임 방지를 위한 고유 ID 생성
         const burstId = Date.now();
-        console.log(`[KIS-API] [${tr_id}] Fetching balance for ${CANO}-${ACNT_PRDT_CD} [Buster: ${burstId}]...`);
+        // 계좌번호는 찍지 않는다. 계좌는 하나뿐이라 진단에 보태는 게 없고,
+        // 로그는 남는다(위 Config Status 줄이 이미 존재 여부만 찍는 방식이다).
+        console.log(`[KIS-API] [${tr_id}] Fetching balance [Buster: ${burstId}]...`);
 
         const fetchBalance = async (fk = '', nk = '') => {
             return await axios.get(`${config.BASE_URL}/uapi/domestic-stock/v1/trading/inquire-balance?t=${burstId}`, {

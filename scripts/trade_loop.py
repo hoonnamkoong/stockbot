@@ -361,9 +361,11 @@ def _check_readiness(ctx) -> None:
     못하면 0건은 사고다. 2026-09-01에는 이 구분이 없어서 로그를 뒤지고 코드를
     읽어야 했다.
 
-    창은 09:00~09:10. 그 안에 2분 간격으로 다섯 번 들어오지만 알림은
-    `send_alert_once` 쿨다운이 하루 한 통으로 억제한다. 로그에는 매번 남긴다 —
-    스킵과 미발화가 같은 모양이면 안 된다.
+    창은 09:00~09:10. 그 안에 2분 간격으로 다섯 번 들어오고, 억제는 두 겹이다.
+      - **연속 실패 문턱**(readiness.READINESS_ALERT_RUNS) — 한 사이클짜리
+        네트워크 blip으로는 사람을 깨우지 않는다. 2026-12-17 09:10이 그랬다.
+      - `send_alert_once` 쿨다운 — 지속 장애를 하루 한 통으로 줄인다.
+    로그에는 매번 남긴다 — 스킵과 미발화가 같은 모양이면 안 된다.
     """
     hhmm = ctx.now_kst.strftime('%H:%M')
     if not ('09:00' <= hhmm <= '09:10'):
@@ -371,10 +373,20 @@ def _check_readiness(ctx) -> None:
     try:
         from src.pipeline import readiness
         ok, msg = readiness.evaluate(readiness.collect(ctx.log))
-        ctx.log(f'[준비상태] {"OK" if ok else "실패"} — {msg.splitlines()[0]}')
-        if not ok:
-            alerts.send_alert_once('trade_readiness', msg, now=ctx.now_kst,
+        # 카운터는 판정과 같은 자리에서 센다 — 정상 런은 0으로 되돌려야
+        # 한 런짜리 blip이 며칠 뒤의 blip과 이어 붙지 않는다.
+        streak = alerts.bump_outage_streak('trade_readiness', not ok, log=ctx.log)
+        ctx.log(f'[준비상태] {"OK" if ok else f"실패(연속 {streak}런)"}'
+                f' — {msg.splitlines()[0]}')
+        text = readiness.alert_text(ok, msg, streak)
+        if text:
+            alerts.send_alert_once('trade_readiness', text, now=ctx.now_kst,
                                    cooldown_min=360, log=ctx.log)
+        elif not ok:
+            # 억제했다는 사실 자체를 남긴다. 안 보낸 것과 안 돈 것이 같은
+            # 모양이면, 문턱이 일하는지 아무도 확인할 수 없다.
+            ctx.log(f'[준비상태] 알림 억제 — 연속 {streak}런'
+                    f'(문턱 {readiness.READINESS_ALERT_RUNS}런)')
     except Exception as e:
         ctx.log(f'[준비상태] 점검 실패(무시하고 계속): {type(e).__name__}: {e}')
 

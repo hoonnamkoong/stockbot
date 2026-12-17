@@ -16,7 +16,7 @@
       "quantity": 5,
       "avg_price": 748.19,
       "entry_date": "2026-12-10",
-      "peak_price": 831.84,
+      "peak_price": 833.52,
       "is_scaled_out": false
     },
     "AMD": {
@@ -24,7 +24,7 @@
       "quantity": 8,
       "avg_price": 435.535,
       "entry_date": "2026-12-10",
-      "peak_price": 493.96,
+      "peak_price": 494.5,
       "is_scaled_out": false
     },
     "AAPL": {
@@ -44,7 +44,7 @@
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20645.549999999996,
+  "peak_nav": 20651.869999999995,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -57,8 +57,8 @@
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 20645.549999999996,
-    "profit_rate": 3.2277499999999777,
+    "total_asset": 20651.869999999995,
+    "profit_rate": 3.259349999999977,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
@@ -67,26 +67,26 @@
     "frequency": 0.625,
     "total_fees": 18.05191,
     "current_prices": {
-      "PANW": 457.22,
-      "MRVL": 172.855,
-      "INTC": 57.62,
-      "PLTR": 190.92,
-      "GOOG": 274.87,
-      "DELL": 350.33,
-      "AMD": 493.96,
-      "NVDA": 135.44,
-      "ORCL": 119.18,
-      "TSM": 353.68,
-      "MU": 831.8,
-      "TSLA": 376.39,
-      "GOOGL": 278.88,
-      "META": 703.92,
-      "AAPL": 327.95,
-      "SNDK": 96.07,
-      "MSFT": 439.37,
-      "LLY": 1316.82,
-      "AVGO": 381.14,
-      "AMZN": 258.275
+      "LLY": 1316.7,
+      "NVDA": 135.36,
+      "TSM": 353.575,
+      "AMD": 494.5,
+      "AAPL": 327.45,
+      "SNDK": 95.775,
+      "GOOG": 274.72,
+      "PLTR": 190.83,
+      "ORCL": 119.235,
+      "MSFT": 439.45,
+      "DELL": 350.02,
+      "TSLA": 376.55,
+      "GOOGL": 278.665,
+      "PANW": 458.31,
+      "MRVL": 172.5,
+      "AVGO": 381.17,
+      "MU": 833.52,
+      "INTC": 57.84,
+      "AMZN": 258.13,
+      "META": 702.49
     }
   },
   "normalized_stats": {

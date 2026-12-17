@@ -243,6 +243,26 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
         run: python scripts/token_manager.py
 
+      # GitHub은 시크릿과 **정확히 일치하는** 문자열만 가린다. KIS_ACCOUNT_NO는
+      # 10자리 전체(CANO 8자리 + 상품코드 2자리)인데, 조회 URL에 실리는 건 앞
+      # 8자리뿐이라 마스크를 그대로 통과한다 — 2026-12-17 09:10에 연결 실패
+      # 예외가 이 공개 로그에 계좌번호를 남겼다. 앞 8자리를 따로 등록해 둔다.
+      #
+      # 코드 쪽(src/config_validator.mask_account)과 **이중**이다. 코드 층은
+      # 텔레그램까지 덮고 이 층은 내가 못 찾은 로그 경로까지 덮는다.
+      - name: Mask account number in logs
+        env:
+          KIS_ACCOUNT_NO: ${{ secrets.KIS_ACCOUNT_NO }}
+        run: |
+          acc="${KIS_ACCOUNT_NO//[^0-9]/}"
+          # `[ cond ] && X` 형태는 조건이 거짓일 때 `bash -e`에서 스텝을 죽인다.
+          if [ ${#acc} -ge 8 ]; then
+            echo "::add-mask::${acc:0:8}"
+            echo "[Mask] CANO(앞 8자리) 마스크 등록"
+          else
+            echo "[Mask] 계좌번호가 8자리 미만 — 등록 생략"
+          fi
+
       - name: Run trade loop
         if: steps.route.outputs.kr == 'true'
         env:

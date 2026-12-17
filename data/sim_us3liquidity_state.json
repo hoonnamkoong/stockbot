@@ -8,7 +8,7 @@
       "quantity": 28,
       "avg_price": 131.49,
       "entry_date": "2026-12-10",
-      "peak_price": 135.875,
+      "peak_price": 136.23,
       "is_scaled_out": false
     },
     "MU": {
@@ -16,7 +16,7 @@
       "quantity": 5,
       "avg_price": 748.19,
       "entry_date": "2026-12-10",
-      "peak_price": 837.104,
+      "peak_price": 839.365,
       "is_scaled_out": false
     },
     "AMD": {
@@ -24,7 +24,7 @@
       "quantity": 8,
       "avg_price": 435.535,
       "entry_date": "2026-12-10",
-      "peak_price": 495.45,
+      "peak_price": 495.815,
       "is_scaled_out": false
     },
     "AAPL": {
@@ -44,7 +44,7 @@
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20723.789999999997,
+  "peak_nav": 20741.474999999995,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -57,8 +57,8 @@
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 20723.789999999997,
-    "profit_rate": 3.618949999999986,
+    "total_asset": 20741.474999999995,
+    "profit_rate": 3.7073749999999746,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
@@ -67,26 +67,26 @@
     "frequency": 0.625,
     "total_fees": 18.05191,
     "current_prices": {
-      "INTC": 57.617,
-      "GOOGL": 279.0,
-      "AAPL": 328.82,
-      "AMZN": 258.805,
-      "SNDK": 96.065,
-      "MRVL": 172.73,
-      "GOOG": 274.99,
-      "AMD": 495.435,
-      "META": 705.386,
-      "ORCL": 119.795,
-      "NVDA": 135.875,
-      "PANW": 460.5,
-      "MSFT": 441.815,
-      "PLTR": 191.555,
-      "LLY": 1322.165,
-      "DELL": 350.635,
-      "AVGO": 379.97,
-      "TSLA": 378.19,
-      "TSM": 353.27,
-      "MU": 837.0
+      "DELL": 350.7,
+      "GOOG": 274.94,
+      "AVGO": 380.69,
+      "NVDA": 136.23,
+      "MRVL": 172.905,
+      "AMD": 495.815,
+      "LLY": 1322.4,
+      "PLTR": 191.755,
+      "GOOGL": 278.93,
+      "SNDK": 96.453,
+      "AMZN": 258.761,
+      "AAPL": 328.4,
+      "MU": 839.365,
+      "META": 705.18,
+      "INTC": 57.785,
+      "ORCL": 119.865,
+      "TSLA": 377.68,
+      "PANW": 460.72,
+      "TSM": 353.761,
+      "MSFT": 441.45
     }
   },
   "normalized_stats": {

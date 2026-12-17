@@ -8,7 +8,7 @@
       "quantity": 28,
       "avg_price": 131.49,
       "entry_date": "2026-12-10",
-      "peak_price": 132.32,
+      "peak_price": 132.553,
       "is_scaled_out": false
     },
     "MU": {
@@ -16,7 +16,7 @@
       "quantity": 5,
       "avg_price": 748.19,
       "entry_date": "2026-12-10",
-      "peak_price": 809.83,
+      "peak_price": 825.93,
       "is_scaled_out": false
     },
     "AMD": {
@@ -24,7 +24,7 @@
       "quantity": 8,
       "avg_price": 435.535,
       "entry_date": "2026-12-10",
-      "peak_price": 459.76,
+      "peak_price": 476.49,
       "is_scaled_out": false
     },
     "AAPL": {
@@ -44,7 +44,7 @@
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20261.35,
+  "peak_nav": 20329.787999999997,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -52,47 +52,47 @@
   "daily_trades": [],
   "cooldown_codes": {},
   "rebalance": {
-    "elapsed": 4,
-    "last_seen": "20261216"
+    "elapsed": 5,
+    "last_seen": "20261217"
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 19703.259999999995,
-    "profit_rate": -1.4837000000000262,
+    "total_asset": 20329.787999999997,
+    "profit_rate": 1.648939999999984,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
-    "mdd": 2.7544561443339353,
+    "mdd": 0.0,
     "turnover": 0.9025955,
     "frequency": 0.7142857142857143,
     "total_fees": 18.05191,
     "current_prices": {
-      "LLY": 1326.318,
-      "NVDA": 123.365,
-      "PANW": 455.825,
-      "AMD": 455.07,
-      "AMZN": 250.33,
-      "MSFT": 422.73,
-      "DELL": 322.99,
-      "GOOG": 261.985,
-      "PLTR": 183.04,
-      "ORCL": 112.63,
-      "INTC": 53.63,
-      "META": 678.8,
-      "AVGO": 361.0,
-      "MU": 802.11,
-      "TSM": 333.24,
-      "AAPL": 326.8,
-      "MRVL": 159.44,
-      "SNDK": 92.045,
-      "TSLA": 364.32,
-      "GOOGL": 265.99
+      "NVDA": 132.553,
+      "GOOG": 268.28,
+      "DELL": 345.534,
+      "PANW": 457.36,
+      "AVGO": 369.71,
+      "AMZN": 254.105,
+      "META": 690.09,
+      "AAPL": 325.33,
+      "SNDK": 97.21,
+      "TSLA": 372.421,
+      "MRVL": 166.28,
+      "MU": 825.93,
+      "PLTR": 188.27,
+      "GOOGL": 272.21,
+      "LLY": 1319.35,
+      "AMD": 476.49,
+      "MSFT": 434.418,
+      "ORCL": 117.25,
+      "INTC": 55.75,
+      "TSM": 348.07
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
-    "MDD": 91.7366315669982,
+    "MDD": 100.0,
     "거래빈도": 3.5714285714285716,
     "자본회전율": 1.805191
   }

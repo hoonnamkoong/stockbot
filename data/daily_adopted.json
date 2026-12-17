@@ -5,12 +5,12 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "국내 정치 상황과 연계된 반도체 산업 전반에 대한 부정적 전망.",
-        "sentiment": "-3",
+        "posts_summary": "반도체 시장의 글로벌 경쟁 속에서 주가 부진에 대한 불만과 정부 정책 비판.",
+        "sentiment": "-2",
         "keywords": [
           "반도체",
-          "정치",
-          "외인"
+          "외인 매수",
+          "전강후약"
         ]
       }
     },
@@ -18,12 +18,12 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈와 맞물린 삼성가 증여세 관련 논란.",
-        "sentiment": "-4",
+        "posts_summary": "증여세 및 상속세 이슈와 정치적 상황이 주가 상승을 저해한다는 주장.",
+        "sentiment": "-3",
         "keywords": [
           "증여세",
-          "정치",
-          "외인"
+          "상속세",
+          "공매도"
         ]
       }
     },
@@ -44,12 +44,12 @@
       "name": "대한광통신",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 광통신주 강세와 대비되는 국내 종목의 부진.",
-        "sentiment": "-5",
+        "posts_summary": "미국 광통신주 급등에도 불구하고 국내 주가 부진 및 공매도 세력에 대한 불만.",
+        "sentiment": "-3",
         "keywords": [
           "광통신",
-          "미장",
-          "거래량"
+          "공매도",
+          "단타"
         ]
       }
     },
@@ -70,12 +70,11 @@
       "name": "KBI동양철관",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "알래스카 천연가스 사업 참여 기대감 및 프로그램 매매 영향.",
-        "sentiment": "2",
+        "posts_summary": "알래스카 천연가스 사업 참여 가능성에 대한 기대감과 무차입 공매에 대한 경계.",
+        "sentiment": "1",
         "keywords": [
-          "천연가스",
-          "호가창",
-          "프로그램"
+          "무차입 공매",
+          "천연가스 사업"
         ]
       }
     },
@@ -96,12 +95,12 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "AI 데이터센터 클라우딩 관련 기대감 및 5일선 지지 기반.",
-        "sentiment": "3",
+        "posts_summary": "AI 데이터센터 클라우딩 관련주로서 강한 상승 추세와 10만원 돌파 기대감.",
+        "sentiment": "2",
         "keywords": [
-          "AI",
-          "데이터센터",
-          "클라우딩"
+          "AI 데이터센터",
+          "클라우딩",
+          "삼각수렴"
         ]
       }
     },
@@ -122,12 +121,12 @@
       "name": "CJ CGV",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "CJ포디플렉스 투자 유치에 따른 CJ CGV 핵심 수혜 전망.",
-        "sentiment": "5",
+        "posts_summary": "CJ포디플렉스 투자 유치에 따른 CJ CGV의 수혜 전망과 공매도 세력에 대한 분석.",
+        "sentiment": "4",
         "keywords": [
-          "투자유치",
           "CJ포디플렉스",
-          "수혜"
+          "투자 유치",
+          "공매도"
         ]
       }
     },
@@ -135,12 +134,12 @@
       "name": "휴림로봇",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "이송로봇 및 직각좌표 로봇 설계·제조. 삼성전기 관련주로 언급. 연말 1만원 돌파 및 2차 파동 기대.",
-        "sentiment": "7",
+        "posts_summary": "이송로봇 및 직각좌표 로봇 사업 기반으로 한 주가 상승 기대감과 2차 파동 전망.",
+        "sentiment": "3",
         "keywords": [
-          "로봇",
           "이송로봇",
-          "삼성전기"
+          "직각좌표 로봇",
+          "공매도 금지"
         ]
       }
     },
@@ -174,12 +173,12 @@
       "name": "하나에어로",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 방산 기업 참여 뉴스 기반 차세대 제트기 생산 관련 기대감.",
-        "sentiment": "6",
+        "posts_summary": "미국 방산 기업 참여 뉴스에 따른 급등 기대감과 기술력에 대한 긍정적 평가.",
+        "sentiment": "5",
         "keywords": [
-          "방산",
-          "제트기",
-          "기술력"
+          "제너럴다이내믹스",
+          "기술력",
+          "방산"
         ]
       }
     },
@@ -200,12 +199,12 @@
       "name": "윈스테크넷",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "앤트로픽 CVP 심사 통과 및 AI 보안 활용 권한 확보 소식.",
-        "sentiment": "3",
+        "posts_summary": "앤트로픽 CVP 심사 통과 및 AI 보안 활용 권한 확보로 인한 가파른 상승 추세와 10만원 이상 목표.",
+        "sentiment": "7",
         "keywords": [
           "앤트로픽",
-          "AI",
-          "보안"
+          "AI 보안",
+          "레드팀"
         ]
       }
     }

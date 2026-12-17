@@ -8,7 +8,7 @@
       "quantity": 28,
       "avg_price": 131.49,
       "entry_date": "2026-12-10",
-      "peak_price": 138.335,
+      "peak_price": 138.34,
       "is_scaled_out": false
     },
     "MU": {
@@ -24,7 +24,7 @@
       "quantity": 8,
       "avg_price": 435.535,
       "entry_date": "2026-12-10",
-      "peak_price": 503.835,
+      "peak_price": 504.3,
       "is_scaled_out": false
     },
     "AAPL": {
@@ -44,7 +44,7 @@
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20898.484999999997,
+  "peak_nav": 20899.289999999997,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -57,42 +57,42 @@
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 20889.92,
-    "profit_rate": 4.449599999999991,
+    "total_asset": 20899.289999999997,
+    "profit_rate": 4.496449999999986,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
-    "mdd": 0.040983832081601564,
+    "mdd": 0.0,
     "turnover": 0.9025955,
     "frequency": 0.625,
     "total_fees": 18.05191,
     "current_prices": {
-      "INTC": 58.138,
-      "GOOGL": 280.22,
-      "PANW": 465.229,
-      "MRVL": 175.344,
-      "LLY": 1325.79,
-      "TSLA": 376.39,
-      "SNDK": 96.775,
-      "AAPL": 328.66,
-      "PLTR": 195.424,
-      "NVDA": 138.18,
-      "DELL": 349.95,
-      "GOOG": 275.87,
-      "MSFT": 440.345,
-      "AMD": 503.835,
-      "META": 702.99,
-      "TSM": 356.23,
-      "ORCL": 120.43,
-      "MU": 846.55,
-      "AVGO": 386.35,
-      "AMZN": 259.02
+      "DELL": 349.935,
+      "INTC": 58.175,
+      "AMZN": 259.375,
+      "MU": 845.96,
+      "AAPL": 328.9,
+      "NVDA": 138.34,
+      "TSM": 356.495,
+      "MRVL": 175.47,
+      "LLY": 1326.745,
+      "PANW": 465.305,
+      "TSLA": 376.6,
+      "MSFT": 440.56,
+      "SNDK": 96.837,
+      "AMD": 504.3,
+      "ORCL": 120.53,
+      "GOOGL": 280.46,
+      "PLTR": 195.52,
+      "AVGO": 385.95,
+      "META": 702.615,
+      "GOOG": 276.15
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
-    "MDD": 99.87704850375519,
+    "MDD": 100.0,
     "거래빈도": 3.125,
     "자본회전율": 1.805191
   }

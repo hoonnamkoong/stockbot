@@ -5,12 +5,12 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 리스크 및 민주당의 증시 무관심 언급. 마이크론 하락 및 아시아 증시 약세 영향.",
-        "sentiment": "-7",
+        "posts_summary": "정치적 요인으로 인한 증시 하락 및 부정적 전망. 공매도 규제 관련 언급.",
+        "sentiment": "-6",
         "keywords": [
           "정치리스크",
-          "증시",
-          "민주당"
+          "하락",
+          "공매도"
         ]
       }
     },
@@ -18,12 +18,12 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치 관련 부정적 언급이 주를 이루며, 주주환원 발표 전까지 큰 상승 기대는 낮음.",
-        "sentiment": "-8",
+        "posts_summary": "정치적 이슈에 대한 부정적 언급이 지배적. 주가 하락에 대한 불만 표출.",
+        "sentiment": "-7",
         "keywords": [
-          "정치리스크",
-          "주주환원",
-          "하야"
+          "정치",
+          "하락",
+          "배상"
         ]
       }
     },
@@ -44,12 +44,12 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "내년 큰 장 기대감 및 ETF 수급 영향으로 10만원 돌파 예상. 단, 매물 소화 과정 필요.",
-        "sentiment": "6",
+        "posts_summary": "클라우드 및 AI 테마 상승 기대감. ETF 수급 및 전고점 돌파 전망.",
+        "sentiment": "5",
         "keywords": [
-          "ETF",
-          "수급",
-          "전고점"
+          "클라우드",
+          "AI",
+          "ETF"
         ]
       }
     },
@@ -83,12 +83,12 @@
       "name": "다우데이타",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 보안 호재와 주가 누르기 방지법 통과로 PBR 0.8 기준 3만8천원~3만9천원 기대. 안랩 대비 저평가.",
+        "posts_summary": "AI 보안 및 양자 보안 기술 부각. PBR 기반 목표가 제시 및 안랩과 비교 우위.",
         "sentiment": "7",
         "keywords": [
-          "AI 보안",
-          "PBR",
-          "양자보안"
+          "AI보안",
+          "양자보안",
+          "PBR"
         ]
       }
     },
@@ -96,11 +96,11 @@
       "name": "윈스테크넷",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "앤트로픽 협업 대상 확정 및 사이버보안 검증 프로그램 인정, 목표가 상향 기대.",
-        "sentiment": "9",
+        "posts_summary": "엔트로픽 협업 대상 확정 및 기술력 인정. 목표가 상향 및 주포 개입 가능성.",
+        "sentiment": "6",
         "keywords": [
-          "앤트로픽",
-          "사이버보안",
+          "엔트로픽",
+          "보안",
           "협업"
         ]
       }
@@ -135,11 +135,11 @@
       "name": "KBI동양철관",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "알래스카 LNG 관련 호재 및 한미 정상회담 기대감. 그러나 종가는 음봉 마감.",
-        "sentiment": "7",
+        "posts_summary": "미국 정상회담 관련 기대감 속 LNG 대장주 부각. 매물대 소화 필요.",
+        "sentiment": "4",
         "keywords": [
-          "LNG",
           "정상회담",
+          "LNG",
           "대장주"
         ]
       }

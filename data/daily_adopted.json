@@ -5,12 +5,12 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 요인으로 인한 증시 하락 및 부정적 전망. 공매도 규제 관련 언급.",
-        "sentiment": "-6",
+        "posts_summary": "정치적 리스크 및 공매도 문제로 인한 주가 하락에 대한 부정적 전망. 시장 불신 팽배.",
+        "sentiment": "-7",
         "keywords": [
-          "정치리스크",
-          "하락",
-          "공매도"
+          "정치 리스크",
+          "공매도",
+          "주가 하락"
         ]
       }
     },
@@ -18,12 +18,12 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈에 대한 부정적 언급이 지배적. 주가 하락에 대한 불만 표출.",
-        "sentiment": "-7",
+        "posts_summary": "정치적 이슈와 관련된 부정적인 의견이 지배적이며, 주가 하락에 대한 불만 표출.",
+        "sentiment": "-8",
         "keywords": [
           "정치",
-          "하락",
-          "배상"
+          "주가 하락",
+          "불만"
         ]
       }
     },
@@ -83,12 +83,12 @@
       "name": "다우데이타",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 보안 및 양자 보안 기술 부각. PBR 기반 목표가 제시 및 안랩과 비교 우위.",
-        "sentiment": "7",
+        "posts_summary": "AI 보안 호재 및 주가 누르기 방지법 통과로 인한 PBR 상승 기대감. 안랩 대비 저평가.",
+        "sentiment": "6",
         "keywords": [
-          "AI보안",
-          "양자보안",
-          "PBR"
+          "AI 보안",
+          "PBR",
+          "안랩"
         ]
       }
     },
@@ -135,12 +135,12 @@
       "name": "KBI동양철관",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "미국 정상회담 관련 기대감 속 LNG 대장주 부각. 매물대 소화 필요.",
-        "sentiment": "4",
+        "posts_summary": "알래스카 LNG 관련 뉴스 및 정상회담 기대감으로 인한 주가 상승 기대감. 매물대 소화 필요.",
+        "sentiment": "5",
         "keywords": [
-          "정상회담",
           "LNG",
-          "대장주"
+          "정상회담",
+          "매물대"
         ]
       }
     },
@@ -161,12 +161,12 @@
       "name": "삼성E&A",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "계열사 수주 28조 및 30조 잔고 확보. MSCI 편입, 신고가 달성하며 저평가 해소 기대.",
-        "sentiment": "8",
+        "posts_summary": "계열사 수주 증가 및 MSCI 편입 기대감으로 인한 주가 상승 전망. 저평가 구간 진입.",
+        "sentiment": "7",
         "keywords": [
-          "수주잔고",
+          "수주",
           "MSCI",
-          "신고가"
+          "저평가"
         ]
       }
     },

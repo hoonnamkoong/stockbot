@@ -264,8 +264,18 @@ def resolve_universe(path: str) -> tuple[list[dict], bool]:
     매매도 손절도 0건이다.
 
     유니버스는 **상장 종목 목록**이라 하루 이틀 낡아도 거의 안 변한다. 워치리스트가
-    아예 없는 것보다 낫다. 다만 조용히 넘어가지 않는다 — 알림을 보내고, 파일 자체는
-    config/data_freshness.yaml의 data/us_universe.json 항목이 계속 지적한다.
+    아예 없는 것보다 낫다.
+
+    **2026-12-18부터 폴백은 예외가 아니라 정상 상태다.** 나스닥이 GitHub Actions(Azure)
+    출발 트래픽을 막아 runner에서 스크리너에 닿는 방법이 없고(read 60초를 줘도 무응답,
+    같은 코드가 로컬에서는 0.7초에 성공), 유니버스는 분기 1회 수동 갱신으로 간다
+    (scripts/refresh_us_universe.py). 그래서 여기서 알림을 보내지 않는다 — 매 런 같은
+    사실을 알리면 하루 2통이 되고, 도배는 침묵과 같다.
+
+    조용해지는 것은 **알림뿐이고 로그는 아니다.** 위 print가 사유를 남긴다. 그리고
+    판정은 날짜가 아니라 내용으로 옮겼다 — 일봉을 못 받은 종목이
+    OHLCV_FAILURE_ALERT_MIN건을 넘으면 _run이 알린다. 유니버스가 실제로 썩으면
+    그 카운터가 먼저 오른다.
     """
     try:
         return filter_universe(fetch_us_universe(limit=1000)), False
@@ -280,12 +290,6 @@ def resolve_universe(path: str) -> tuple[list[dict], bool]:
             raise RuntimeError(
                 f'유니버스 조회 실패({type(e).__name__}: {e})이고 직전 유니버스도 '
                 '없다 — 워치리스트를 만들 수 없다.') from e
-        alerts.send_alert(
-            '<b>US 유니버스 조회 실패 — 직전 것으로 진행</b>\n\n'
-            f'{type(e).__name__}: {e}\n\n'
-            f'직전 유니버스 {len(prev)}종목으로 워치리스트를 만듭니다. '
-            '종목 목록은 하루 이틀 낡아도 거의 안 변하지만, 계속되면 '
-            '신규 상장·상폐가 반영되지 않습니다.')
         return prev, True
 
 

@@ -5,11 +5,12 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 불만 및 정부 정책 비판, 시장 하락 및 정치 리스크 언급.",
+        "posts_summary": "정치적 리스크 및 민주당의 증시 무관심 언급. 마이크론 하락 및 아시아 증시 약세 영향.",
         "sentiment": "-7",
         "keywords": [
           "정치리스크",
-          "공매도"
+          "증시",
+          "민주당"
         ]
       }
     },
@@ -17,9 +18,13 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 불만 토로 및 대통령 하야 요구, 주주환원 정책에 대한 언급.",
+        "posts_summary": "정치 관련 부정적 언급이 주를 이루며, 주주환원 발표 전까지 큰 상승 기대는 낮음.",
         "sentiment": "-8",
-        "keywords": []
+        "keywords": [
+          "정치리스크",
+          "주주환원",
+          "하야"
+        ]
       }
     },
     "034020": {
@@ -39,11 +44,11 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "클라우드, AI 테마 급등 관련 뉴스와 전고점 돌파 기대감.",
-        "sentiment": "7",
+        "posts_summary": "내년 큰 장 기대감 및 ETF 수급 영향으로 10만원 돌파 예상. 단, 매물 소화 과정 필요.",
+        "sentiment": "6",
         "keywords": [
-          "AI",
           "ETF",
+          "수급",
           "전고점"
         ]
       }
@@ -78,10 +83,10 @@
       "name": "다우데이타",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 보안 호재, 주가 누르기 방지법 통과 및 PBR 기준 목표가 제시. 안랩과 비교.",
-        "sentiment": "6",
+        "posts_summary": "AI 보안 호재와 주가 누르기 방지법 통과로 PBR 0.8 기준 3만8천원~3만9천원 기대. 안랩 대비 저평가.",
+        "sentiment": "7",
         "keywords": [
-          "AI보안",
+          "AI 보안",
           "PBR",
           "양자보안"
         ]
@@ -130,8 +135,8 @@
       "name": "KBI동양철관",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "알래스카 LNG 관련 뉴스 및 한미 정상회담 기대감으로 인한 상승세가 감지되었으나, 매물대 소화 및 거래량 추이에 대한 언급이 있음. 동양철관의 호재성 뉴스가 다수 언급됨.",
-        "sentiment": "3",
+        "posts_summary": "알래스카 LNG 관련 호재 및 한미 정상회담 기대감. 그러나 종가는 음봉 마감.",
+        "sentiment": "7",
         "keywords": [
           "LNG",
           "정상회담",
@@ -156,12 +161,12 @@
       "name": "삼성E&A",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "MSCI 편입 기대감 및 3년간 계열사 수주 28조원, 수주잔고 30조원 근거로 한 실적 전망.",
-        "sentiment": "5",
+        "posts_summary": "계열사 수주 28조 및 30조 잔고 확보. MSCI 편입, 신고가 달성하며 저평가 해소 기대.",
+        "sentiment": "8",
         "keywords": [
           "수주잔고",
           "MSCI",
-          "저평가"
+          "신고가"
         ]
       }
     },

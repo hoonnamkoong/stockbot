@@ -270,6 +270,10 @@ def resolve_universe(path: str) -> tuple[list[dict], bool]:
     try:
         return filter_universe(fetch_us_universe(limit=1000)), False
     except Exception as e:
+        # 알림은 지나가고 로그는 남는다. 2026-12-17~18 3연속 폴백 때 런 로그에
+        # 원인이 한 줄도 없어 타임아웃·4xx·소프트 차단을 가를 수 없었다 —
+        # 셋은 대응이 서로 다르다. load_universe가 또 터져도 사유는 남게 먼저 찍는다.
+        print(f'[EOD-US] 유니버스 조회 실패({type(e).__name__}: {e})')
         prev = load_universe(path)
         if not prev:
             # 빈 유니버스로 "정상 종료"하면 워치리스트 0종목이 정상처럼 보인다.

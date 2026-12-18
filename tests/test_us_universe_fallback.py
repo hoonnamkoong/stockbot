@@ -59,3 +59,21 @@ def test_폴백을_썼으면_유니버스_파일을_덮어쓰지_않는다():
         if not stale:
             r.save_universe(rows, 'data/us_universe.json')
     save.assert_not_called()
+
+
+def test_폴백_사유가_런_로그에도_남는다(capsys):
+    """폴백 사유는 알림만이 아니라 Actions 로그에도 남아야 한다.
+
+    2026-12-17~18에 실제로 3연속 폴백이 났는데 런 로그에 원인이 한 줄도 없었다.
+    except가 send_alert만 부르고, send_alert도 성공하면 조용하며, net은 NetError를
+    올릴 뿐 로그를 안 남기기 때문이다. 그래서 타임아웃인지 4xx인지 소프트 차단인지
+    가를 수 없었다 — 대응이 서로 다른데도. 알림은 지나가고 로그는 남는다.
+    """
+    prev = [{'symbol': 'AAPL', 'name': 'Apple', 'market_cap': 1.0}]
+    with mock.patch.object(r, 'fetch_us_universe', side_effect=RuntimeError('소프트 차단')), \
+         mock.patch.object(r, 'load_universe', return_value=prev), \
+         mock.patch.object(r.alerts, 'send_alert'):
+        r.resolve_universe('data/us_universe.json')
+    out = capsys.readouterr().out
+    assert 'RuntimeError' in out, '예외 타입이 런 로그에 없다'
+    assert '소프트 차단' in out, '예외 메시지가 런 로그에 없다'

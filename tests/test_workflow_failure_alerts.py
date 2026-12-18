@@ -20,8 +20,19 @@ import os
 import yaml
 
 WF_DIR = os.path.join(os.path.dirname(__file__), '..', '.github', 'workflows')
-EXEMPT = {'tests.yml', 'pr_checklist.yml'}   # CI 실패는 PR에서 보인다 —
-                                            # 거기가 사람이 보고 있는 곳이다
+EXEMPT = {'tests.yml', 'pr_checklist.yml',   # CI 실패는 PR에서 보인다 —
+                                             # 거기가 사람이 보고 있는 곳이다
+          # [2026-12-18] 수동 전용 일회성 진단. 여기서는 **실패가 정상 결과**다 —
+          # 차단을 찾아내면 실패로 끝나는 것이 성공이고, 알림을 붙이면 그걸
+          # 장애로 부르게 된다. 사람이 버튼을 눌러 로그를 보는 자리라 EXEMPT의
+          # 원래 근거("사람이 보고 있는 곳")가 그대로 적용된다. 알림을 붙이려면
+          # TELEGRAM 시크릿을 받아야 하는데, 이 워크플로는 시크릿을 하나도 받지
+          # 않고 `contents: read`만 갖는 것이 안전 속성이다.
+          #
+          # 면제를 **규칙으로 넓히지 않았다.** "cron이 없으면 면제"로 바꾸면
+          # data_audit.yml(태스커가 깨우는 감사, dispatch 전용인데 알림 보유)의
+          # 보호가 같이 벗겨진다 — 실측으로 확인했다. 면제는 목록이 맞다.
+          'diag_us_universe.yml'}
 
 
 def _workflows():

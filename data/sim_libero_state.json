@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-18 14:31:07",
+  "last_run": "2026-12-18 14:40:59",
   "current_regime": "SIDEWAYS",
   "instant_regime": "SIDEWAYS",
   "regime_confidence": null,
-  "bull_score": 47.4,
+  "bull_score": 47.3,
   "metrics": {
     "breadth_score": 60.0,
-    "momentum_score": 0.48,
+    "momentum_score": 0.41,
     "trend_strength": 20.2,
     "foreign_score": null,
     "volatility_score": null
@@ -14030,11 +14030,11 @@
       "date": "2026-12-18",
       "source": "live",
       "metrics": {
-        "D": 0.22395051974172153,
-        "ab20": 58.0,
-        "ret10": 0.0076740623690065846,
-        "vol10": 1.8440262967808807,
-        "ret1": 0.007342371336405877
+        "D": 0.1755907682892783,
+        "ab20": 56.0,
+        "ret10": 0.006670892194713396,
+        "vol10": 1.8404146535282007,
+        "ret1": 0.006339531370622954
       }
     }
   },
@@ -14045,13 +14045,13 @@
   "regime6_confirmed_since": "2026-12-16",
   "regime6_status": "ok",
   "regime6_metrics": {
-    "D": 0.224,
-    "ab20": 58.0,
-    "ret10": 0.77,
-    "vol10": 1.844,
+    "D": 0.1756,
+    "ab20": 56.0,
+    "ret10": 0.67,
+    "vol10": 1.84,
     "raw_level": 0,
     "source": "live",
-    "judged_at": "2026-12-18 14:31:07",
+    "judged_at": "2026-12-18 14:40:59",
     "reason": null
   },
   "feature_log": [

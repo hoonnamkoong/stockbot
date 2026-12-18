@@ -366,3 +366,54 @@ def test_sim4_skips_other_securities_of_the_same_company(tmp_path, monkeypatch):
             lambda cik: {'_i': int(cik)}, lambda: ('2026-10-15', short), sleep=lambda s: None)
     entries, _ = sim4.load_watchlist('20261102')
     assert 'S000B' not in entries and 'S000' in entries
+
+
+# 2026-12-18 — 폴백이 정상 상태가 되면서 판정 대상을 날짜에서 내용으로 옮겼다.
+# "스크리너가 또 실패했다"는 매 런 같은 사실이라 정보가 없고, 유니버스가 실제로
+# 쓸모없어지는 신호는 **일봉을 못 받은 종목 수**다(상폐·티커 불일치가 거기 먼저 뜬다).
+# 문턱 20건 = 993종목의 약 2%, 2026-12-18 실측 베이스라인은 0건이다.
+
+def test_일봉_미수신이_문턱_미만이면_조용하다():
+    """19건은 1000종목 규모에서 늘 나오는 잡음이다."""
+    def _fill(*a, **kw):
+        kw['stats']['failures'] = 19
+        return ({}, {}, {'NVDA': {'rank': 1}})
+    with _patch_main(filter_universe=mock.Mock(return_value=[{'symbol': 'AAPL'}]),
+                     build_watchlists_for_universe=mock.Mock(side_effect=_fill)), \
+         mock.patch('scripts.run_eod_sim_us.alerts.send_alert') as alert:
+        eod_main()
+    assert not alert.called
+
+
+def test_일봉_미수신이_문턱이면_알린다():
+    """문턱은 '20건 이상'이다 — 정확히 20에서 가야 한다."""
+    def _fill(*a, **kw):
+        kw['stats']['failures'] = 20
+        return ({}, {}, {'NVDA': {'rank': 1}})
+    with _patch_main(filter_universe=mock.Mock(return_value=[{'symbol': 'AAPL'}]),
+                     build_watchlists_for_universe=mock.Mock(side_effect=_fill)), \
+         mock.patch('scripts.run_eod_sim_us.alerts.send_alert') as alert:
+        eod_main()
+    assert alert.called, '유니버스가 썩기 시작한 신호를 놓쳤다'
+    assert '20' in alert.call_args.args[0]
+
+
+@mock.patch('scripts.run_eod_sim_us.time.sleep')
+def test_stats를_안_주면_종전대로_동작한다(mock_sleep):
+    """기존 호출부와 테스트가 전부 이 형태다 — 반환은 3-튜플 그대로."""
+    universe = [{'symbol': 'DEAD', 'name': 'Dead Co', 'market_cap': 1e9}]
+    out1, out2, out3 = build_watchlists_for_universe(
+        universe, cik_map={}, fetch_ohlcv=mock.Mock(side_effect=RuntimeError('404')),
+        fetch_fundamentals=mock.Mock())
+    assert out1 == {} and out2 == {}
+
+
+@mock.patch('scripts.run_eod_sim_us.time.sleep')
+def test_stats를_주면_미수신_건수를_채운다(mock_sleep):
+    """누적이 아니라 대입이다 — 같은 dict를 두 번 넘겨도 마지막 런의 값이어야 한다."""
+    universe = [{'symbol': 'DEAD', 'name': 'Dead Co', 'market_cap': 1e9}]
+    stats = {'failures': 999}
+    build_watchlists_for_universe(
+        universe, cik_map={}, fetch_ohlcv=mock.Mock(side_effect=RuntimeError('404')),
+        fetch_fundamentals=mock.Mock(), stats=stats)
+    assert stats['failures'] == 1

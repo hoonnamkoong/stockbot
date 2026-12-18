@@ -103,12 +103,17 @@ outputs:
       다시 쓴다(읽는 쪽이 날짜에 fail-closed). 낡으면 월초 교체가 통째로 안 일어난다.
 
   - path: data/us_universe.json
-    producer: us_eod_watchlist.yml
+    producer: 사람 (scripts/refresh_us_universe.py, 로컬에서 분기 1회)
     calendar: us
-    max_age_sessions: 3
+    max_age_sessions: 65
     why: >
-      미국 상장 종목 목록. 스크리너가 소프트 차단되면 배치가 직전 것을 재사용하고
-      이 파일을 갱신하지 않는다 — 폴백이 며칠씩 이어지면 여기서 드러난다.
+      미국 상장 종목 목록. 2026-12-18부터 **갱신이 수동이다** — 나스닥이 GitHub
+      Actions(Azure) 출발 트래픽을 막아 runner에서 스크리너에 닿을 수 없고
+      (read 60초를 줘도 무응답), us_eod_watchlist는 직전 것을 재사용한다.
+      그래서 65세션(미국 거래일 약 1분기)은 고장이 아니라 설계된 주기다.
+      1차 판정은 날짜가 아니라 **내용**이 한다 — 일봉을 못 받은 종목이
+      OHLCV_FAILURE_ALERT_MIN(20)건을 넘으면 run_eod_sim_us가 알린다. 상장폐지가
+      쌓이면 그 카운터가 먼저 오르고, 이 날짜 항목은 그 뒤를 받치는 상한이다.
 
   # ── 토큰·달력 ─────────────────────────────────────────────────────
   - path: data/market_calendar.json

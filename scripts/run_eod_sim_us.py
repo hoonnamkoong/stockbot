@@ -51,6 +51,14 @@ from src.strategy.simulators import us_sim4_avoid as sim4  # noqa: E402
 
 MIN_HISTORY_DAYS = 220
 
+# 일봉을 못 받은 종목이 이만큼 쌓이면 유니버스가 썩기 시작한 것으로 본다.
+# 폴백이 정상 상태가 된 뒤(2026-12-18, 나스닥이 Actions IP를 차단) 판정 대상을
+# 날짜에서 내용으로 옮긴 결과다 — "스크리너가 또 실패했다"는 매 런 같은 사실이라
+# 정보가 없지만, 이 카운터는 상폐·티커 불일치가 쌓이면 **실제로 오른다**.
+# 20건 = 993종목의 약 2%. 2026-12-18 실측 베이스라인은 0건이다(런 로그에
+# `종목 조회 실패 N건` 줄이 한 번도 안 찍혔다 — `if failures:` 조건이라 0이면 안 나온다).
+OHLCV_FAILURE_ALERT_MIN = 20
+
 # fetch_fundamentals(SEC EDGAR) 한 콜이 내부적으로 최대 4개 HTTP 요청을 낸다.
 # SEC 정책상 10 req/s 이하를 지켜야 하므로, 트렌드 템플릿을 통과해 실제로
 # EDGAR를 호출하는 종목마다 호출 직후 슬립을 준다.
@@ -62,7 +70,7 @@ YAHOO_RATE_LIMIT_SLEEP_SEC = 0.15
 
 
 def build_watchlists_for_universe(universe, cik_map, fetch_ohlcv, fetch_fundamentals,
-                                  sim1_held=(), avg_volumes=None):
+                                  sim1_held=(), avg_volumes=None, stats=None):
     """오케스트레이션. 네트워크 함수는 주입 — 테스트에서 모킹한다.
 
     반환: (sim1_watchlist, sim2_watchlist, sim3_watchlist). 세 판정은 서로 독립이라
@@ -148,6 +156,9 @@ def build_watchlists_for_universe(universe, cik_map, fetch_ohlcv, fetch_fundamen
         entry2 = build_sim2_entry(name, daily_closes, avg_dollar_volume)
         if entry2:
             out2[symbol] = entry2
+    if stats is not None:
+        # 대입이지 누적이 아니다 — 같은 dict를 재사용해도 이번 런의 값이어야 한다.
+        stats['failures'] = failures
     if failures:
         print(f'[EOD-US] 종목 조회 실패 {failures}건 (건너뜀)')
     # US Sim2는 셋업 판정을 통과한 종목이 수백 개가 된다(2026-08-26 실측 930).
@@ -325,9 +336,10 @@ def _run():
 
     cik_map = fetch_cik_map()
     avg_volumes = {}
+    stats = {}
     watchlist1, watchlist2, watchlist3 = build_watchlists_for_universe(
         universe, cik_map, fetch_daily_ohlcv, fetch_eps_revenue_growth,
-        sim1_held=load_sim1_holdings(data_dir), avg_volumes=avg_volumes)
+        sim1_held=load_sim1_holdings(data_dir), avg_volumes=avg_volumes, stats=stats)
     # 아직 안 끝난 가장 가까운 세션 — 장중에 돌리면 오늘치로 찍혀 그 자리에서
     # 쓰인다. 마감 뒤 정규 배치(22:00 UTC)는 지금까지처럼 다음 거래일이다.
     today = watchlist_target_date()
@@ -350,6 +362,21 @@ def _run():
             '<b>US Sim4 워치리스트 실패</b>\n\n'
             f'{type(e).__name__}: {e}\n\n다음 거래일 이 심은 교체하지 않습니다.')
         print(f'[EOD-US] US Sim4 워치리스트 실패: {type(e).__name__}: {e}')
+
+    # 유니버스가 썩기 시작했는가. 폴백이 정상 상태가 된 뒤 이것이 1차 판정이다 —
+    # 날짜(신선도 감사)는 분기 주기에 맞춰 느슨해졌고, 그 완화는 이 알림이 받친다.
+    # 아래 "전부 비었습니다"보다 앞에 둔다. 둘 다 해당하면 둘 다 가는 것이 맞다 —
+    # "유니버스가 낡았다"와 "오늘 한 종목도 못 골랐다"는 서로 다른 사실이다.
+    ohlcv_failures = stats.get('failures', 0)
+    if ohlcv_failures >= OHLCV_FAILURE_ALERT_MIN:
+        alerts.send_alert(
+            '<b>US 유니버스가 낡았습니다 — 수동 갱신이 필요합니다</b>\n\n'
+            f'유니버스 {len(universe)}종목 중 {ohlcv_failures}종목이 일봉 조회에 '
+            f'실패했습니다(문턱 {OHLCV_FAILURE_ALERT_MIN}건). 상장폐지·티커 변경이 '
+            '쌓였다는 뜻입니다.\n\n'
+            '로컬에서 <code>python scripts/refresh_us_universe.py</code>를 돌려 '
+            'data/us_universe.json을 갱신하고 db-data에 올리세요. '
+            'runner는 나스닥에 차단돼 있어 스스로 갱신하지 못합니다.')
 
     # 예외 없이 끝나도 셋이 전부 비면 결과는 배치가 죽은 것과 같다. 심마다 판정이
     # 다른데 동시에 0이 되는 건 정상 결과가 아니라 입력 쪽 고장에 가깝다

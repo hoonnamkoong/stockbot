@@ -417,3 +417,52 @@ def test_stats를_주면_미수신_건수를_채운다(mock_sleep):
         universe, cik_map={}, fetch_ohlcv=mock.Mock(side_effect=RuntimeError('404')),
         fetch_fundamentals=mock.Mock(), stats=stats)
     assert stats['failures'] == 1
+
+
+# 2026-12-18 최종 리뷰 — 알림이 원인을 단정하면 야후 장애 때 거짓 원인으로 매일 운다.
+# net.FAST는 breaker_streak=3이라 야후가 429를 내면 수백 건이 즉시 실패로 쌓이고
+# (이 레포에 같은 증폭 사례: 스크래퍼 348/395 중 breaker_open 324), 그러면
+# "유니버스가 낡았습니다 — 수동 갱신" 알림이 매 런 나간다. 사람이 갱신해 봐야
+# 겹침 100%로 아무것도 안 바뀐다 — 걷어내려던 도배를 트리거만 바꿔 되살리는 꼴이다.
+
+def _fill_failures(n, watchlist=None):
+    def _fn(*a, **kw):
+        kw['stats']['failures'] = n
+        return ({}, {}, watchlist if watchlist is not None else {'NVDA': {'rank': 1}})
+    return _fn
+
+
+def test_미수신이_절반을_넘으면_유니버스가_아니라_조회경로를_의심한다():
+    """993종목 중 600건 실패는 상폐가 쌓인 게 아니라 야후 경로가 막힌 것이다."""
+    universe = [{'symbol': f'S{i}'} for i in range(993)]
+    with _patch_main(filter_universe=mock.Mock(return_value=universe),
+                     build_watchlists_for_universe=mock.Mock(side_effect=_fill_failures(600))), \
+         mock.patch('scripts.run_eod_sim_us.alerts.send_alert') as alert:
+        eod_main()
+    assert alert.called
+    body = alert.call_args.args[0]
+    assert '조회 경로' in body, '원인을 유니버스로 단정했다 — 야후 장애가 그 모양이다'
+    assert '수동 갱신이 필요' not in body, '고칠 수 없는 일을 하라고 시킨다'
+
+
+def test_낡음_알림은_원인을_단정하지_않는다():
+    """상폐든 야후든 여기서는 구분이 안 된다 — 둘 다 가능하다고 적어야 한다."""
+    universe = [{'symbol': f'S{i}'} for i in range(993)]
+    with _patch_main(filter_universe=mock.Mock(return_value=universe),
+                     build_watchlists_for_universe=mock.Mock(side_effect=_fill_failures(25))), \
+         mock.patch('scripts.run_eod_sim_us.alerts.send_alert') as alert:
+        eod_main()
+    body = alert.call_args.args[0]
+    assert '일봉' in body and '막혔' in body, '야후 쪽 가능성을 아예 안 적었다'
+
+
+def test_알림_본문에_문턱이_아니라_실제_건수가_실린다():
+    """문턱과 건수가 둘 다 20이면 건수를 빼먹어도 테스트가 통과한다 — 21로 가른다."""
+    universe = [{'symbol': f'S{i}'} for i in range(993)]
+    with _patch_main(filter_universe=mock.Mock(return_value=universe),
+                     build_watchlists_for_universe=mock.Mock(side_effect=_fill_failures(21))), \
+         mock.patch('scripts.run_eod_sim_us.alerts.send_alert') as alert:
+        eod_main()
+    body = alert.call_args.args[0]
+    assert '21' in body, '실제 건수가 본문에 없다'
+    assert '20' in body, '문턱도 같이 있어야 사람이 판단한다'

@@ -133,3 +133,20 @@ def test_매니페스트_항목이_형식을_지킨다():
         assert e['max_age_sessions'] >= 1, e
         assert e.get('why'), f'{e["path"]}: why가 없다 — 왜 봐야 하는지 모르면 못 고친다'
         assert e.get('calendar') in ('kr', 'us'), e
+
+
+def test_us_universe는_분기_주기에_맞춘_상한을_쓴다():
+    """2026-12-18 — 갱신이 수동(분기 1회)이 되면서 날짜 상한을 옮겼다.
+
+    값을 못박아 둔다. 누가 되돌리면 폴백이 정상인 상태에서 매일 지적이 쌓이고,
+    그 도배가 진짜 알림을 가린다. 70은 13주(약 65세션)에 여유를 둔 값이다 —
+    달력이 휴일을 빼지 않는 평일 근사라 분기 갱신이 하루이틀 밀려도 안 울려야 한다.
+    """
+    import yaml as _yaml
+    import os as _os
+    path = _os.path.join(_os.path.dirname(__file__), '..', 'config', 'data_freshness.yaml')
+    with open(path, encoding='utf-8') as f:
+        doc = _yaml.safe_load(f)
+    entry = [e for e in doc['outputs'] if e['path'] == 'data/us_universe.json']
+    assert len(entry) == 1, 'us_universe 항목이 사라졌거나 둘이 됐다'
+    assert entry[0]['max_age_sessions'] == 70, '분기 주기 상한이 바뀌었다'

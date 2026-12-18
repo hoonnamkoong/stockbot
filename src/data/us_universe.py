@@ -102,9 +102,25 @@ def filter_universe(rows: list[dict]) -> list[dict]:
 
 
 def save_universe(rows: list[dict], path: str) -> None:
+    """원자적으로 쓴다 — 임시 파일에 다 쓴 뒤 바꿔 끼운다.
+
+    `open(path, 'w')`로 바로 쓰면 직렬화 도중 중단될 때(Ctrl-C·디스크 가득) 파일이
+    잘린 채 남는다. 2026-12-18부터 이 파일은 **갱신이 수동**이고(나스닥이 Actions를
+    차단) 사람이 터미널에서 직접 돌리므로 Ctrl-C가 현실적인 입력이다. 예전에는 다음
+    런이 나스닥에서 다시 받아 복구했지만 그 경로가 없어졌다 — 여기서 깨지면
+    resolve_universe가 폴백할 원본을 잃고 워치리스트가 통째로 빈다.
+    """
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, 'w', encoding='utf-8') as f:
-        json.dump(rows, f, ensure_ascii=False, indent=2)
+    tmp = f'{path}.tmp'
+    try:
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(rows, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, path)
+    except BaseException:
+        # BaseException이다 — KeyboardInterrupt가 Exception을 타지 않는다.
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
 
 
 def load_universe(path: str) -> list[dict]:

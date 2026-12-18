@@ -59,6 +59,14 @@ MIN_HISTORY_DAYS = 220
 # `종목 조회 실패 N건` 줄이 한 번도 안 찍혔다 — `if failures:` 조건이라 0이면 안 나온다).
 OHLCV_FAILURE_ALERT_MIN = 20
 
+# 미수신이 유니버스의 이 비율을 넘으면 원인이 유니버스가 아니다. net.FAST는
+# breaker_streak=3이라 야후가 429·장애를 내면 차단기가 열리고, 열린 동안은 종목당
+# 0.15초 슬립뿐이므로 **수백 건이 즉시 실패로 누적된다**(같은 증폭 사례: 스크래퍼
+# 348/395 중 breaker_open 324). 그걸 "유니버스가 낡았다"로 부르면 사람이 갱신
+# 스크립트를 돌려 보고 겹침 100%를 확인하는 헛걸음을 하고, 걷어내려던 도배가
+# 트리거만 바꿔 되살아난다. 둘은 대응이 다르므로 알림도 달라야 한다.
+OHLCV_FAILURE_BROKEN_RATIO = 0.5
+
 # fetch_fundamentals(SEC EDGAR) 한 콜이 내부적으로 최대 4개 HTTP 요청을 낸다.
 # SEC 정책상 10 req/s 이하를 지켜야 하므로, 트렌드 템플릿을 통과해 실제로
 # EDGAR를 호출하는 종목마다 호출 직후 슬립을 준다.
@@ -367,16 +375,31 @@ def _run():
     # 날짜(신선도 감사)는 분기 주기에 맞춰 느슨해졌고, 그 완화는 이 알림이 받친다.
     # 아래 "전부 비었습니다"보다 앞에 둔다. 둘 다 해당하면 둘 다 가는 것이 맞다 —
     # "유니버스가 낡았다"와 "오늘 한 종목도 못 골랐다"는 서로 다른 사실이다.
-    ohlcv_failures = stats.get('failures', 0)
-    if ohlcv_failures >= OHLCV_FAILURE_ALERT_MIN:
-        alerts.send_alert(
-            '<b>US 유니버스가 낡았습니다 — 수동 갱신이 필요합니다</b>\n\n'
-            f'유니버스 {len(universe)}종목 중 {ohlcv_failures}종목이 일봉 조회에 '
-            f'실패했습니다(문턱 {OHLCV_FAILURE_ALERT_MIN}건). 상장폐지·티커 변경이 '
-            '쌓였다는 뜻입니다.\n\n'
-            '로컬에서 <code>python scripts/refresh_us_universe.py</code>를 돌려 '
-            'data/us_universe.json을 갱신하고 db-data에 올리세요. '
-            'runner는 나스닥에 차단돼 있어 스스로 갱신하지 못합니다.')
+    ohlcv_failures = stats.get('failures')
+    if ohlcv_failures is None:
+        # 같은 호출이 항상 채우므로 여기 오면 배선이 끊긴 것이다. 0으로 접으면
+        # "측정 불가"와 "실패 없음"이 같은 모양이 된다.
+        print('[EOD-US] 일봉 미수신 건수를 받지 못했다 — 측정 불가(stats 배선 확인)')
+    elif ohlcv_failures >= OHLCV_FAILURE_ALERT_MIN:
+        share = ohlcv_failures / len(universe) if universe else 0
+        if share >= OHLCV_FAILURE_BROKEN_RATIO:
+            alerts.send_alert(
+                '<b>US 일봉 조회 경로 고장 의심</b>\n\n'
+                f'유니버스 {len(universe)}종목 중 {ohlcv_failures}종목'
+                f'({share * 100:.0f}%)이 일봉 조회에 실패했습니다'
+                f'(문턱 {OHLCV_FAILURE_ALERT_MIN}건).\n\n'
+                '이 비율은 상장폐지가 쌓인 모양이 아닙니다. 야후 쪽 차단이나 '
+                'net 차단기(breaker_open)를 먼저 보세요 — 유니버스를 갱신해도 '
+                '바뀌지 않습니다.')
+        else:
+            alerts.send_alert(
+                '<b>US 유니버스가 낡았을 수 있습니다</b>\n\n'
+                f'유니버스 {len(universe)}종목 중 {ohlcv_failures}종목이 일봉 조회에 '
+                f'실패했습니다(문턱 {OHLCV_FAILURE_ALERT_MIN}건).\n\n'
+                '상장폐지·티커 변경이 쌓였거나, 야후 일봉 경로가 일부 막혔을 수 '
+                '있습니다 — 둘은 대응이 다릅니다. 전자라면 로컬에서 '
+                '<code>python scripts/refresh_us_universe.py</code>를 돌려 갱신하세요'
+                '(runner는 나스닥에 차단돼 스스로 갱신하지 못합니다).')
 
     # 예외 없이 끝나도 셋이 전부 비면 결과는 배치가 죽은 것과 같다. 심마다 판정이
     # 다른데 동시에 0이 되는 건 정상 결과가 아니라 입력 쪽 고장에 가깝다

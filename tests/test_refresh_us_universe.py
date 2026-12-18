@@ -60,3 +60,19 @@ def test_기존_파일이_없어도_터지지_않는다(tmp_path, capsys):
         rc = r.main(['--path', str(p)])
     assert rc == 0
     assert '비교 대상 없음' in capsys.readouterr().out
+
+
+def test_성공_출력이_db_data_반영_절차를_알려준다(tmp_path, capsys):
+    """이 파일은 main에 추적되지 않고 db-data에만 있다(2026-12-18 확인).
+
+    올리지 않으면 런너는 영원히 옛 유니버스를 쓰고 분기 갱신이 통째로 no-op가 된다.
+    "런 사이 창에서 직접 할 것"만으로는 무엇을 어떻게 하라는 건지 알 수 없다.
+    """
+    p = tmp_path / 'us_universe.json'
+    fresh = [{'symbol': 'NEW', 'name': 'New', 'market_cap': 2.0}]
+    with mock.patch.object(r, 'fetch_us_universe', return_value=fresh), \
+         mock.patch.object(r, 'filter_universe', side_effect=lambda x: x):
+        r.main(['--path', str(p)])
+    out = capsys.readouterr().out
+    assert 'db-data' in out and 'git' in out, 'db-data에 올리는 방법이 없다'
+    assert 'main' in out, 'main에 커밋하면 안 된다는 경고가 없다'

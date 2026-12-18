@@ -81,7 +81,19 @@ def main(argv=None) -> int:
     _report(load_universe(args.path), fresh)
     save_universe(fresh, args.path)
     print(f'[갱신] 저장 완료: {args.path}')
-    print('[갱신] git은 건드리지 않았다. db-data 반영은 런 사이 창에서 직접 할 것.')
+    print()
+    print('[갱신] git은 건드리지 않았다. 이 파일의 소비자는 **db-data 브랜치뿐**이다 —')
+    print('       main에는 추적되지 않으므로 거기 올리지 않으면 런너는 계속 옛 것을 쓴다.')
+    print('       main에 커밋하지 말 것(`git add data/`에 쓸려 들어가기 쉽다).')
+    print()
+    print('       반영 (런 사이 창에서):')
+    print('         git clone --branch db-data --depth 1 <repo> /tmp/dbdata')
+    print(f'         cp {args.path} /tmp/dbdata/data/us_universe.json')
+    print('         cd /tmp/dbdata && git add data/us_universe.json \\')
+    print('           && git commit -m "chore(us): 유니버스 수동 갱신" && git push')
+    print()
+    print('       피할 시간대: us_eod_watchlist(평일 22:00 UTC 전후, 지연 배달 있음)와')
+    print('       us_trading이 db-data에 쓰는 동안. 겹치면 푸시가 거부되거나 덮인다.')
     return 0
 
 

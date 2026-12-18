@@ -8,7 +8,7 @@
       "quantity": 28,
       "avg_price": 131.49,
       "entry_date": "2026-12-10",
-      "peak_price": 140.225,
+      "peak_price": 140.97,
       "is_scaled_out": false
     },
     "MU": {
@@ -44,7 +44,7 @@
       "is_scaled_out": false
     }
   },
-  "peak_nav": 21004.024999999998,
+  "peak_nav": 21005.42,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -57,42 +57,42 @@
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 20967.619999999995,
-    "profit_rate": 4.838099999999977,
+    "total_asset": 21005.42,
+    "profit_rate": 5.027099999999991,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
-    "mdd": 0.17332392243868724,
+    "mdd": 0.0,
     "turnover": 0.9025955,
     "frequency": 0.5555555555555556,
     "total_fees": 18.05191,
     "current_prices": {
-      "PANW": 486.59,
-      "META": 711.48,
-      "MU": 803.73,
-      "TSLA": 389.87,
-      "GOOGL": 282.775,
-      "MRVL": 173.735,
-      "SNDK": 91.19,
-      "AMD": 511.38,
-      "PLTR": 203.54,
-      "NVDA": 140.225,
-      "GOOG": 278.53,
-      "ORCL": 120.31,
-      "LLY": 1316.52,
-      "DELL": 352.71,
-      "AVGO": 391.94,
-      "AAPL": 337.29,
-      "MSFT": 451.33,
-      "INTC": 58.43,
-      "AMZN": 265.33,
-      "TSM": 355.57
+      "PANW": 486.455,
+      "META": 711.735,
+      "ORCL": 120.66,
+      "SNDK": 92.365,
+      "LLY": 1316.555,
+      "AAPL": 336.46,
+      "TSM": 356.24,
+      "MRVL": 175.185,
+      "INTC": 58.805,
+      "MU": 807.21,
+      "TSLA": 392.67,
+      "MSFT": 451.7,
+      "AVGO": 391.385,
+      "NVDA": 140.97,
+      "AMD": 511.99,
+      "GOOG": 278.704,
+      "GOOGL": 282.46,
+      "PLTR": 204.365,
+      "AMZN": 264.13,
+      "DELL": 354.035
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
-    "MDD": 99.48002823268394,
+    "MDD": 100.0,
     "거래빈도": 2.7777777777777777,
     "자본회전율": 1.805191
   }

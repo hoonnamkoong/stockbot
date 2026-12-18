@@ -8,7 +8,7 @@
       "quantity": 41,
       "avg_price": 91.19,
       "entry_date": "2026-12-12",
-      "peak_price": 92.82,
+      "peak_price": 92.9,
       "is_scaled_out": false
     },
     "ANET": {
@@ -16,7 +16,7 @@
       "quantity": 18,
       "avg_price": 201.99,
       "entry_date": "2026-12-14",
-      "peak_price": 219.85,
+      "peak_price": 220.87,
       "is_scaled_out": false
     },
     "LLYVK": {
@@ -70,39 +70,39 @@
   },
   "raw_stats": {
     "cash": 612.8799999999987,
-    "total_asset": 19402.464999999997,
-    "profit_rate": -2.987675000000017,
+    "total_asset": 19508.679999999997,
+    "profit_rate": -2.4566000000000168,
     "holdings_count": 5,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 3.4202556748324517,
+    "mdd": 2.891548753134735,
     "turnover": 2.0299840000000002,
     "frequency": 1.2222222222222223,
     "total_fees": 3.79569,
     "current_prices": {
-      "PLTR": 196.59,
-      "ENTG": 157.755,
-      "FOX": 61.26,
-      "GKOS": 261.295,
-      "PTGX": 151.5,
-      "IOT": 42.734,
+      "PANW": 493.52,
+      "GKOS": 265.535,
+      "IOT": 43.563,
+      "ANET": 220.87,
+      "FOXA": 68.58,
+      "LYV": 189.4,
+      "FOX": 61.28,
       "LLYVK": 111.07,
-      "NTSK": 38.62,
-      "PANW": 488.981,
+      "PLTR": 197.63,
+      "BBIO": 92.9,
+      "ENTG": 157.44,
+      "CHYM": 34.1,
+      "NTSK": 39.085,
+      "SN": 250.14,
+      "PTGX": 152.19,
       "LLYVA": 109.66,
-      "SN": 250.31,
-      "BBIO": 92.205,
-      "CHYM": 34.05,
-      "ANET": 219.85,
-      "LYV": 189.55,
-      "FOXA": 68.57,
-      "WELL": 254.35
+      "WELL": 254.01
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 89.73923297550265,
+    "MDD": 91.3253537405958,
     "거래빈도": 6.111111111111112,
     "자본회전율": 4.0599680000000005
   }

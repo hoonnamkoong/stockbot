@@ -5,18 +5,26 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈와 맞물린 부정적 시장 심리. 투자 심리 악화.",
+        "posts_summary": "정치적 상황과 연계된 주가 하락에 대한 불만 표출. 마이크론 주가 언급 및 아시아 증시 대비 부정적 전망.",
         "sentiment": "-7",
-        "keywords": []
+        "keywords": [
+          "정치",
+          "주가 하락",
+          "증시"
+        ]
       }
     },
     "005930": {
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈와 결부된 부정적 여론 확산. 투자 심리 위축.",
-        "sentiment": "-7",
-        "keywords": []
+        "posts_summary": "정치적 이슈와 함께 주가 하락에 대한 불만 고조. 외국인 매매 동향 및 정부 배상 요구 언급.",
+        "sentiment": "-8",
+        "keywords": [
+          "정치",
+          "주가 하락",
+          "외국인"
+        ]
       }
     },
     "034020": {
@@ -36,12 +44,12 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "클라우드 및 AI 테마 상승 기대감. ETF 수급 및 전고점 돌파 전망.",
+        "posts_summary": "클라우드, AI 테마의 긍정적 흐름 및 나스닥 급등에 따른 기대감. ETF 수급 및 전고점 돌파 가능성 언급.",
         "sentiment": "5",
         "keywords": [
-          "AI",
-          "ETF",
-          "클라우드"
+          "AI 테마",
+          "ETF 수급",
+          "전고점"
         ]
       }
     },
@@ -75,7 +83,7 @@
       "name": "다우데이타",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 보안 호재와 주가 누르기 방지법 통과 기반 긍정적 전망. PBR 기반 목표가 상향.",
+        "posts_summary": "AI 보안 호재와 주가 누르기 방지법 통과에 따른 PBR 기반 목표가 상향. 양자보안결제 및 글로벌 보안업체로서의 입지 강화.",
         "sentiment": "7",
         "keywords": [
           "AI 보안",
@@ -88,11 +96,11 @@
       "name": "윈스테크넷",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "엔트로픽 협업 대상 확정 및 목표가 상향 뉴스 기반 긍정적 전망.",
+        "posts_summary": "앤트로픽과의 협업 및 사이버 보안 검증 프로그램 인정 호재. 목표가 상향 및 기술적 분석 기반 상승 기대.",
         "sentiment": "6",
         "keywords": [
-          "엔트로픽",
-          "사이버보안",
+          "앤트로픽",
+          "사이버 보안",
           "목표가"
         ]
       }

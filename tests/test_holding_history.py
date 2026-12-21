@@ -248,42 +248,64 @@ def telegram(monkeypatch):
     return fake
 
 
+def _finalize_runs(n=None, log=lambda *_: None):
+    """런 경계를 n번 넘기며 판정까지 간다(기본: 문턱을 막 넘을 만큼).
+
+    발송은 2026-12-21부터 공급 함수가 아니라 `finalize_supply_alert`가 한다 — 한
+    사이클 blip에 🚨를 울리지 않기 위해 연속 `SUPPLY_ALERT_RUNS`런을 요구하기
+    때문이다. 문턱 자체의 거동(측정 불가·리셋·억제 로그)은
+    `test_holding_history_alert_reason.py`가 전담하고, 여기서는 **집계와 문구**만 본다.
+    """
+    for _ in range(n or hh.SUPPLY_ALERT_RUNS):
+        hh._finalized = False
+        hh.finalize_supply_alert(log=log)
+
+
 def test_repeated_supply_failure_alerts_once(telegram):
     """같은 종목이 사이클마다 연속 실패해도 60분 안에는 한 번만 사람에게 간다."""
     p = FakeProvider({}, raises=['X'])
     for _ in range(3):
         supply_holding_history(['X'], {}, p, log=lambda *_: None)
+    assert telegram.sent == [], '공급 함수는 보내지 않는다 — 판정은 런 끝에 한 번'
+    _finalize_runs()
     assert len(telegram.sent) == 1
 
 
 def test_supply_failures_are_one_aggregate_alert(telegram):
-    """실패 종목이 여럿이어도 알림은 한 통 — 루프 안에서 종목마다 동기 발송하면
-    텔레그램 장애 때 종목 수 x 최대 30초로 사이클이 멈추고, 쿨다운도 기록되지 않아
-    매 사이클 반복된다. 진단 가치는 본문에 종목 목록으로 남긴다."""
+    """실패 종목이 여럿이어도 알림은 한 통 — 종목마다 동기 발송하면 텔레그램 장애 때
+    종목 수 x 최대 30초로 사이클이 멈추고, 쿨다운도 기록되지 않아 매 사이클 반복된다.
+    진단 가치는 본문에 종목 목록으로 남긴다."""
     p = FakeProvider({}, raises=['X', 'Y', 'Z'])
     supply_holding_history(['X', 'Y', 'Z'], {}, p, log=lambda *_: None)
+    _finalize_runs()
     assert len(telegram.sent) == 1
     assert all(c in telegram.sent[0] for c in 'XYZ')
 
 
-def test_alert_is_sent_after_loop_not_inside(monkeypatch):
-    """발송은 종목 루프가 끝난 뒤에만 일어난다 — 루프 중 발송이면 마지막 조회 전에 호출된다."""
+def test_nothing_is_sent_during_supply(monkeypatch):
+    """발송은 종목 루프 안은 물론 **심 루프 안에서도** 일어나지 않는다.
+
+    매매 루프 안에서 동기 발송이 SYNC_STAGE_DEADLINE_SEC에 잘리면 주문은 나가고
+    심 상태가 안 올라간다. 그리고 심 하나로는 '이 런이 장애인가'를 판정할 수 없다 —
+    2026-12-21 사고에서 성공한 심이 먼저, 실패한 심이 나중에 왔다.
+    """
     p = FakeProvider({}, raises=['X'])
     seen = []
-    monkeypatch.setattr('src.alerts.send_alert_once',
-                        lambda **k: seen.append(list(p.calls)) or True)
+    monkeypatch.setattr('src.alerts.send_alert_once', lambda **k: seen.append(1) or True)
     supply_holding_history(['X', 'Y'], {}, p, log=lambda *_: None)
-    assert seen == [['X', 'Y']]
+    assert seen == []
+    assert p.calls == ['X', 'Y'], '조회는 그대로 전부 돈다'
 
 
-def test_failures_across_sims_in_one_process_send_once(telegram, monkeypatch):
-    """attach는 심마다 불린다. 두 심이 같은 사이클에서 실패해도 발송은 1회 — 쿨다운이
-    기록되지 않는 발송 장애에서도 뒤 심들이 동기 재시도로 사이클을 잡아먹지 않는다."""
-    calls = []
-    monkeypatch.setattr('src.alerts.send_alert_once', lambda **k: calls.append(1) or False)
-    for _ in range(2):
-        supply_holding_history(['X'], {}, FakeProvider({}, raises=['X']), log=lambda *_: None)
-    assert len(calls) == 1
+def test_failures_across_sims_in_one_process_send_once(telegram):
+    """attach는 심마다 불린다. 두 심이 같은 런에서 실패해도 발송은 1회이고, 본문은
+    실패한 종목만 담는다(성공한 심의 종목이 섞이면 진단이 엉킨다)."""
+    supply_holding_history(['B'], {}, FakeProvider({'B': _rows()}), log=lambda *_: None)
+    supply_holding_history(['X'], {}, FakeProvider({}, raises=['X']), log=lambda *_: None)
+    _finalize_runs()
+    assert len(telegram.sent) == 1
+    # 종목 목록 자리만 본다. 본문 전체에 'B'를 찾으면 `<b>` 태그와 'StockBot'에 걸린다.
+    assert '보유 종목 1개(X)' in telegram.sent[0], telegram.sent[0]
 
 
 def test_log_line_names_failed_codes():
@@ -303,16 +325,23 @@ def test_alert_text_names_supply_failure_and_not_unusable_history(telegram):
     """(a) 공급 실패만 알린다. (b) 공급은 됐지만 이력이 짧아 못 쓰는 경우는 이 알림이 아니다 —
     무음 심을 진단하는 사람이 어느 쪽이 울렸는지 오해하면 안 된다."""
     supply_holding_history(['X'], {}, FakeProvider({}, raises=['X']), log=lambda *_: None)
+    _finalize_runs()
     text = telegram.sent[0]
     assert 'X' in text and '공급 실패' in text
     assert '짧' in text and '별개' in text  # (b)는 따로라는 단서가 있다
 
 
 def test_alert_failure_never_breaks_supply(monkeypatch):
-    """알림 경로가 터져도 매매 경로(이력 공급)는 계속된다."""
+    """알림 경로가 터져도 매매 경로(이력 공급)는 계속된다.
+
+    발송이 공급 함수 밖으로 나간 뒤에도 이 계약은 유지돼야 한다 — 그래서 판정까지
+    같이 돌린다. 여기서 `_finalize_runs`를 빼면 테스트가 통과하지만 **아무것도
+    검증하지 않는다**(공급은 더 이상 발송 경로를 타지 않으므로).
+    """
     def boom(*a, **k):
         raise RuntimeError('alert down')
     monkeypatch.setattr('src.alerts.send_alert_once', boom)
     out = supply_holding_history(['X', 'B'], {}, FakeProvider({'B': _rows()}, raises=['X']),
                                  log=lambda *_: None)
     assert set(out) == {'B'}
+    _finalize_runs()  # 판정에서 터져도 예외가 위로 새지 않는다

@@ -90,9 +90,14 @@ def _no_real_http_post(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _reset_holding_alert_flag(monkeypatch):
-    """보유 이력 공급 실패 알림의 '프로세스당 한 번' 플래그도 프로세스 상태다 — 앞 테스트가
-    켜 두면 뒤 테스트의 알림이 억제된다."""
-    monkeypatch.setattr('src.trade.holding_history._alert_attempted', False)
+    """보유 이력 공급 집계도 프로세스 상태다 — 앞 테스트가 남긴 실패 종목이나 '판정했다'
+    플래그가 뒤 테스트의 알림을 억제하거나 없는 실패를 만들어 낸다.
+
+    `_supply_failed`는 리스트라 **새 리스트로 갈아끼운다** — clear()로 비우면
+    monkeypatch가 테스트 끝에 되돌려 줄 원본이 이미 망가진 뒤다."""
+    monkeypatch.setattr('src.trade.holding_history._supply_fetched', 0)
+    monkeypatch.setattr('src.trade.holding_history._supply_failed', [])
+    monkeypatch.setattr('src.trade.holding_history._finalized', False)
 
 
 @pytest.fixture(autouse=True)

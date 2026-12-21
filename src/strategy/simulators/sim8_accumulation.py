@@ -92,8 +92,10 @@ def _features(candidates):
     for code, _, _, _, _ in rows:
         if code not in zf or code not in zo or code not in zc:
             continue
-        # 배수를 곱하지 않는다. 부호 민감 축(`iv > 0` 돌파 · `iv < 0` 청산)에 곱셈
-        # 가중을 붙이면 v가 음수일 때 '가중'이 역방향 증폭이 된다. 위 주석 참조.
+        # 배수를 곱하지 않는다 — 위 주석의 측정 참조. 배수가 실제로 문 곳은
+        # `INFO_ACCUM_MIN = 1.5`(매집 단계)뿐이었다: 동시매수 종목은 1.5/1.3 = 1.15만
+        # 넘으면 통과해서 **그 종목에만 임계가 낮았다**. 돌파(`iv > 0`)와 청산
+        # (`iv < 0`)은 임계가 0이라 양수 배수로는 부호가 안 바뀌어 영향이 없었다.
         info[code] = zf[code] + zo[code] + zc[code]
     return info, zamt
 

@@ -27,6 +27,31 @@
       "code": "034020",
       "name": "두산에너빌리티",
       "rank": 5
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 1
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 2
+    },
+    {
+      "code": "042660",
+      "name": "한화오션",
+      "rank": 3
+    },
+    {
+      "code": "203650",
+      "name": "드림시큐리티",
+      "rank": 4
+    },
+    {
+      "code": "054920",
+      "name": "한컴위드",
+      "rank": 5
     }
   ],
   "daily_deep_dive_codes": [
@@ -34,7 +59,12 @@
     "064400",
     "480200",
     "066570",
-    "034020"
+    "034020",
+    "005930",
+    "000660",
+    "042660",
+    "203650",
+    "054920"
   ],
   "morning_reported_info": [
     {
@@ -63,7 +93,33 @@
       "rank": 5
     }
   ],
-  "afternoon_reported_info": [],
+  "afternoon_reported_info": [
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 1
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 2
+    },
+    {
+      "code": "042660",
+      "name": "한화오션",
+      "rank": 3
+    },
+    {
+      "code": "203650",
+      "name": "드림시큐리티",
+      "rank": 4
+    },
+    {
+      "code": "054920",
+      "name": "한컴위드",
+      "rank": 5
+    }
+  ],
   "morning_complete": false,
   "afternoon_complete": false,
   "daily_complete": false

@@ -723,6 +723,20 @@ def run_trade_loop(ctx: PipelineContext) -> None:
     except Exception as e:
         ctx.log(f'[TradeLoop] KIS 거부율 점검 실패(무시): {e}')
 
+    # 보유 이력 공급 실패 판정(런당 1회). 위 주석의 'state_was_written() 앞'이 여기도
+    # 그대로 필요하다 — 연속 카운터가 alert_dedup.json에 쓰이기 때문이다.
+    #
+    # 여기 한 곳이면 두 경로가 다 덮인다: 심 루프(trade_engine)와 program_trader가
+    # 같은 프로세스에서 같은 모듈 집계에 쌓고, attach_holding_history 호출자는 그
+    # 둘뿐이다(EOD는 이 경로를 쓰지 않는다). 그리고 이 자리는 매매 `while` 루프
+    # **밖**이라 바퀴를 두 번 돌아도 판정은 한 번이다 — 바퀴마다 세면 한 런이
+    # 혼자 연속 문턱을 넘어 blip 억제가 통째로 무력화된다.
+    try:
+        from src.trade import holding_history
+        holding_history.finalize_supply_alert(now=ctx.now_kst, log=ctx.log)
+    except Exception as e:
+        ctx.log(f'[TradeLoop] 보유 이력 공급 판정 실패(무시): {e}')
+
     alerts_written = alerts.state_was_written()
     if (traded_sim_id or regime_refreshed or money_at or alerts_written
             or buzz_free_ran or us_brief_sent):

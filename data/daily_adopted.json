@@ -5,10 +5,11 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "산타 랠리 기대감 및 공매도 금지 관련 언급. 전반적으로 긍정적 전망이나 구체적인 팩트 기반 분석은 부족.",
+        "posts_summary": "수급 및 실적 기반 상승 기대와 공매도 금지 정책 기대감.",
         "sentiment": "3",
         "keywords": [
-          "산타랠리",
+          "수급",
+          "실적",
           "공매도"
         ]
       }
@@ -17,10 +18,11 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "대통령 지지율 및 정치적 이슈와 연관된 언급이 다수. HBM 관련 기대감과 외국인 공매도 관련 언급 존재.",
+        "posts_summary": "HBM 시장 경쟁력 강화 기대감 속 정치적 이슈 혼재.",
         "sentiment": "2",
         "keywords": [
           "HBM",
+          "숏스퀴즈",
           "공매도"
         ]
       }
@@ -81,11 +83,12 @@
       "name": "인터엑스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "신규 상장주로서 높은 변동성 및 주포 관련 언급. AI 등 제조업 관련 기술 기대감 존재.",
-        "sentiment": "1",
+        "posts_summary": "신규 상장주, 높은 회전율 속 급등세 지속 가능성.",
+        "sentiment": "5",
         "keywords": [
-          "AI",
-          "신규주"
+          "신규주",
+          "회전율",
+          "AI"
         ]
       }
     },
@@ -93,12 +96,12 @@
       "name": "한컴위드",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "한컴위드의 국정원 KCMVP 통과 사실 및 호재 뉴스 언급. 안랩과의 비교 및 외국인/기관 매수세 관찰.",
+        "posts_summary": "국정원 KCMVP 통과 및 호재 뉴스 기반 보안주 강세.",
         "sentiment": "4",
         "keywords": [
           "KCMVP",
-          "호재 뉴스",
-          "외국인/기관"
+          "보안주",
+          "외인 기관"
         ]
       }
     },
@@ -119,9 +122,13 @@
       "name": "드림시큐리티",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "상한가 후 급락에 대한 실망감과 불안감 표출. 특별한 공시나 테마 언급 부족.",
-        "sentiment": "-5",
-        "keywords": []
+        "posts_summary": "급락 후 상승 여부 불확실, 테마 모멘텀 부재.",
+        "sentiment": "-3",
+        "keywords": [
+          "상한가",
+          "폭락",
+          "보안주"
+        ]
       }
     },
     "051630": {

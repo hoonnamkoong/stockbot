@@ -14,7 +14,11 @@ NEAR_ACCUM_MAX = 0.98    # 매집 단계 상한
 NEAR_BREAK = 1.00        # 돌파 단계 하한 (신고가)
 
 INFO_ACCUM_MIN = 1.5     # 매집 단계 정보축 임계
-CONSENSUS_BOOST = 1.3    # 외인·기관 동시 순매수 가중 (Kyle: 정보거래자 합의)
+# 2026-12-22: `CONSENSUS_BOOST = 1.3`(외인·기관 동시 순매수 가중)을 제거했다.
+# 104거래일 패널에서 동시매수 칸이 외인단독 칸보다 **−5.36bp**(t=−0.57)로 오히려 나빴고,
+# 적용/미적용 상위 5종목의 자카드가 0.667인데 성과 차이는 +0.15bp였다 — 선택은 1/3을
+# 바꾸면서 성과는 안 바꿨다. 주석의 근거("Kyle: 정보거래자 합의")는 지지되지 않았다.
+# 기관을 감점으로 돌리는 것도 이득 0이다(+0.04bp, MDE 15.0bp). → tests/test_sim8_no_consensus_boost.py
 MIN_SAMPLE = 10          # 횡단면 z 최소 표본. 미달이면 신호를 만들지 않는다.
 MIN_AMOUNT = 1_000_000_000
 
@@ -85,13 +89,12 @@ def _features(candidates):
     zamt = _zmap([(r[0], r[4]) for r in rows])
 
     info = {}
-    for code, frgn_r, orgn_r, _, _ in rows:
+    for code, _, _, _, _ in rows:
         if code not in zf or code not in zo or code not in zc:
             continue
-        v = zf[code] + zo[code] + zc[code]
-        if frgn_r > 0 and orgn_r > 0:
-            v *= CONSENSUS_BOOST
-        info[code] = v
+        # 배수를 곱하지 않는다. 부호 민감 축(`iv > 0` 돌파 · `iv < 0` 청산)에 곱셈
+        # 가중을 붙이면 v가 음수일 때 '가중'이 역방향 증폭이 된다. 위 주석 참조.
+        info[code] = zf[code] + zo[code] + zc[code]
     return info, zamt
 
 

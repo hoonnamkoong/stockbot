@@ -169,3 +169,29 @@ def test_HTTP_오류는_재시도하지_않는다():
         except Exception:
             pass
     assert m.call_count == 1
+
+
+# 2026-12-18 최종 리뷰 — 유니버스 저장이 비원자적이면 폴백 원본을 잃는다.
+# 갱신은 이제 사람이 터미널에서 돌리고(나스닥이 runner를 차단), Ctrl-C는 현실적인
+# 입력이다. 예전에는 다음 런이 나스닥에서 다시 받아 복구했지만 그 경로가 없어졌다.
+# 파일이 잘린 채 남으면 resolve_universe가 폴백할 것을 잃고 워치리스트가 통째로 빈다.
+# (이 레포는 같은 비원자 저장으로 DART 이관 첫 런을 날린 적이 있다.)
+
+def test_저장_중_예외가_나도_기존_파일이_남는다(tmp_path):
+    import json as _json
+    from unittest import mock as _mock
+    from src.data import us_universe as u
+
+    p = tmp_path / 'us_universe.json'
+    p.write_text(_json.dumps([{'symbol': 'KEEP', 'name': 'Keep', 'market_cap': 1.0}]),
+                 encoding='utf-8')
+    before = p.read_text(encoding='utf-8')
+
+    # 직렬화 도중 터지는 상황(Ctrl-C·디스크 가득과 같은 모양).
+    with _mock.patch.object(u.json, 'dump', side_effect=KeyboardInterrupt):
+        try:
+            u.save_universe([{'symbol': 'NEW', 'name': 'New', 'market_cap': 2.0}], str(p))
+        except KeyboardInterrupt:
+            pass
+
+    assert p.read_text(encoding='utf-8') == before, '쓰기가 중단되며 원본이 깨졌다'

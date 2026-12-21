@@ -26,7 +26,7 @@ def test_스크리너가_죽으면_직전_유니버스를_쓴다():
          mock.patch.object(r.alerts, 'send_alert', side_effect=lambda t, **k: alerts.append(t)):
         rows, stale = r.resolve_universe('data/us_universe.json')
     assert rows == prev and stale is True
-    assert len(alerts) == 1 and '직전' in alerts[0]
+    assert alerts == [], '폴백은 이제 정상 상태다 — 매 런 알리면 도배가 된다'
 
 
 def test_스크리너가_살아있으면_그걸_쓴다():
@@ -77,3 +77,26 @@ def test_폴백_사유가_런_로그에도_남는다(capsys):
     out = capsys.readouterr().out
     assert 'RuntimeError' in out, '예외 타입이 런 로그에 없다'
     assert '소프트 차단' in out, '예외 메시지가 런 로그에 없다'
+
+
+def test_폴백_중에도_워치리스트가_전부_비면_알린다():
+    """폴백 알림을 걷는 것이 사고 알림까지 걷어서는 안 된다.
+
+    폴백은 정상 상태가 됐지만 세 심이 동시에 0종목인 것은 여전히 사고다. 알림을
+    줄이는 변경이 '줄여야 할 것'과 '남겨야 할 것'을 같이 지우지 않았는지 지킨다.
+    """
+    prev = [{'symbol': 'AAPL', 'name': 'Apple', 'market_cap': 1.0}]
+    with mock.patch.object(r, 'fetch_us_universe', side_effect=RuntimeError('ReadTimeout')), \
+         mock.patch.object(r, 'load_universe', return_value=prev), \
+         mock.patch.object(r, 'fetch_cik_map', return_value={}), \
+         mock.patch.object(r, 'build_watchlists_for_universe', return_value=({}, {}, {})), \
+         mock.patch.object(r, 'save_sim1_watchlist'), \
+         mock.patch.object(r, 'save_sim2_watchlist'), \
+         mock.patch.object(r, 'save_sim3_watchlist'), \
+         mock.patch.object(r, 'refresh_sim4_watchlist'), \
+         mock.patch.object(r, 'load_sim1_holdings', return_value=set()), \
+         mock.patch.object(r.alerts, 'send_alert') as alert:
+        r._run()
+    bodies = [c.args[0] for c in alert.call_args_list]
+    assert any('전부 비었' in b for b in bodies), '폴백 중 전멸을 조용히 넘겼다'
+    assert not any('유니버스 조회 실패' in b for b in bodies), '폴백 알림이 아직 간다'

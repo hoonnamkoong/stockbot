@@ -27,9 +27,11 @@ import src.trade.holding_history as hh
 
 
 def _fresh():
-    """거부 집계와 '이미 알렸다' 플래그는 클래스·모듈 레벨이라 테스트가 샌다."""
+    """거부 집계와 공급 집계는 클래스·모듈 레벨이라 테스트가 샌다."""
     KISDataProvider.reject_counts.clear()
-    hh._alert_attempted = False
+    hh._supply_fetched = 0
+    hh._supply_failed.clear()
+    hh._finalized = False
 
 
 def _capture(codes=('326030',)):
@@ -102,12 +104,151 @@ def test_알림_자체가_터져도_매매를_막지_않는다():
     assert any('알림 자체가 실패' in m for m in logged), logged
 
 
-def test_한_프로세스에서_한_번만_시도한다():
-    """사이클당 심 17개가 각자 부른다. 매번 보내면 텔레그램 장애 때 심 사이에서
-    잘려 주문은 나가고 심 상태가 안 올라간다."""
+def test_한_런에서_한_번만_판정한다():
+    """사이클당 심 17개가 각자 공급을 부르지만 판정은 런당 한 번이다.
+
+    심마다 보내면 텔레그램 장애 때 심 사이에서 잘려 주문은 나가고 심 상태가 안
+    올라간다. 그리고 **두 번 세면 한 런이 혼자 연속 문턱을 넘어** blip 억제가
+    통째로 무력화된다 — 그래서 발송 수뿐 아니라 카운터 증가도 한 번이어야 한다.
+    """
     _fresh()
-    sent = []
-    with mock.patch('src.alerts.send_alert_once', lambda **kw: sent.append(kw)):
+    hh._record_supply(3, ['326030'])
+    bumped, sent = [], []
+    with mock.patch('src.alerts.bump_outage_streak',
+                    lambda key, outage, **kw: (bumped.append(outage), 9)[1]), \
+         mock.patch('src.alerts.send_alert_once', lambda **kw: sent.append(kw)):
         for _ in range(5):
-            hh._alert_supply_failed(['326030'], lambda *a, **k: None)
-    assert len(sent) == 1, '프로세스당 한 번이어야 한다'
+            hh.finalize_supply_alert(log=lambda *a, **k: None)
+    assert len(sent) == 1, '런당 한 번이어야 한다'
+    assert bumped == [True], '카운터도 한 번만 세야 한다'
+
+
+def test_문구가_제거된_상수_폴백을_약속하지_않는다():
+    """동작 가드는 `test_sim4_atr_fallback.py::test_no_atr_stop_without_history`에
+    이미 있다 — 이력이 없으면 ATR 손절을 **내지 않는다**(2026-11-28 `36ea69439`가
+    `atr_pct=3.0` 상수 폴백을 제거했다). 그런데 알림 문구는 2026-12-21까지
+    "적응형 청산이 고정 %로 퇴화합니다"라고 말했다.
+
+    두 서술은 **위험의 방향이 반대다**. 고정 %라면 손절선이 남지만, 실제로는 그
+    사이클에 ATR 손절선이 없다 — 문구가 위험을 과소 표현한다. 동작이 가드돼 있어도
+    사람이 읽는 문구가 어긋나면 사람의 판단이 틀린다. 그래서 둘을 묶어 둔다.
+    """
+    _fresh()
+    text = _capture()
+    assert '고정 %로 퇴화' not in text, '제거된 상수 폴백을 약속하면 안 된다'
+    assert '꺼집니다' in text, '실제 동작(판정이 꺼진다)이 본문에 있어야 한다'
+    assert '<b>없습니다</b>' in text, '손절선이 없다는 사실이 강조돼야 한다'
+
+
+def test_본문에_마크다운_강조를_쓰지_않는다():
+    """발송은 텔레그램 HTML(`<b>`)이다. `**굵게**`를 쓰면 사람이 별표를 눈으로 본다
+    — 2026-12-17 `906d91661`이 같은 부류(서식 깨짐)를 고쳤다."""
+    _fresh()
+    assert '**' not in _capture()
+
+
+# ── 연속 문턱(2026-12-21) ────────────────────────────────────────
+#
+# 한 런짜리 blip이 🚨를 울렸다(런 50737229196, 14:43 KST — KIS 일봉 TR HTTP 500 1회,
+# 장중 120런 중 1런, 2분 뒤 자가복구). 아래는 **실제 카운터**를 쓴다 — mock으로
+# 세면 bump_outage_streak의 리셋 의미를 내가 오해해도 초록이 된다.
+
+def _run(tmp_path, fetched, failed, sent):
+    """런 하나를 흉내 낸다. 모듈 집계는 프로세스 수명이라 런마다 비운다."""
+    _fresh()
+    hh._record_supply(fetched, list(failed))
+    with mock.patch('src.alerts.send_alert_once', lambda **kw: sent.append(kw)):
+        hh.finalize_supply_alert(log=lambda *a, **k: None, data_dir=str(tmp_path))
+
+
+def test_한_런짜리_실패는_알리지_않는다(tmp_path):
+    sent = []
+    _run(tmp_path, 3, ['000155'], sent)
+    assert sent == [], '2분 뒤 스스로 복구되는 blip이다'
+
+
+def test_억제했다는_사실은_로그에_남는다(tmp_path):
+    """안 보낸 것과 안 돈 것이 같은 모양이면, 다음 사람이 '알림이 없었으니 문제도
+    없었다'로 읽는다 — 2026-12-17 선례가 같은 이유로 억제 로그를 요구했다."""
+    _fresh()
+    hh._record_supply(3, ['000155'])
+    logged = []
+    hh.finalize_supply_alert(log=lambda m: logged.append(m), data_dir=str(tmp_path))
+    assert any('억제' in m and '000155' in m for m in logged), logged
+
+
+def test_연속_두_런째에_발송한다(tmp_path):
+    sent = []
+    _run(tmp_path, 3, ['000155'], sent)
+    _run(tmp_path, 3, ['000155'], sent)
+    assert len(sent) == 1, '문턱을 넘으면 보낸다'
+    assert '연속 2런째' in sent[0]['text'], sent[0]['text']
+    assert '000155' in sent[0]['text']
+
+
+def test_정상_런이_끼면_카운터가_리셋된다(tmp_path):
+    """실패 → 정상 → 실패는 '연속 2런'이 아니다. 지속 장애만 골라야 한다."""
+    sent = []
+    _run(tmp_path, 3, ['000155'], sent)
+    _run(tmp_path, 3, [], sent)          # 정상 런
+    _run(tmp_path, 3, ['000155'], sent)
+    assert sent == [], '다시 1런째여야 한다'
+
+
+def test_조회_0인_런은_카운터를_건드리지_않는다(tmp_path):
+    """보유가 없거나 후보 이력이 전부 충분하면 조회가 0이다 — '정상'이 아니라
+    **측정 불가**다. 정상으로 접으면 그런 런마다 리셋돼 문턱에 영영 닿지 못한다."""
+    sent = []
+    _run(tmp_path, 3, ['000155'], sent)
+    _run(tmp_path, 0, [], sent)          # 측정 불가 — 리셋하면 안 된다
+    _run(tmp_path, 3, ['000155'], sent)
+    assert len(sent) == 1, '측정 불가가 연속을 끊으면 안 된다'
+
+
+def test_판정_실패는_매매로_올라오지_않는다(tmp_path):
+    _fresh()
+    hh._record_supply(3, ['000155'])
+    logged = []
+    with mock.patch('src.alerts.bump_outage_streak',
+                    mock.Mock(side_effect=RuntimeError('db-data 없음'))):
+        hh.finalize_supply_alert(log=lambda m: logged.append(m))
+    assert any('판정 자체가 실패' in m for m in logged), logged
+
+
+def test_에필로그가_판정을_부른다():
+    """fail-open 가드. 이 호출이 빠지면 알림이 **영영** 안 나가고, 지금보다 나쁘다.
+
+    손목록으로 막지 않는다 — `attach_holding_history`를 부르는 모듈을 AST로 찾고,
+    그 전수가 아는 둘인지까지 고정한다. 셋째가 생기면(다른 프로세스일 수 있다)
+    이 테스트가 먼저 터져서 판정 지점을 다시 보게 만든다.
+    """
+    import ast
+    import io
+    root = os.path.join(os.path.dirname(__file__), '..')
+
+    def _calls(rel):
+        with io.open(os.path.join(root, rel), encoding='utf-8') as f:
+            tree = ast.parse(f.read())
+        out = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                fn = node.func
+                out.add(fn.attr if isinstance(fn, ast.Attribute) else
+                        getattr(fn, 'id', ''))
+        return out
+
+    callers = []
+    for sub in ('src', 'scripts'):
+        for dirpath, _dirs, files in os.walk(os.path.join(root, sub)):
+            for name in files:
+                if not name.endswith('.py'):
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, name), root)
+                if 'attach_holding_history' in _calls(rel):
+                    callers.append(rel.replace('\\', '/'))
+
+    assert callers, '공급 호출자를 하나도 못 찾았다 — 탐색이 고장났다'
+    assert sorted(callers) == ['src/pipeline/workers/program_trader.py',
+                               'src/pipeline/workers/trade_engine.py'], callers
+    assert 'finalize_supply_alert' in _calls('scripts/trade_loop.py'), \
+        '두 호출자를 품는 프로세스(trade_loop)가 판정을 불러야 한다'

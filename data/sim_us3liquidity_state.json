@@ -8,7 +8,7 @@
       "quantity": 28,
       "avg_price": 131.49,
       "entry_date": "2026-12-10",
-      "peak_price": 140.97,
+      "peak_price": 145.555,
       "is_scaled_out": false
     },
     "MU": {
@@ -40,11 +40,11 @@
       "quantity": 8,
       "avg_price": 456.17,
       "entry_date": "2026-12-10",
-      "peak_price": 462.4,
+      "peak_price": 462.59,
       "is_scaled_out": false
     }
   },
-  "peak_nav": 21005.42,
+  "peak_nav": 21172.922999999995,
   "total_fees": 18.05191,
   "history": [
     20000
@@ -52,48 +52,48 @@
   "daily_trades": [],
   "cooldown_codes": {},
   "rebalance": {
-    "elapsed": 6,
-    "last_seen": "20261218"
+    "elapsed": 7,
+    "last_seen": "20261221"
   },
   "raw_stats": {
     "cash": 1948.089999999997,
-    "total_asset": 21005.42,
-    "profit_rate": 5.027099999999991,
+    "total_asset": 21172.922999999995,
+    "profit_rate": 5.864614999999976,
     "holdings_count": 5,
     "win_rate": 0,
     "profit_factor": 1.0,
     "mdd": 0.0,
     "turnover": 0.9025955,
-    "frequency": 0.5555555555555556,
+    "frequency": 0.45454545454545453,
     "total_fees": 18.05191,
     "current_prices": {
-      "PANW": 486.455,
-      "META": 711.735,
-      "ORCL": 120.66,
-      "SNDK": 92.365,
-      "LLY": 1316.555,
-      "AAPL": 336.46,
-      "TSM": 356.24,
-      "MRVL": 175.185,
-      "INTC": 58.805,
-      "MU": 807.21,
-      "TSLA": 392.67,
-      "MSFT": 451.7,
-      "AVGO": 391.385,
-      "NVDA": 140.97,
-      "AMD": 511.99,
-      "GOOG": 278.704,
-      "GOOGL": 282.46,
-      "PLTR": 204.365,
-      "AMZN": 264.13,
-      "DELL": 354.035
+      "LLY": 1313.6,
+      "PLTR": 207.135,
+      "TSM": 360.94,
+      "SNDK": 89.96,
+      "PANW": 491.44,
+      "DELL": 357.01,
+      "AVGO": 396.315,
+      "TSLA": 404.56,
+      "GOOGL": 295.74,
+      "META": 729.59,
+      "GOOG": 291.515,
+      "INTC": 57.85,
+      "MRVL": 174.68,
+      "MU": 798.025,
+      "MSFT": 462.59,
+      "ORCL": 124.56,
+      "AMD": 509.931,
+      "AMZN": 268.695,
+      "AAPL": 337.9,
+      "NVDA": 145.555
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
     "MDD": 100.0,
-    "거래빈도": 2.7777777777777777,
+    "거래빈도": 2.2727272727272725,
     "자본회전율": 1.805191
   }
 }

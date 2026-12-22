@@ -49,7 +49,7 @@ def new_turn(turn_id: str, capital: float, positions: dict,
     """
     basis = {code: float(p.get('avg_price', 0)) for code, p in positions.items()}
     return {'id': turn_id, 'capital': float(capital), 'basis': basis,
-            'by_tag': {}, 'active_tag': None}
+            'by_tag': {}, 'active_tag': None, 'scope': sorted(positions)}
 
 
 def switch_tag(turn: dict, positions: dict, new_tag: str, current_prices: dict) -> None:
@@ -88,6 +88,9 @@ def record_buy(turn: dict, code: str, qty: int, price: float, prev_qty: int) -> 
         basis[code] = (basis[code] * prev_qty + price * qty) / (prev_qty + qty)
     else:
         basis[code] = price
+    scope = turn.setdefault('scope', [])
+    if code not in scope:
+        scope.append(code)
 
 
 def record_sell(turn: dict, positions: dict, code: str, qty: int, price: float) -> None:
@@ -109,7 +112,10 @@ def record_sell(turn: dict, positions: dict, code: str, qty: int, price: float) 
 
 
 def prune_basis(turn: dict, positions: dict) -> None:
-    """전량 매도된 종목의 기준가를 정리한다(손익은 record_sell이 이미 귀속시켰다)."""
+    """전량 매도된 종목의 기준가를 정리한다(손익은 record_sell이 이미 귀속시켰다).
+
+    scope는 지우지 않는다 — 처분된 종목이 이 턴 소속이었음을 사후에 알아야 화면이 확정 손익을 귀속한다.
+    """
     basis = turn.get('basis', {})
     for code in list(basis):
         if code not in positions:

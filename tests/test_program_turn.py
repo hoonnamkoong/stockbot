@@ -198,3 +198,23 @@ def test_sim10_tag_follows_active_regime():
 def test_sim10_unknown_regime_falls_back_to_sim_id():
     """국면을 못 읽었으면(스냅샷 오염 등) 심 id로 폴백 — 손익이 유실되지 않는다."""
     assert _resolve_active_tag("sim10_orchestrator", {}) == "sim10_orchestrator"
+
+
+def test_새_턴은_이월_종목을_scope로_잡는다():
+    t = new_turn('t1', 3_000_000, {'005930': {'avg_price': 70000.0, 'quantity': 10}})
+    assert t['scope'] == ['005930']
+
+
+def test_매수한_종목이_scope에_들어가고_중복되지_않는다():
+    t = new_turn('t1', 3_000_000, {})
+    record_buy(t, '000660', 5, 200000.0, 0)
+    record_buy(t, '000660', 5, 210000.0, 5)
+    assert t['scope'] == ['000660']
+
+
+def test_전량_매도해도_scope에서_빠지지_않는다():
+    # 처분된 종목이 이 턴 소속이었는지를 사후에 알아야 화면이 손익을 귀속할 수 있다.
+    t = new_turn('t1', 3_000_000, {'005930': {'avg_price': 70000.0, 'quantity': 10}})
+    prune_basis(t, {})
+    assert t['basis'] == {}
+    assert t['scope'] == ['005930']

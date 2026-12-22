@@ -186,10 +186,14 @@ export async function GET(request: Request) {
                     by_tag: {},
                     active_tag: null,
                     // scope 정의는 파이썬 `new_turn`과 같아야 한다 — opening_basis는
-                    // avg_price>0만 담아 더 좁다(freezeTurn의 같은 주석 참고). 원장을 못
-                    // 읽었으면(positions가 빈 폴백) 좁은 scope로 '측정됨'처럼 보이지 않게
-                    // config 쪽을 쓴다.
-                    scope: ledgerOk ? Object.keys(positions) : Object.keys(cfgTurn.opening_basis || {}),
+                    // avg_price>0만 담아 더 좁다(freezeTurn의 같은 주석 참고).
+                    //
+                    // 원장을 못 읽었으면 positions가 빈 폴백이라 scope는 []가 되고,
+                    // summarizeTurnExits가 빈 scope를 no_scope(측정 불가)로 받는다 — 그게
+                    // 맞다. 여기서 opening_basis로 메우면 ON 시점 보유로 scope가 고정돼
+                    // **턴 도중 매수한 종목의 청산이 합계에서 빠진 채 '측정됨'으로** 그려진다.
+                    // record_buy가 막은 '반쪽 scope'와 같은 모양이다(PR #229).
+                    scope: Object.keys(positions),
                 };
         }
         return NextResponse.json({

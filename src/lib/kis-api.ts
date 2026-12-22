@@ -800,7 +800,12 @@ export async function getRealTradeHistory(startDate?: string, endDate?: string):
                 trCont: res.headers['tr_cont'] || '',
             };
         });
-        if (truncated) console.error('[KIS-API] 체결 내역 연속조회가 페이지 상한에 걸렸다(일부만 읽음)');
+        if (truncated) {
+            // 페이지 상한에 걸렸다 — 일부만 읽은 걸 '다 읽었다'로 올리면 턴 손익이 조용히 틀린다.
+            // 부분 배열을 정상처럼 돌려주느니 이 함수의 기존 실패 계약(`[]`)으로 올린다.
+            console.error('[KIS-API] 체결 내역 연속조회가 페이지 상한에 걸렸다 → 측정 불가');
+            return [];
+        }
         console.log(`[KIS-API] 체결 내역 ${output1.length}건 조회 완료`);
 
         const fills = output1.map((item: any) => ({

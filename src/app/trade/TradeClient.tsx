@@ -78,6 +78,8 @@ function TradeContent() {
     const [historyLoading, setHistoryLoading] = useState(false);
     // 체결 내역 조회의 성공 여부와 실제 조회 창. 실패(ok=false)와 '매매 없음'을 가르는 근거다.
     const [historyReal, setHistoryReal] = useState<{ ok: boolean; from: string; to: string } | null>(null);
+    // 마지막으로 끝난 조회가 쓴 시작일(undefined = 아직 한 번도 안 끝남). 현재 필요한 창과 다르면 '받는 중'이다.
+    const [historyFetchedFrom, setHistoryFetchedFrom] = useState<string | null | undefined>(undefined);
     
     // AI Reason Modal
     const [reasonModalOpen, setReasonModalOpen] = useState(false);
@@ -166,6 +168,7 @@ function TradeContent() {
             setHistoryReal(null);
         } finally {
             setHistoryLoading(false);
+            setHistoryFetchedFrom(historyFrom);
         }
     }, [historyFrom]);
 
@@ -345,12 +348,24 @@ function TradeContent() {
         // (id·시각·scope·원금)으로 화면이 체결 내역에서 다시 센다. 직전 턴의 pnl은 보지 않는다
         // (새 기준 항목의 pnl은 null이라 측정 실패로 오독된다).
         const historyOk = historyReal?.ok === true;
+        // 아직 안 받았거나 필요한 창으로 다시 받는 중 — 실패가 아니다. 실패 문구를 지어내지 않는다.
+        const historyPending = historyFetchedFrom === undefined || historyFetchedFrom !== historyFrom;
         const windowFrom = historyReal?.from ?? null;
         const turnSrc = programTurn ?? programLastTurn;
         const turnIsLive = programEnabled && !!programTurn;
         const turnCapital = turnSrc?.capital ?? 0;
         const turnStartedAtStr: string | null = turnSrc?.started_at ?? null;
-        const turn = {
+        // 동결된 직전 턴이 옛 기준이면 그때 기록된 pnl을 보여 주되 '구 기준'으로 구분한다.
+        // (진행 중 턴에 scope가 없으면 no_scope가 맞다 — basis 역산은 처분분이 빠진 거짓이다.)
+        const legacyLast = !programTurn && !!programLastTurn && !isExitsBasis(programLastTurn);
+        const legacyPnl = legacyLast ? (programLastTurn!.pnl ?? null) : null;
+        const turn = legacyLast ? {
+            has: true,
+            pnl: legacyPnl,
+            ratePct: legacyPnl !== null && turnCapital > 0 ? (legacyPnl / turnCapital) * 100 : null,
+            measurable: legacyPnl !== null && turnCapital > 0,
+            exitCount: 0, pendingCount: 0, reason: null as TurnExitsSummary['reason'],
+        } : {
             has: !!turnSrc,
             ...summarizeTurnExits({
                 history, historyOk, windowFrom,
@@ -385,6 +400,7 @@ function TradeContent() {
         });
         // summarizeToday는 history만 봐서 조회 실패를 '오늘 매매 없음(0원)'과 못 가른다 — real.ok로 막는다.
         const todayMeasurable = historyOk && today.measurable;
+        const loadingText = '측정 중…';
 
         return (
             <Stack gap="md">
@@ -523,8 +539,8 @@ function TradeContent() {
                                     </Group>
                                     {!todayMeasurable ? (
                                         <Group gap={6}>
-                                            <Text fw={700} size="lg" c="dimmed">측정 불가</Text>
-                                            {!historyOk ? (
+                                            <Text fw={700} size="lg" c="dimmed">{historyPending ? loadingText : '측정 불가'}</Text>
+                                            {historyPending ? null : !historyOk ? (
                                                 <Text size="xs" c="dimmed">체결 내역을 조회하지 못했습니다</Text>
                                             ) : today.missingRoi.length > 0 && (
                                                 <Text size="xs" c="dimmed">
@@ -554,6 +570,8 @@ function TradeContent() {
                                     <Text size="xs" c="dimmed">수익률</Text>
                                     {!turn.has ? (
                                         <Text size="sm" c="dimmed" mt={4}>턴 없음 — 껐다 켜면 시작</Text>
+                                    ) : historyPending && !legacyLast ? (
+                                        <Text fw={800} size="lg" c="dimmed">{loadingText}</Text>
                                     ) : !turn.measurable ? (
                                         <Text fw={800} size="lg" c="dimmed">측정 불가</Text>
                                     ) : (
@@ -564,12 +582,16 @@ function TradeContent() {
                                 </Stack>
                                 <Stack gap={2}>
                                     <Text size="xs" c="dimmed">확정 손익</Text>
-                                    {turn.has && turn.measurable ? (
+                                    {turn.has && historyPending && !legacyLast ? (
+                                        <Text fw={700} size="lg" c="dimmed">{loadingText}</Text>
+                                    ) : turn.has && turn.measurable ? (
                                         <>
                                             <Text fw={700} size="lg" c={turn.pnl! >= 0 ? 'red' : 'blue'}>
                                                 {turn.pnl! >= 0 ? '+' : ''}{Math.round(turn.pnl!).toLocaleString()} 원
                                             </Text>
-                                            <Text size="xs" c="dimmed">한투 확정 실현손익 기준 (제비용 차감 후)</Text>
+                                            <Text size="xs" c="dimmed">
+                                                {legacyLast ? '구 기준(미실현 포함)' : '한투 확정 실현손익 기준 (제비용 차감 후)'}
+                                            </Text>
                                         </>
                                     ) : (
                                         <>
@@ -620,7 +642,9 @@ function TradeContent() {
                                         {(t.started_at ?? '?').slice(5, 16).replace('T', ' ')} ~ {t.ended_at.slice(5, 16).replace('T', ' ')}
                                         {' · 원금 '}{Math.round(t.capital).toLocaleString()}원
                                         {' · '}
-                                        {pnl === null
+                                        {exits && historyPending
+                                            ? loadingText
+                                            : pnl === null
                                             ? `측정 불가${why ? ` (${why})` : ''}`
                                             : `${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()}원 (${t.capital > 0 ? ((pnl / t.capital) * 100).toFixed(2) : '-'}%)`}
                                         {!exits && ' · 구 기준(미실현 포함)'}

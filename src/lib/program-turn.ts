@@ -11,7 +11,11 @@ export type ProgramTurn = {
     active_tag: string | null;
     /** 파이썬이 매도 확정 시점에 누적하는, 이 턴에서 실제로 낸 매매 비용. */
     fees_realized?: number;
-    /** 턴이 열린 시각. 구 기록에는 없을 수 있다. */
+    /**
+     * 턴이 열린 시각. **원장 턴에는 없다** — 파이썬 `new_turn`이 쓰지 않는다.
+     * 화면이 보는 값은 `resolveLiveTurn`이 config에서 싣는다. 없으면
+     * `summarizeTurnExits`가 window_short(측정 불가)로 떨어진다.
+     */
     started_at?: string;
     /** 이 턴이 책임지는 종목. 파이썬이 원장에 남긴다. 구 기록에는 없다. */
     scope?: string[];
@@ -91,4 +95,65 @@ export function basisFromPositions(
         if (avg > 0) basis[code] = avg;
     }
     return basis;
+}
+
+/** config(`program_trading.json`)의 `turn` — ON이 열고 OFF가 지운다. 원장 턴과 다른 레코드다. */
+export type ProgramTurnConfig = {
+    id?: string;
+    capital?: number;
+    /** ON을 누른 시각(KST). **ON 시각의 권위 있는 출처** — 원장 턴에는 이 필드가 없다. */
+    started_at?: string;
+    /** ON 시점 보유의 매입 평단. avg_price>0만 담아 scope보다 좁다(basisFromPositions). */
+    opening_basis?: Record<string, number>;
+};
+
+/**
+ * config가 연 턴 + 원장이 기록한 턴 → **화면이 그릴 진행 중인 턴**.
+ *
+ * route GET에 인라인돼 있던 것을 여기로 옮겼다. 인라인이던 시절 `started_at`을 싣지
+ * 않아 진행 중인 턴이 **항상** `window_short`(조회 창 미달)로 떨어졌다 — scope를
+ * 제대로 심어도, 턴을 껐다 켜도 측정이 시작되지 않았다(2026-12-22). 단위 테스트는
+ * startedAt을 직접 넘겨 전부 통과했고, 필드를 싣는 쪽을 본 테스트가 없었다.
+ *
+ * 두 출처를 섞는 규칙:
+ * - **ON 시각은 config가 권위다.** 원장 턴에는 started_at이 아예 없다(파이썬
+ *   `new_turn`이 쓰지 않는다). 파이썬이 나중에 쓰더라도 그건 첫 런 시각이지 ON 시각이
+ *   아니므로 config를 우선한다. 둘 다 없으면 지어내지 않는다(화면은 측정 불가).
+ * - **집계 대상(scope)은 원장이 권위다.** 턴 도중 매수가 이미 들어가 있다.
+ *
+ * 원장 turn은 OFF 시 지워지지 않으므로 id가 config와 같을 때만 채택한다(stale 방지).
+ */
+export function resolveLiveTurn(args: {
+    enabled: boolean;
+    cfgTurn: ProgramTurnConfig | null | undefined;
+    ledgerTurn: ProgramTurn | null | undefined;
+    positions: Record<string, ProgramPosition>;
+}): ProgramTurn | null {
+    const cfg = args.cfgTurn;
+    if (!args.enabled || !cfg?.id) return null;
+
+    const matched = args.ledgerTurn && args.ledgerTurn.id === cfg.id ? args.ledgerTurn : null;
+    const startedAt = cfg.started_at ?? matched?.started_at;
+    if (matched) return { ...matched, started_at: startedAt };
+
+    // 아직 파이썬이 한 번도 안 돈 턴(ON 직후 ~ 다음 파이프라인 런, 또는 장 외 시간에 ON).
+    // 기준가는 매입 평단이다(파이썬 new_turn과 동일 규칙) — config의 값을 그대로 쓴다.
+    // active_tag: null이 '아직 파이썬 미실행'의 신호다(원장에 저장된 턴은 항상 태그가 있다).
+    return {
+        id: cfg.id,
+        capital: Number(cfg.capital) || 0,
+        basis: cfg.opening_basis || {},
+        by_tag: {},
+        active_tag: null,
+        started_at: startedAt,
+        // scope 정의는 파이썬 `new_turn`과 같아야 한다 — opening_basis는
+        // avg_price>0만 담아 더 좁다(freezeTurn의 같은 주석 참고).
+        //
+        // 원장을 못 읽었으면 positions가 빈 폴백이라 scope는 []가 되고,
+        // summarizeTurnExits가 빈 scope를 no_scope(측정 불가)로 받는다 — 그게
+        // 맞다. 여기서 opening_basis로 메우면 ON 시점 보유로 scope가 고정돼
+        // **턴 도중 매수한 종목의 청산이 합계에서 빠진 채 '측정됨'으로** 그려진다.
+        // record_buy가 막은 '반쪽 scope'와 같은 모양이다(PR #229).
+        scope: Object.keys(args.positions),
+    };
 }

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { checkPinRateLimit, recordPinFailure, clearPinFailures } from '@/lib/pin-lockout';
 import { tradeableSims } from '@/lib/sim-registry.generated';
-import { basisFromPositions, type ProgramTurn, type ProgramPosition, type LastTurnResult, type UnreconciledExit } from '@/lib/program-turn';
+import { basisFromPositions, resolveLiveTurn, type ProgramTurn, type ProgramPosition, type LastTurnResult, type UnreconciledExit } from '@/lib/program-turn';
 import { pushTurnHistory } from '@/lib/turn-history';
 import { validateArmRequest } from '@/lib/trade-auth';
 import { kstTimestamp } from '@/lib/kst';
@@ -166,36 +166,11 @@ export async function GET(request: Request) {
         const { ok: ledgerOk, positions, realized_pnl, turn, unreconciled_exits: unreconciledExits,
                 pnl_since: pnlSince, fee_rates: feeRates } = await getPositions();
 
-        // 진행 중인 턴은 config가 정의한다(ON 시 route가 연다). 원장 turn은 파이썬만 쓰고
-        // OFF 시 지워지지 않으므로, id가 config와 같을 때만 채택한다(stale 방지).
-        //
-        // 아직 파이썬이 한 번도 안 돈 턴(ON 직후 ~ 다음 파이프라인 런, 또는 장 외 시간에 ON)은
-        // 원장에 turn이 없다. 이때 null을 주면 사용자가 방금 켠 턴이 화면에서 사라진다 —
-        // config의 opening_basis·capital·scope만으로도 턴 신원을 만들 수 있으므로 그것으로 턴을 구성한다.
-        // 기준가는 매입 평단이다(파이썬 new_turn과 동일 규칙) — 여기서도 그 값을 그대로 쓴다.
-        // active_tag: null이 '아직 파이썬 미실행'의 신호다(원장에 저장된 턴은 항상 태그가 있다).
-        const cfgTurn = content.turn;
-        let liveTurn: ProgramTurn | null = null;
-        if (content.enabled && cfgTurn?.id) {
-            liveTurn = turn && turn.id === cfgTurn.id
-                ? turn
-                : {
-                    id: cfgTurn.id,
-                    capital: Number(cfgTurn.capital) || 0,
-                    basis: cfgTurn.opening_basis || {},
-                    by_tag: {},
-                    active_tag: null,
-                    // scope 정의는 파이썬 `new_turn`과 같아야 한다 — opening_basis는
-                    // avg_price>0만 담아 더 좁다(freezeTurn의 같은 주석 참고).
-                    //
-                    // 원장을 못 읽었으면 positions가 빈 폴백이라 scope는 []가 되고,
-                    // summarizeTurnExits가 빈 scope를 no_scope(측정 불가)로 받는다 — 그게
-                    // 맞다. 여기서 opening_basis로 메우면 ON 시점 보유로 scope가 고정돼
-                    // **턴 도중 매수한 종목의 청산이 합계에서 빠진 채 '측정됨'으로** 그려진다.
-                    // record_buy가 막은 '반쪽 scope'와 같은 모양이다(PR #229).
-                    scope: Object.keys(positions),
-                };
-        }
+        // 진행 중인 턴(신원·ON 시각·scope)은 lib이 조립한다 — 여기 인라인이던 시절
+        // `started_at`을 싣지 않아 진행 중인 턴이 **늘** 측정 불가였다(resolveLiveTurn 참고).
+        const liveTurn = resolveLiveTurn({
+            enabled: !!content.enabled, cfgTurn: content.turn, ledgerTurn: turn, positions,
+        });
         return NextResponse.json({
             enabled: !!content.enabled,
             selected_sim: content.selected_sim ?? null,

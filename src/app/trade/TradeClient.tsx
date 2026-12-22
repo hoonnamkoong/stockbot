@@ -150,27 +150,38 @@ function TradeContent() {
     const turnStartedAt = programTurn?.started_at ?? programLastTurn?.started_at ?? null;
     const historyFrom = turnStartedAt ? turnStartedAt.slice(0, 10).replace(/-/g, '') : null;
 
+    // 늦게 끝난 옛 요청이 최신 응답을 덮지 않게 한다. 호출부(주문 후·일괄 매도 후·새로고침·턴 변경)가
+    // 클로저에 묶인 옛 historyFrom을 쓰지 않도록 시작일도 ref로 읽는다.
+    const historyFromRef = useRef<string | null>(historyFrom);
+    historyFromRef.current = historyFrom;
+    const historySeq = useRef(0);
+
     const fetchHistory = useCallback(async () => {
         if (typeof window === 'undefined') return;
+        const seq = ++historySeq.current;
+        const from = historyFromRef.current;
         setHistoryLoading(true);
         try {
-            const q = historyFrom && /^\d{8}$/.test(historyFrom) ? `&from=${historyFrom}` : '';
+            const q = from && /^\d{8}$/.test(from) ? `&from=${from}` : '';
             const res = await fetch(`/api/trade/history?cb=${Date.now()}${q}`);
             const data = await res.json();
+            if (seq !== historySeq.current) return;
             if (data.success) {
                 setHistory(data.data);
                 setHistoryReal(data.real ?? null);
             } else {
                 setHistoryReal(null);
             }
+            setHistoryFetchedFrom(from);
         } catch (e) {
             console.error(e);
+            if (seq !== historySeq.current) return;
             setHistoryReal(null);
+            setHistoryFetchedFrom(from);
         } finally {
-            setHistoryLoading(false);
-            setHistoryFetchedFrom(historyFrom);
+            if (seq === historySeq.current) setHistoryLoading(false);
         }
-    }, [historyFrom]);
+    }, []);
 
     const fetchStocks = useCallback(async () => {
         if (typeof window === 'undefined') return;
@@ -190,7 +201,7 @@ function TradeContent() {
     }, [searchParams, fetchBalance, fetchStocks, fetchSimulationStats]);
 
     // 조회 창이 턴 시작일에 달려 있어 턴이 바뀌면 다시 가져온다(첫 로드 포함).
-    useEffect(() => { fetchHistory(); }, [fetchHistory]);
+    useEffect(() => { fetchHistory(); }, [fetchHistory, historyFrom]);
 
     // [V8.9.9.17] PIN 모달 오픈 시 강제 포커스 보강 (다단계 시도)
     useEffect(() => {
@@ -575,9 +586,12 @@ function TradeContent() {
                                     ) : !turn.measurable ? (
                                         <Text fw={800} size="lg" c="dimmed">측정 불가</Text>
                                     ) : (
-                                        <Text fw={800} size="lg" c={turn.pnl! >= 0 ? 'red' : 'blue'}>
-                                            {turn.pnl! >= 0 ? '+' : ''}{turn.ratePct!.toFixed(2)}%
-                                        </Text>
+                                        <>
+                                            <Text fw={800} size="lg" c={turn.pnl! >= 0 ? 'red' : 'blue'}>
+                                                {turn.pnl! >= 0 ? '+' : ''}{turn.ratePct!.toFixed(2)}%
+                                            </Text>
+                                            {legacyLast && <Text size="xs" c="dimmed">구 기준(미실현 포함)</Text>}
+                                        </>
                                     )}
                                 </Stack>
                                 <Stack gap={2}>

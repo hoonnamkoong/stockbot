@@ -127,20 +127,23 @@ async function getPositions(): Promise<{
  * 한투 시세 왕복이 없다 — 원장 읽기(GitHub 1회)만 한다. throw하지 않는다(getPositions가 total).
  * 호출부가 데드라인으로 감싼다.
  *
- * scope: 원장 턴이 매치되면 그 scope, 매치 안 되면 config의 opening_basis 종목.
- * 원장을 못 읽었으면 싣지 않는다 — 좁은 scope로 '측정됨'처럼 보이게 하지 않는다(화면이 측정 불가).
+ * scope: 원장 턴이 매치되면 그 scope(없으면 싣지 않음), 매치 안 되면 config의 opening_basis 종목.
+ * 원장을 못 읽었으면(degraded: 'ledger_unavailable') 싣지 않는다 — 좁은 scope로 '측정됨'처럼 보이게 하지 않는다(화면이 측정 불가).
  */
 async function freezeTurn(cfgTurn: any, sim: string | null, endedAt: string, startedAt: string | undefined): Promise<LastTurnResult> {
     const base = { id: cfgTurn.id as string, ended_at: endedAt, started_at: startedAt, sim, capital: Number(cfgTurn.capital) || 0,
         pnl: null, by_tag: {}, basis_kind: 'exits' as const };
 
     const { ok: ledgerOk, turn } = await getPositions();
-    if (!ledgerOk) return base;
+    if (!ledgerOk) return { ...base, degraded: 'ledger_unavailable' as const };
 
     const matched = turn && turn.id === cfgTurn.id ? turn : null;
     const capital = matched ? Number(matched.capital) || base.capital : base.capital;
-    const scope = matched?.scope ?? Object.keys(cfgTurn.opening_basis || {});
-    return { ...base, capital, scope };
+    // 매치됨 = 파이썬이 이 턴을 돌았다 → 턴 도중 매수가 있었을 수 있어 opening_basis는 불완전하다.
+    // 그래서 matched.scope만 쓰고, 없으면(배포 시점에 열려 있던 옛 턴) 싣지 않는다(→ 측정 불가).
+    if (matched) return matched.scope ? { ...base, capital, scope: matched.scope } : { ...base, capital };
+    // 매치 안 됨 = 파이썬이 한 번도 안 돌았다 → 매수가 없었으니 opening_basis 키가 완전한 scope다.
+    return { ...base, capital, scope: Object.keys(cfgTurn.opening_basis || {}) };
 }
 
 // PIN 무차별 대입 방어는 `src/lib/pin-lockout.ts`로 옮겼다 — 같은 4자리 PIN을
@@ -222,10 +225,10 @@ export async function POST(request: Request) {
         // 저장되는 것을 원천 차단(다음 PIN-ON 시 사용자 모르게 다른 값으로 무장되는 것 방지).
         if (!wantEnabled) {
             const now = kstTimestamp();
-            // [턴 동결] OFF를 누른 순간의 턴 손익을 박제한다. OFF 이후의 시세 변동은
-            // 어느 턴의 성과도 아니므로 섞이지 않는다.
-            // 계산 전체에 하드 데드라인을 건다 — 실패든 hang이든 kill-switch를 지연/차단할 수 없다.
-            // 계산이 불가능했으면 pnl:0이 아니라 pnl:null+degraded로 남긴다(가짜 0원 턴 금지).
+            // [턴 동결] OFF를 누른 순간 턴의 신원(id·시각·sim·capital·scope)만 박제한다.
+            // 손익은 박제하지 않는다 — pnl은 항상 null이고 화면이 확정 청산으로 다시 센다.
+            // 신원 확정 전체에 하드 데드라인을 건다 — 실패든 hang이든 kill-switch를 지연/차단할 수 없다.
+            // 원장을 못 읽으면 degraded를 달고 scope를 싣지 않는다(화면은 측정 불가).
             let lastTurnResult: LastTurnResult | null = content.last_turn_result ?? null;
             const cfgTurn = content.turn;
             if (cfgTurn?.id) {

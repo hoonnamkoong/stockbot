@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { computeTurnPnl, basisFromPositions, type ProgramTurn, type ProgramPosition } from './program-turn.ts';
+import { computeTurnPnl, basisFromPositions, isExitsBasis, type ProgramTurn, type ProgramPosition } from './program-turn.ts';
 
 // 실전 프로그램 매매의 턴 손익을 그리는 계산이다. 화면에만 쓰이지만 사용자가 이 숫자를
 // 보고 프로그램을 끄고 켠다. 파이썬 짝(program_turn.py)에는 tests/test_program_turn.py가
@@ -247,21 +246,11 @@ test('보유가 없으면 결손도 없다 — 확정분만으로 손익이 정�
   assert.equal(r.pnl, 500);
 });
 
-// ── freezeTurn은 실시간과 같은 눈금으로 동결해야 한다 ──────────────────
-//
-// 2026-12-16: `freezeTurn`이 computeTurnPnl에 요율을 안 넘겨, 화면(실시간)은
-// 보유분 매수 수수료를 뺀 값을 보여주는데 OFF로 동결된 같은 턴의 값은 안 뺀
-// 값이었다. 실측에서 9,640원 → 10,000원으로 점프했다. 라우트는 node --test에서
-// import할 수 없으므로(Next 런타임) 소스를 읽어 확인한다.
-
-test('freezeTurn이 computeTurnPnl에 수수료 요율을 넘긴다', () => {
-  const src = readFileSync('src/app/api/trade/program/route.ts', 'utf8');
-  const call = src.match(/computeTurnPnl\([^)]*\)/);
-  assert.ok(call, 'route에서 computeTurnPnl 호출을 못 찾았다 — 스캔이 깨졌다');
-  assert.match(
-    call[0],
-    /fee/i,
-    'freezeTurn이 요율 없이 computeTurnPnl을 부른다 — 동결값이 실시간과 다른 눈금이 된다. '
-    + `호출: ${call[0]}`,
-  );
+test('기준 마커가 없는 옛 턴 이력과 새 턴을 구분할 수 있다', () => {
+  // 옛 항목은 미실현 포함 MTM 기준이라 새 값과 같은 자로 비교하면 안 된다.
+  const old = { id: 't0', ended_at: '2026-12-01T15:30:00', capital: 3e6, pnl: 12345, by_tag: {} };
+  const neu = { id: 't1', ended_at: '2026-12-22T15:30:00', capital: 3e6, pnl: null,
+                by_tag: {}, scope: ['005930'], basis_kind: 'exits' as const };
+  assert.equal(isExitsBasis(old as any), false);
+  assert.equal(isExitsBasis(neu), true);
 });

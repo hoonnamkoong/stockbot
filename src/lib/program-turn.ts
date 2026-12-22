@@ -15,6 +15,8 @@ export type ProgramTurn = {
     fees_realized?: number;
     /** 턴이 열린 시각. 구 기록에는 없을 수 있다. */
     started_at?: string;
+    /** 이 턴이 책임지는 종목. 파이썬이 원장에 남긴다. 구 기록에는 없다. */
+    scope?: string[];
 };
 
 export type ProgramPosition = { name: string; quantity: number; avg_price: number; tag?: string };
@@ -80,7 +82,16 @@ export type LastTurnResult = {
     fees?: number | null;
     by_tag: Record<string, number>;
     degraded?: 'ledger_unavailable' | 'prices_unavailable' | 'timeout';
+    /** 이 턴이 책임지는 종목. 없으면 화면이 측정 불가로 둔다(좁은 scope로 지어내지 않는다). */
+    scope?: string[];
+    /** 'exits' = OFF가 턴 신원만 남기고 손익은 화면이 확정 청산으로 센다. 없으면 옛 MTM 기준. */
+    basis_kind?: 'exits';
 };
+
+/** 새 기준(확정 청산)으로 동결된 턴인가. 옛 항목의 pnl과 같은 자로 비교하면 안 된다. */
+export function isExitsBasis(t: LastTurnResult): boolean {
+    return t.basis_kind === 'exits';
+}
 
 /**
  * 턴 손익 = 확정분(by_tag) + 보유분 미실현(각 종목의 tag에 귀속) − 보유분 매수 수수료.

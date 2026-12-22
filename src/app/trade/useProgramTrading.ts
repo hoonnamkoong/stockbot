@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import type { FeeRates, LastTurnResult, ProgramTurn, UnreconciledExit } from '@/lib/program-turn';
+import type { LastTurnResult, ProgramTurn, UnreconciledExit } from '@/lib/program-turn';
 
 export type ProgramPositions = Record<string, { name: string; quantity: number; avg_price: number; tag?: string }>;
 
@@ -34,8 +34,6 @@ export function useProgramTrading(showNotify: (title: string, msg: string, color
     const [programLastTurn, setProgramLastTurn] = useState<LastTurnResult | null>(null);
     const [programUnreconciled, setProgramUnreconciled] = useState<UnreconciledExit[]>([]);
     const [programPnlSince, setProgramPnlSince] = useState<string | null>(null);
-    // 수수료율(원장). 없으면 undefined → summarizeTurn이 '측정 불가'로 그린다
-    const [programFeeRates, setProgramFeeRates] = useState<FeeRates | undefined>(undefined);
     const [programTurnHistory, setProgramTurnHistory] = useState<LastTurnResult[]>([]);
 
     const fetchProgram = useCallback(async () => {
@@ -55,7 +53,6 @@ export function useProgramTrading(showNotify: (title: string, msg: string, color
             setProgramLastTurn(d.last_turn_result ?? null);
             setProgramUnreconciled(Array.isArray(d.unreconciled_exits) ? d.unreconciled_exits : []);
             setProgramPnlSince(d.pnl_since ?? null);
-            setProgramFeeRates(d.fee_rates ?? undefined);
             setProgramTurnHistory(Array.isArray(d.turn_history) ? d.turn_history : []);
         } catch { /* 미로그인/네트워크 실패 시 조용히 무시 */ }
     }, []);
@@ -106,7 +103,7 @@ export function useProgramTrading(showNotify: (title: string, msg: string, color
         programPinOpen, setProgramPinOpen, programPin, setProgramPin,
         programPositions, programRealizedPnl, programLedgerOk,
         programTurn, programLastTurn, programUnreconciled,
-        programPnlSince, programFeeRates, programTurnHistory,
+        programPnlSince, programTurnHistory,
         submitProgram, onToggleProgram,
     };
 }

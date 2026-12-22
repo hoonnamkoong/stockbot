@@ -18,7 +18,8 @@ import {
 } from '@tabler/icons-react';
 import axios from 'axios';
 import { signOut } from 'next-auth/react';
-import { buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurn, summarizeToday } from '@/lib/real-account-summary';
+import { buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurnExits, summarizeToday, type TurnExitsSummary } from '@/lib/real-account-summary';
+import { isExitsBasis } from '@/lib/program-turn';
 import { SIM_REGISTRY, SIM_INITIAL_CASH } from '@/lib/sim-registry.generated';
 import PortfolioTable from './PortfolioTable';
 import TradeHistoryTable from './TradeHistoryTable';
@@ -75,6 +76,8 @@ function TradeContent() {
     const [pendingOrder, setPendingOrder] = useState(false);
     const [history, setHistory] = useState<any[]>([]);
     const [historyLoading, setHistoryLoading] = useState(false);
+    // 체결 내역 조회의 성공 여부와 실제 조회 창. 실패(ok=false)와 '매매 없음'을 가르는 근거다.
+    const [historyReal, setHistoryReal] = useState<{ ok: boolean; from: string; to: string } | null>(null);
     
     // AI Reason Modal
     const [reasonModalOpen, setReasonModalOpen] = useState(false);
@@ -105,7 +108,7 @@ function TradeContent() {
         programPinOpen, setProgramPinOpen, programPin, setProgramPin,
         programPositions, programLedgerOk, programRealizedPnl,
         programTurn, programLastTurn, programUnreconciled,
-        programFeeRates, programTurnHistory,
+        programTurnHistory,
         submitProgram, onToggleProgram,
     } = useProgramTrading(showNotify);
 
@@ -139,19 +142,32 @@ function TradeContent() {
         }
     }, []);
 
+    // 조회 창의 시작 = 진행 중 턴의 시작일, 없으면 직전 턴의 시작일. 직전 턴까지 보는 이유:
+    // OFF를 누르는 순간 동결된 턴이 창 밖으로 떨어지면 곧바로 측정 불가가 된다.
+    // 둘 다 없을 때만 서버 기본 창을 쓴다.
+    const turnStartedAt = programTurn?.started_at ?? programLastTurn?.started_at ?? null;
+    const historyFrom = turnStartedAt ? turnStartedAt.slice(0, 10).replace(/-/g, '') : null;
+
     const fetchHistory = useCallback(async () => {
         if (typeof window === 'undefined') return;
         setHistoryLoading(true);
         try {
-            const res = await fetch(`/api/trade/history?cb=${Date.now()}`);
+            const q = historyFrom && /^\d{8}$/.test(historyFrom) ? `&from=${historyFrom}` : '';
+            const res = await fetch(`/api/trade/history?cb=${Date.now()}${q}`);
             const data = await res.json();
-            if (data.success) setHistory(data.data);
+            if (data.success) {
+                setHistory(data.data);
+                setHistoryReal(data.real ?? null);
+            } else {
+                setHistoryReal(null);
+            }
         } catch (e) {
             console.error(e);
+            setHistoryReal(null);
         } finally {
             setHistoryLoading(false);
         }
-    }, []);
+    }, [historyFrom]);
 
     const fetchStocks = useCallback(async () => {
         if (typeof window === 'undefined') return;
@@ -166,10 +182,12 @@ function TradeContent() {
         fetchBalance();
         fetchStocks();
         fetchSimulationStats();
-        fetchHistory();
         const codeParam = searchParams.get('code');
         if (codeParam) setCode(codeParam);
-    }, [searchParams, fetchBalance, fetchStocks, fetchSimulationStats, fetchHistory]);
+    }, [searchParams, fetchBalance, fetchStocks, fetchSimulationStats]);
+
+    // 조회 창이 턴 시작일에 달려 있어 턴이 바뀌면 다시 가져온다(첫 로드 포함).
+    useEffect(() => { fetchHistory(); }, [fetchHistory]);
 
     // [V8.9.9.17] PIN 모달 오픈 시 강제 포커스 보강 (다단계 시도)
     useEffect(() => {
@@ -323,14 +341,36 @@ function TradeContent() {
         const d2Deposit = typeof rawD2 === 'number' && Number.isFinite(rawD2) && rawD2 > 0 ? rawD2 : null;
         const priceMap = buildPriceMap(balance?.holdings);
         const program = summarizeProgram({ positions: programPositions, prices: priceMap });
-        const turn = summarizeTurn({
-            turn: programTurn,
-            lastTurn: programLastTurn,
-            positions: programPositions,
-            prices: priceMap,
-            programEnabled,
-            feeRates: programFeeRates,
-        });
+        // 턴 수치는 확정 청산만 센다 — 진행 중이면 원장 turn, 아니면 동결된 직전 턴의 신원
+        // (id·시각·scope·원금)으로 화면이 체결 내역에서 다시 센다. 직전 턴의 pnl은 보지 않는다
+        // (새 기준 항목의 pnl은 null이라 측정 실패로 오독된다).
+        const historyOk = historyReal?.ok === true;
+        const windowFrom = historyReal?.from ?? null;
+        const turnSrc = programTurn ?? programLastTurn;
+        const turnIsLive = programEnabled && !!programTurn;
+        const turnCapital = turnSrc?.capital ?? 0;
+        const turnStartedAtStr: string | null = turnSrc?.started_at ?? null;
+        const turn = {
+            has: !!turnSrc,
+            ...summarizeTurnExits({
+                history, historyOk, windowFrom,
+                scope: turnSrc?.scope ?? null,
+                startedAt: turnStartedAtStr,
+                endedAt: programTurn ? null : (programLastTurn?.ended_at ?? null),
+                capital: turnCapital,
+            }),
+        };
+        const exitsReasonText = (r: TurnExitsSummary): string | null => {
+            switch (r.reason) {
+                case 'no_scope': return '턴을 껐다 켜면 집계가 시작됩니다';
+                case 'fetch_failed': return '체결 내역을 조회하지 못했습니다';
+                case 'window_short': return '조회 창이 턴을 덮지 못합니다';
+                case 'boundary': return '같은 날 두 턴이 같은 종목을 팔아 귀속을 특정할 수 없습니다';
+                case 'pending_roi': return `정산 대기 ${r.pendingCount}건`;
+                case 'no_capital': return '원금을 알 수 없습니다';
+                default: return null;
+            }
+        };
 
         // 오늘은 턴과 다른 축이다 — 턴은 ON할 때마다 새로 열려서, 하루 중간에 심을
         // 바꾸면 그 전에 번 돈이 화면에서 사라진다. 날짜는 KST로 만든다(`sv-SE`는
@@ -343,10 +383,8 @@ function TradeContent() {
             ledgerOk: programLedgerOk,
             today: todayKst,
         });
-
-        // 태그 → 표시명. 하위 전략도 매매 가능 심이라 programSims에 이름이 들어있다.
-        const tagLabel = (tag: string) =>
-            tag === 'cash' ? '현금(하락장)' : (programSims.find(s => s.id === tag)?.name ?? tag);
+        // summarizeToday는 history만 봐서 조회 실패를 '오늘 매매 없음(0원)'과 못 가른다 — real.ok로 막는다.
+        const todayMeasurable = historyOk && today.measurable;
 
         return (
             <Stack gap="md">
@@ -393,8 +431,8 @@ function TradeContent() {
                             <Text size="xs" c="red" fw={700}>● 실계좌 자동 운용 중</Text>
                         )}
                     </Group>
-                    {/* 계좌 전체 지표 — 프로그램 지표와 같은 4칸 격자를 써서 열이 세로로 정렬된다 */}
-                    <Divider mb="sm" label="계좌 전체" labelPosition="left" />
+                    {/* 계좌 실제 현황(한투 잔고 그대로) — 프로그램 지표와 같은 4칸 격자를 써서 열이 세로로 정렬된다 */}
+                    <Divider mb="sm" label="계좌 실제 현황" labelPosition="left" />
                     <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md" mb="md">
                         <Stack gap={2}>
                             <Text size="xs" c="dimmed">예수금 (잔고)</Text>
@@ -448,9 +486,9 @@ function TradeContent() {
                     {(program.hasData || turn.has) && (
                         <>
                             <Divider mb="sm" labelPosition="left" label={
-                                turn.startedAt
-                                    ? `프로그램 매매 · 현재 턴 ${turn.startedAt.slice(5, 16).replace('T', ' ')} ~ ${turn.isLive ? '진행 중' : '종료'}`
-                                    : '프로그램 매매'
+                                turnStartedAtStr
+                                    ? `턴당 계좌 · 확정 청산 기준 · ${turnStartedAtStr.slice(5, 16).replace('T', ' ')} ~ ${turnIsLive ? '진행 중' : '종료'}`
+                                    : '턴당 계좌 · 확정 청산 기준'
                             } />
                             {programUnreconciled.length > 0 && (
                                 <Alert color="orange" variant="light" mb="md" title="누적 수익률이 실제와 어긋납니다">
@@ -479,14 +517,16 @@ function TradeContent() {
                                 <Group justify="space-between" wrap="wrap" gap="xs">
                                     <Group gap={6}>
                                         <Text size="xs" c="dimmed">오늘 ({todayKst.slice(5)}) 확정 실현손익</Text>
-                                        {today.measurable && today.sellCount > 0 && (
+                                        {todayMeasurable && today.sellCount > 0 && (
                                             <Badge size="xs" variant="light" color="gray">매도 {today.sellCount}건</Badge>
                                         )}
                                     </Group>
-                                    {!today.measurable ? (
+                                    {!todayMeasurable ? (
                                         <Group gap={6}>
                                             <Text fw={700} size="lg" c="dimmed">측정 불가</Text>
-                                            {today.missingRoi.length > 0 && (
+                                            {!historyOk ? (
+                                                <Text size="xs" c="dimmed">체결 내역을 조회하지 못했습니다</Text>
+                                            ) : today.missingRoi.length > 0 && (
                                                 <Text size="xs" c="dimmed">
                                                     매도 {today.missingRoi.length}건의 확정 실현손익을 못 받았습니다
                                                 </Text>
@@ -505,7 +545,8 @@ function TradeContent() {
                                 </Group>
                                 {/* 보유분 평가손익은 안 들어간다 — 전일 종가가 없어 지어내지 않는다. */}
                                 <Text size="xs" c="dimmed" mt={4}>
-                                    한국투자증권 확정 실현손익 기준 · 보유 중인 종목의 평가손익은 빠져 있습니다
+                                    한국투자증권 확정 실현손익 기준 · 보유 중인 종목의 평가손익은 빠져 있습니다.
+                                    오늘은 계좌 전체, 아래 턴은 턴 종목만 센다 — 턴은 ON마다 새로 시작하므로 두 값은 모집단이 다릅니다
                                 </Text>
                             </Paper>
                             <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md" mb="md">
@@ -516,40 +557,42 @@ function TradeContent() {
                                     ) : !turn.measurable ? (
                                         <Text fw={800} size="lg" c="dimmed">측정 불가</Text>
                                     ) : (
-                                        <Text fw={800} size="lg" c={turn.pnl >= 0 ? 'red' : 'blue'}>
-                                            {turn.pnl >= 0 ? '+' : ''}{turn.ratePct.toFixed(2)}%
+                                        <Text fw={800} size="lg" c={turn.pnl! >= 0 ? 'red' : 'blue'}>
+                                            {turn.pnl! >= 0 ? '+' : ''}{turn.ratePct!.toFixed(2)}%
                                         </Text>
                                     )}
                                 </Stack>
                                 <Stack gap={2}>
-                                    <Text size="xs" c="dimmed">평가손익 (net)</Text>
+                                    <Text size="xs" c="dimmed">확정 손익</Text>
                                     {turn.has && turn.measurable ? (
                                         <>
-                                            <Text fw={700} size="lg" c={turn.pnl >= 0 ? 'red' : 'blue'}>
-                                                {turn.pnl >= 0 ? '+' : ''}{Math.round(turn.pnl).toLocaleString()} 원
+                                            <Text fw={700} size="lg" c={turn.pnl! >= 0 ? 'red' : 'blue'}>
+                                                {turn.pnl! >= 0 ? '+' : ''}{Math.round(turn.pnl!).toLocaleString()} 원
                                             </Text>
-                                            <Text size="xs" c="dimmed">
-                                                {turn.fees === null
-                                                    ? '수수료 측정 불가'
-                                                    : `수수료 ${Math.round(turn.fees).toLocaleString()}원 차감`}
-                                            </Text>
+                                            <Text size="xs" c="dimmed">한투 확정 실현손익 기준 (제비용 차감 후)</Text>
                                         </>
                                     ) : (
-                                        <Text fw={700} size="lg" c="dimmed">측정 불가</Text>
+                                        <>
+                                            <Text fw={700} size="lg" c="dimmed">측정 불가</Text>
+                                            {turn.has && exitsReasonText(turn) && (
+                                                <Text size="xs" c="dimmed">{exitsReasonText(turn)}</Text>
+                                            )}
+                                        </>
                                     )}
                                 </Stack>
                                 <Stack gap={2}>
-                                    <Text size="xs" c="dimmed">보유 종목 총액</Text>
+                                    <Text size="xs" c="dimmed">미청산 보유액</Text>
                                     {programLedgerOk ? (
                                         <Text fw={700} size="lg">{Math.round(program.holdingsValue).toLocaleString()} 원</Text>
                                     ) : (
                                         <Text fw={700} size="lg" c="dimmed">측정 불가</Text>
                                     )}
+                                    <Text size="xs" c="dimmed">아직 턴 수치에 안 들어감</Text>
                                 </Stack>
                                 <Stack gap={2}>
                                     <Text size="xs" c="dimmed">원금</Text>
-                                    {turn.capital > 0 ? (
-                                        <Text fw={700} size="lg">{Math.round(turn.capital).toLocaleString()} 원</Text>
+                                    {turnCapital > 0 ? (
+                                        <Text fw={700} size="lg">{Math.round(turnCapital).toLocaleString()} 원</Text>
                                     ) : (
                                         <Text fw={700} size="lg" c="dimmed">측정 불가</Text>
                                     )}
@@ -557,44 +600,33 @@ function TradeContent() {
                             </SimpleGrid>
                         </>
                     )}
-                    {turn.has && (
-                        <Stack gap={6} mb="md">
-                            <Text size="xs" c="dimmed">전략별 기여도 (합계 = 수익률)</Text>
-                            {turn.pendingFirstRun ? (
-                                <Text size="sm" c="dimmed">전략별 집계 대기 — 다음 파이프라인 런부터</Text>
-                            ) : !turn.measurable ? (
-                                <Text size="sm" c="dimmed">측정 불가</Text>
-                            ) : turn.tagRows.length === 0 ? (
-                                <Text size="sm" c="dimmed">아직 확정된 손익이 없습니다</Text>
-                            ) : (
-                                <Group gap="xs" wrap="wrap">
-                                    {turn.tagRows.map(([tag, pnl]) => (
-                                        <Badge key={tag} size="lg" radius="sm" variant="light"
-                                            color={pnl >= 0 ? 'red' : 'blue'}
-                                            style={{ textTransform: 'none', fontWeight: 600 }}>
-                                            {tagLabel(tag)} {pnl >= 0 ? '+' : ''}
-                                            {(turn.capital > 0 ? (pnl / turn.capital) * 100 : 0).toFixed(2)}%
-                                            {' · '}{pnl >= 0 ? '+' : ''}{Math.round(pnl).toLocaleString()}원
-                                        </Badge>
-                                    ))}
-                                </Group>
-                            )}
-                        </Stack>
-                    )}
                     {programTurnHistory.length > 0 && (
                         <Stack gap={4} mb="md">
                             <Text size="xs" c="dimmed">지난 턴</Text>
-                            {programTurnHistory.map((t) => (
-                                <Text key={t.id} size="xs" c="dimmed">
-                                    {(t.started_at ?? '?').slice(5, 16).replace('T', ' ')} ~ {t.ended_at.slice(5, 16).replace('T', ' ')}
-                                    {' · 원금 '}{Math.round(t.capital).toLocaleString()}원
-                                    {' · '}
-                                    {t.pnl === null
-                                        ? '측정 불가'
-                                        : `${t.pnl >= 0 ? '+' : ''}${Math.round(t.pnl).toLocaleString()}원 (${t.capital > 0 ? ((t.pnl / t.capital) * 100).toFixed(2) : '-'}%)`}
-                                    {t.fees != null && ` · 수수료 ${Math.round(t.fees).toLocaleString()}원`}
-                                </Text>
-                            ))}
+                            {programTurnHistory.map((t) => {
+                                // 새 기준 항목은 pnl이 null이라(턴 신원만 박제) 화면이 체결 내역에서 다시 센다.
+                                // 창 밖의 옛 항목은 window_short로 떨어져 측정 불가 — 0으로 채우지 않는다.
+                                const exits = isExitsBasis(t) ? summarizeTurnExits({
+                                    history, historyOk, windowFrom,
+                                    scope: t.scope ?? null,
+                                    startedAt: t.started_at ?? null,
+                                    endedAt: t.ended_at,
+                                    capital: t.capital,
+                                }) : null;
+                                const pnl = exits ? exits.pnl : t.pnl;
+                                const why = exits && !exits.measurable ? exitsReasonText(exits) : null;
+                                return (
+                                    <Text key={t.id} size="xs" c="dimmed">
+                                        {(t.started_at ?? '?').slice(5, 16).replace('T', ' ')} ~ {t.ended_at.slice(5, 16).replace('T', ' ')}
+                                        {' · 원금 '}{Math.round(t.capital).toLocaleString()}원
+                                        {' · '}
+                                        {pnl === null
+                                            ? `측정 불가${why ? ` (${why})` : ''}`
+                                            : `${pnl >= 0 ? '+' : ''}${Math.round(pnl).toLocaleString()}원 (${t.capital > 0 ? ((pnl / t.capital) * 100).toFixed(2) : '-'}%)`}
+                                        {!exits && ' · 구 기준(미실현 포함)'}
+                                    </Text>
+                                );
+                            })}
                         </Stack>
                     )}
                     <Divider mb="xs" label="보유 포트폴리오 (일괄 매도 가능)" labelPosition="center" />

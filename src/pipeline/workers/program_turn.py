@@ -100,8 +100,8 @@ def record_sell(turn: dict, positions: dict, code: str, qty: int, price: float) 
 
     활성 태그가 아니라 positions[code]['tag']를 쓰는 이유: switch_tag는 시세를 못 구한 종목을
     의도적으로 직전 태그·기준가에 남겨둔다. 그런 종목의 매도를 활성 태그에 귀속하면 기준가는
-    옛것인데 손익은 새 태그가 가져가 SIM별 분해가 엇갈린다. 표시 계산(TS computeTurnPnl)도
-    미실현을 pos.tag에 귀속하므로 양쪽 기준을 일치시킨다.
+    옛것인데 손익은 새 태그가 가져가 SIM별 분해가 엇갈린다. 옛 표시 계산(TS, 제거됨)도
+    미실현을 pos.tag에 귀속했으므로 양쪽 기준을 일치시켰다.
     """
     basis = turn.get('basis', {})
     if code not in basis:

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import {
-  buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurn, summarizeToday, summarizeTurnExits,
+  buildPriceMap, summarizeAccount, summarizeProgram, summarizeToday, summarizeTurnExits,
 } from './real-account-summary.ts';
 
 // 실제 돈이다. 못 구한 값은 0이 아니라 null로 올라와야 한다.
@@ -73,102 +73,10 @@ test('포지션이 있으면 프로그램 지표를 띄운다', () => {
   assert.equal(summarizeProgram({ positions: POS, prices: {} }).hasData, true);
 });
 
-// ── 턴 ─────────────────────────────────────────────────────────────
-
-const TURN = { id: 't1', capital: 1_000_000, basis: { A: 1_000 }, by_tag: { sim_psych: 3_000 }, active_tag: 'sim_psych' };
-
-test('ON이면 원장 턴으로 실시간 계산한다', () => {
-  const t = summarizeTurn({ turn: TURN, lastTurn: null, positions: POS, prices: { A: 1_100 }, programEnabled: true });
-  assert.equal(t.isLive, true);
-  assert.equal(t.measurable, true);
-  // 확정 3,000 + 미실현 (1,100-1,000)*10 = 1,000
-  assert.equal(t.pnl, 4_000);
-  assert.equal(t.ratePct!.toFixed(2), '0.40');
-  assert.deepEqual(t.tagRows, [['sim_psych', 4_000]]);
-});
-
-test('OFF면 동결된 직전 턴을 쓴다', () => {
-  const last = { id: 't0', ended_at: '', sim: null, capital: 500_000, pnl: -5_000, by_tag: { sim_bull: -5_000 } };
-  const t = summarizeTurn({ turn: null, lastTurn: last, positions: POS, prices: { A: 9_999 }, programEnabled: false });
-  assert.equal(t.isLive, false);
-  assert.equal(t.pnl, -5_000, '보유 시세가 아무리 변해도 동결된 값이다');
-  assert.equal(t.measurable, true);
-});
-
-test('직전 턴의 pnl이 null이면 측정 불가다 — 진짜 0원 턴과 구분한다', () => {
-  const last = { id: 't0', ended_at: '', sim: null, capital: 500_000, pnl: null, by_tag: {} };
-  const t = summarizeTurn({ turn: null, lastTurn: last, positions: {}, prices: {}, programEnabled: false });
-  assert.equal(t.has, true);
-  assert.equal(t.measurable, false);
-});
-
-test('원금이 0이면 측정 불가다', () => {
-  const last = { id: 't0', ended_at: '', sim: null, capital: 0, pnl: 0, by_tag: {} };
-  assert.equal(summarizeTurn({ turn: null, lastTurn: last, positions: {}, prices: {}, programEnabled: false }).measurable, false);
-});
-
-test('턴이 아예 없으면 has가 false다 — "껐다 켜면 시작"', () => {
-  const t = summarizeTurn({ turn: null, lastTurn: null, positions: {}, prices: {}, programEnabled: true });
-  assert.equal(t.has, false);
-});
-
-test('파이썬이 아직 안 돈 턴은 전략별 귀속이 미확정이다', () => {
-  const fresh = { ...TURN, by_tag: {}, active_tag: null };
-  const t = summarizeTurn({ turn: fresh, lastTurn: null, positions: {}, prices: {}, programEnabled: true });
-  assert.equal(t.pendingFirstRun, true);
-});
-
-test('ON이어도 턴이 없으면 실시간이 아니다 — 동결값으로 떨어진다', () => {
-  const last = { id: 't0', ended_at: '', sim: null, capital: 100, pnl: 7, by_tag: {} };
-  const t = summarizeTurn({ turn: null, lastTurn: last, positions: {}, prices: {}, programEnabled: true });
-  assert.equal(t.isLive, false);
-  assert.equal(t.pnl, 7);
-});
-
-test('손익 0인 태그는 목록에서 빼고 큰 순서로 세운다', () => {
-  const turn = { ...TURN, basis: {}, by_tag: { a: 100, b: 0, c: -50, d: 900 }, active_tag: 'a' };
-  const t = summarizeTurn({ turn, lastTurn: null, positions: {}, prices: {}, programEnabled: true });
-  assert.deepEqual(t.tagRows, [['d', 900], ['a', 100], ['c', -50]]);
-});
-
-const RATES = { buy: 0.00015, sell: 0.00015, tax: 0.0018 };
-
 test('프로그램 요약은 이제 보유 평가금액만 낸다 — 수익률은 턴이 낸다', () => {
   const p = summarizeProgram({ positions: POS, prices: { A: 1_200 } });
   assert.equal(p.holdingsValue > 0, true);
   assert.equal('ratePct' in p, false, '누적 수익률은 화면에서 사라졌다');
-});
-
-test('턴 요약이 수수료와 시작 시각을 낸다', () => {
-  const turn = { id: 't1', capital: 1_000_000, basis: { A: 1000 }, by_tag: {},
-                 active_tag: 'sim4', fees_realized: 300, started_at: '2026-08-12T14:20:00' } as any;
-  const t = summarizeTurn({
-    turn, lastTurn: null, positions: { A: { name: '가', quantity: 100, avg_price: 1000, tag: 'sim4' } },
-    prices: { A: 1100 }, programEnabled: true, feeRates: RATES,
-  });
-
-  assert.equal(t.fees, 300 + 100 * 1000 * RATES.buy);
-  assert.equal(t.startedAt, '2026-08-12T14:20:00');
-  assert.equal(t.measurable, true);
-});
-
-test('요율을 못 받으면 수수료는 측정 불가다', () => {
-  const turn = { id: 't1', capital: 1_000_000, basis: {}, by_tag: { sim4: 1000 },
-                 active_tag: 'sim4' } as any;
-  const t = summarizeTurn({ turn, lastTurn: null, positions: {}, prices: {},
-                            programEnabled: true, feeRates: undefined });
-  assert.equal(t.fees, null);
-});
-
-test('OFF로 동결된 직전 턴도 수수료와 시작 시각을 그대로 쓴다', () => {
-  const lastTurn = { id: 't0', ended_at: '2026-08-12T14:20:00', started_at: '2026-08-03T10:00:00',
-                     sim: 'sim4', capital: 2_000_000, pnl: 12_340, fees: 2_100, by_tag: {} };
-  const t = summarizeTurn({ turn: null, lastTurn, positions: {}, prices: {},
-                            programEnabled: false, feeRates: RATES });
-
-  assert.equal(t.fees, 2_100);
-  assert.equal(t.startedAt, '2026-08-03T10:00:00');
-  assert.equal(t.isLive, false);
 });
 
 // ── 예수금 세 갈래 (2026-12-04) ──────────────────────────────────────
@@ -189,59 +97,6 @@ test('숫자가 아닌 예수금은 null이다 — NaN을 금액으로 흘리지
   assert.strictEqual(summarizeAccount({ deposit: NaN as any, holdings: [] }).deposit, null);
   assert.strictEqual(summarizeAccount({ deposit: '  ' as any, holdings: [] }).deposit, null);
   assert.strictEqual(summarizeAccount({ deposit: [] as any, holdings: [] }).deposit, null);
-});
-
-// ── 턴 수익률은 시세 커버리지가 온전할 때만 측정됐다고 말한다 ──────────
-//
-// 2026-12-16: `measurable`이 `isLive || lastTurn.pnl != null`이라, 프로그램이 ON이면
-// 시세를 몇 개나 붙였는지와 무관하게 무조건 true였다. 같은 턴·같은 보유로 잔고
-// 응답만 바꿔 실측한 결과:
-//
-//     시세 전부 있음(정답)      0.10%   measurable=true
-//     2종목 중 1종목 결손       1.50%   measurable=true   ← 15배
-//     잔고 조회 실패            0.50%   measurable=true
-//
-// 서버(freezeTurn)에는 이미 같은 취지의 가드가 있었다 — 보유가 있는데 시세를 못
-// 얻으면 pnl:null + degraded:'prices_unavailable'. 브라우저 실시간 경로에만 없었다.
-
-const 턴 = { id: 't1', capital: 1_000_000, basis: { a: 100, b: 200 },
-             by_tag: { sim4: 1_000 }, active_tag: 'sim4' };
-const 보유 = { a: { name: 'A', quantity: 10, avg_price: 100, tag: 'sim4' },
-               b: { name: 'B', quantity: 5, avg_price: 200, tag: 'sim4' } };
-
-test('ON이어도 보유 중 시세를 못 붙인 종목이 있으면 측정 불가다', () => {
-  const s = summarizeTurn({
-    turn: 턴, lastTurn: null, positions: 보유,
-    prices: { a: 120 },            // b 결손
-    programEnabled: true,
-  });
-  assert.equal(s.measurable, false);
-});
-
-test('시세가 전부 붙으면 측정 가능하다', () => {
-  const s = summarizeTurn({
-    turn: 턴, lastTurn: null, positions: 보유,
-    prices: { a: 120, b: 180 },
-    programEnabled: true,
-  });
-  assert.equal(s.measurable, true);
-});
-
-test('잔고 조회가 통째로 실패하면 측정 불가다 — 확정분만으로 수익률을 내지 않는다', () => {
-  const s = summarizeTurn({
-    turn: 턴, lastTurn: null, positions: 보유,
-    prices: {},                    // buildPriceMap(undefined)의 결과
-    programEnabled: true,
-  });
-  assert.equal(s.measurable, false);
-});
-
-test('보유가 없으면 시세가 없어도 측정 가능하다 — 확정분이 곧 전체다', () => {
-  const s = summarizeTurn({
-    turn: 턴, lastTurn: null, positions: {}, prices: {}, programEnabled: true,
-  });
-  assert.equal(s.measurable, true);
-  assert.equal(s.pnl, 1_000);
 });
 
 // ── 오늘 ────────────────────────────────────────────────────────────

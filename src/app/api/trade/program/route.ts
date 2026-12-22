@@ -168,7 +168,7 @@ export async function GET(request: Request) {
         //
         // 아직 파이썬이 한 번도 안 돈 턴(ON 직후 ~ 다음 파이프라인 런, 또는 장 외 시간에 ON)은
         // 원장에 turn이 없다. 이때 null을 주면 사용자가 방금 켠 턴이 화면에서 사라진다 —
-        // config의 opening_basis·capital만으로도 손익은 계산 가능하므로 그것으로 턴을 구성한다.
+        // config의 opening_basis·capital·scope만으로도 턴 신원을 만들 수 있으므로 그것으로 턴을 구성한다.
         // 기준가는 매입 평단이다(파이썬 new_turn과 동일 규칙) — 여기서도 그 값을 그대로 쓴다.
         // active_tag: null이 '아직 파이썬 미실행'의 신호다(원장에 저장된 턴은 항상 태그가 있다).
         const cfgTurn = content.turn;
@@ -195,12 +195,12 @@ export async function GET(request: Request) {
             ledger_ok: ledgerOk, // 원장 조회 성공 여부 — false면 아래 값들은 '측정 불가'(0이 아님)
             positions, // 프로그램 원장 포지션(code -> {name, quantity, avg_price, tag})
             realized_pnl, // 프로그램 누적 실현손익(원)
-            turn: liveTurn, // 진행 중인 턴(config와 원장이 같은 턴을 가리킬 때만) — 프론트가 실시간 손익 계산
+            turn: liveTurn, // 진행 중인 턴(config와 원장이 같은 턴을 가리킬 때만) — 프론트가 이 신원(시각·scope·원금)으로 확정 청산을 센다
             last_turn_result: content.last_turn_result ?? null, // OFF 시 동결된 직전 턴
             turn_history: Array.isArray(content.turn_history) ? content.turn_history : [],
             unreconciled_exits: unreconciledExits, // 손익 미계상 청산분 — 있으면 수익률이 실제와 어긋난다
             pnl_since: pnlSince,                   // 누적 집계 시작일(yyyymmdd)
-            fee_rates: feeRates,                   // 수수료율(원장). 없으면 null → 화면은 '측정 불가'
+            fee_rates: feeRates,                   // 수수료율(원장). 화면은 더 이상 읽지 않는다(턴 수치는 한투 확정 실현손익)
         });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });

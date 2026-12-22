@@ -470,15 +470,25 @@ Expected: FAIL — `isExitsBasis is not a function`
 
 `program-turn.ts`에 `isExitsBasis(t: LastTurnResult): boolean`(= `t.basis_kind === 'exits'`)를
 추가하고 두 타입에 위 필드를 넣는다. `route.ts`:
-- `freezeTurn`에서 `getPositions()`·`getLivePrices()`·`computeTurnPnl` 호출을 **없앤다.**
-  `{ id, started_at, ended_at, sim, capital, scope, basis_kind: 'exits' }`만 만든다.
-  데드라인(`withDeadline`)도 같이 없앤다 — 더 이상 기다릴 I/O가 없다.
+- `freezeTurn`에서 **`getLivePrices()`와 `computeTurnPnl` 호출만 없앤다.**
+  `getPositions()`와 데드라인(`withDeadline`)은 **유지한다** — 원장 읽기는 `GET`이 매 페이지
+  로드마다 이미 하는 GitHub 1회이고, 무엇보다 `matched.scope`의 **유일한 출처**다.
+  사양 7-5가 비용으로 지목한 건 한투 왕복 2회지 원장 읽기가 아니다.
+  `scope` 산정:
+  - 원장 turn이 매치(`turn.id === cfgTurn.id`) → `matched.scope`
+  - 매치 안 되지만 원장 읽기 성공 → `Object.keys(cfgTurn.opening_basis || {})`
+  - 원장 읽기 실패·데드라인 초과 → **`scope`를 싣지 않는다**(화면이 `no_scope` → 측정 불가).
+    좁은 scope로 '측정됨'처럼 보이게 하는 것이 안티목표 A4다.
+  결과는 `{ id, started_at, ended_at, sim, capital, scope, basis_kind: 'exits' }`.
 - ON의 턴 생성(`:324`)에 `scope: Object.keys(opened.opening_basis)`를 넣는다.
 - `GET`의 폴백 턴(`:205`)도 `scope: Object.keys(cfgTurn.opening_basis || {})`.
 - 원장 turn을 채택하는 경로는 Task 1이 넣은 `scope`를 그대로 쓴다.
 
-`computeTurnPnl`·`basisFromPositions`는 **지우지 않는다** — `basisFromPositions`는 ON에서
-계속 쓰이고, `computeTurnPnl`은 자기 테스트와 함께 남는다(Global Constraints).
+`basisFromPositions`는 **지우지 않는다** — ON에서 계속 쓴다.
+`computeTurnPnl`은 **이 태스크에서는 건드리지 않는다**(아직 자기 테스트가 참조한다).
+Task 7 Step 2가 테스트와 함께 지운다 — Global Constraints의 보존 목록 5개
+(`basis`·`by_tag`·`record_sell`·`switch_tag`·`fees_realized`)는 전부 **파이썬 원장** 항목이고
+`computeTurnPnl`은 거기 없다.
 
 - [ ] **Step 4: 통과를 확인한다**
 
@@ -505,8 +515,11 @@ git commit -F <메시지파일>
 
 - [ ] **Step 1: 배선한다**
 
-- `fetchHistory`가 `data.real`을 함께 상태에 담는다. 진행 중인 턴이 있으면
-  `?from=<started_at의 YYYYMMDD>`를 붙여 창을 턴 시작일까지 넓힌다.
+- `fetchHistory`가 `data.real`을 함께 상태에 담는다. 창을 턴 시작일까지 넓힌다:
+  `?from=` = (진행 중 턴의 `started_at`) ?? (`last_turn_result.started_at`) 의 `YYYYMMDD`.
+  **둘 다 없을 때만 생략한다.** OFF 직후 동결된 턴도 창 안에 들어와야 한다 — 안 그러면
+  7-5가 "화면이 그때그때 다시 센다"고 한 그 숫자가 OFF 순간 사라진다.
+  더 오래된 `turn_history` 항목은 창 밖이라 숫자를 만들지 않는다(A2: 0으로 채우지 않는다).
 - `summarizeTurn` 호출을 `summarizeTurnExits`로 갈아끼운다.
 - 라벨: `계좌 전체` → `계좌 실제 현황`. 턴 Divider → `턴당 계좌 · 확정 청산 기준 · MM-DD HH:MM ~ 진행 중|종료`.
 - 턴 4칸: `수익률`(그대로) · `평가손익 (net)` → `확정 손익` + 캡션 `한투 확정 실현손익 기준 (제비용 차감 후)`(수수료 줄 제거) · `보유 종목 총액` → `미청산 보유액` + 캡션 `아직 턴 수치에 안 들어감` · `원금`(그대로).

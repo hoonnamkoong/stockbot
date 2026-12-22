@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 import { checkPinRateLimit, recordPinFailure, clearPinFailures } from '@/lib/pin-lockout';
 import { tradeableSims } from '@/lib/sim-registry.generated';
-import { getRealPortfolio } from '@/lib/kis-api';
-import { computeTurnPnl, basisFromPositions, type ProgramTurn, type ProgramPosition, type LastTurnResult, type UnreconciledExit } from '@/lib/program-turn';
+import { basisFromPositions, type ProgramTurn, type ProgramPosition, type LastTurnResult, type UnreconciledExit } from '@/lib/program-turn';
 import { pushTurnHistory } from '@/lib/turn-history';
 import { validateArmRequest } from '@/lib/trade-auth';
 import { kstTimestamp } from '@/lib/kst';
@@ -123,55 +122,31 @@ async function getPositions(): Promise<{
     }
 }
 
-/** 프로그램 원장 종목의 현재가 맵. 실패는 ok:false로 신호(빈 맵과 구분). */
-async function getLivePrices(): Promise<{ ok: boolean; prices: Record<string, number> }> {
-    try {
-        const p: any = await getRealPortfolio();
-        if (p?.error) return { ok: false, prices: {} };
-        const prices: Record<string, number> = {};
-        for (const h of p?.holdings || []) {
-            if (h?.code) prices[h.code] = Number(h.price) || 0;
-        }
-        return { ok: true, prices };
-    } catch {
-        return { ok: false, prices: {} };
-    }
-}
-
 /**
- * OFF 시점의 턴 손익 동결값을 만든다. 실패는 pnl:null + degraded로 정직하게 남긴다.
- * throw하지 않는다(getPositions/getLivePrices가 total). 호출부가 데드라인으로 감싼다.
+ * OFF 시점의 턴 신원만 박제한다. 손익은 화면이 확정 청산(summarizeTurnExits)으로 그때그때 센다.
+ * 한투 시세 왕복이 없다 — 원장 읽기(GitHub 1회)만 한다. throw하지 않는다(getPositions가 total).
+ * 호출부가 데드라인으로 감싼다.
+ *
+ * scope: 원장 턴이 매치되면 그 scope(없으면 싣지 않음), 매치 안 되면 config의 opening_basis 종목.
+ * 원장을 못 읽었으면(degraded: 'ledger_unavailable') 싣지 않는다 — 좁은 scope로 '측정됨'처럼 보이게 하지 않는다(화면이 측정 불가).
  */
 async function freezeTurn(cfgTurn: any, sim: string | null, endedAt: string, startedAt: string | undefined): Promise<LastTurnResult> {
-    const base = { id: cfgTurn.id as string, ended_at: endedAt, started_at: startedAt, sim, capital: Number(cfgTurn.capital) || 0 };
+    const base = { id: cfgTurn.id as string, ended_at: endedAt, started_at: startedAt, sim, capital: Number(cfgTurn.capital) || 0,
+        pnl: null, by_tag: {}, basis_kind: 'exits' as const };
 
-    const { ok: ledgerOk, positions, turn, fee_rates: feeRates } = await getPositions();
-    if (!ledgerOk) return { ...base, pnl: null, by_tag: {}, fees: null, degraded: 'ledger_unavailable' };
+    const { ok: ledgerOk, positions, turn } = await getPositions();
+    if (!ledgerOk) return { ...base, degraded: 'ledger_unavailable' as const };
 
-    // 원장의 턴 id가 config와 다르면 이번 턴에 파이썬이 한 번도 안 돌았다(장 외 ON→OFF 등).
-    // 이건 실패가 아니라 '거래가 없었다'는 뜻 — pnl:0이 정답이며 degraded를 붙이면 안 된다.
     const matched = turn && turn.id === cfgTurn.id ? turn : null;
-    // `|| 0`이 아니라 이 순서다 — 원장을 못 읽은 것(null)과 거래가 없어 0원인 것을
-    // 합치면 안 된다. 0원은 값이고 null은 '모른다'다.
-    const fees = matched ? Number(matched.fees_realized ?? 0) : 0;
-    if (!matched) return { ...base, pnl: 0, by_tag: {}, fees };
-
-    const capital = Number(matched.capital) || base.capital;
-    const held = Object.keys(positions).length > 0;
-    const { ok: pricesOk, prices } = await getLivePrices();
-    // 요율을 넘긴다 — 화면(실시간)은 보유분 매수 수수료를 뺀 값을 보여주는데 여기서
-    // 안 넘기면 동결값만 안 뺀 값이 돼, 같은 턴의 숫자가 OFF 순간 점프했다
-    // (2026-12-16 실측 9,640 → 10,000원). 원장에 요율이 없으면 undefined → 예전과 같다.
-    const r = computeTurnPnl(matched, positions, prices, feeRates ?? undefined);
-    // 보유 중 **하나라도** 양수 시세를 못 붙였으면 합계가 반쪽이다. 예전에는 '어느
-    // 것도 못 얻었을 때'만 걸러서, 2종목 중 1종목만 빠지면 반쪽 합계가 그대로
-    // 동결됐다. 화면 실시간 경로(summarizeTurn)와 같은 규칙으로 맞춘다 — 규칙이
-    // 갈리면 같은 턴이 화면에선 '측정 불가'인데 원장엔 숫자로 남는다.
-    // 보유 종목이 없으면 시세가 없어도 확정분(by_tag)만으로 손익이 정확하다.
-    if ((held && !pricesOk) || r.missingPrices.length > 0) {
-        return { ...base, capital, pnl: null, by_tag: {}, fees, degraded: 'prices_unavailable' };
-    }
-    return { ...base, capital, pnl: r.pnl, by_tag: r.byTag, fees: r.fees ?? fees };
+    const capital = matched ? Number(matched.capital) || base.capital : base.capital;
+    // 매치됨 = 파이썬이 이 턴을 돌았다 → 턴 도중 매수가 있었을 수 있어 opening_basis는 불완전하다.
+    // 그래서 matched.scope만 쓰고, 없으면(배포 시점에 열려 있던 옛 턴) 싣지 않는다(→ 측정 불가).
+    if (matched) return matched.scope ? { ...base, capital, scope: matched.scope } : { ...base, capital };
+    // 매치 안 됨 = 파이썬이 한 번도 안 돌았다 → 매수가 없었으니 ON 시점 보유가 곧 scope다.
+    // **원장 positions로 센다** — opening_basis는 avg_price>0인 종목만 담아(basisFromPositions)
+    // 파이썬 `new_turn`의 `sorted(positions)`보다 좁다. avg가 0인 포지션이 끼면 그 종목의
+    // 청산이 합계에서 조용히 빠진 채 '측정됨'으로 그려진다. 여기는 ledgerOk가 참이다(위에서 걸렀다).
+    return { ...base, capital, scope: Object.keys(positions) };
 }
 
 // PIN 무차별 대입 방어는 `src/lib/pin-lockout.ts`로 옮겼다 — 같은 4자리 PIN을
@@ -196,7 +171,7 @@ export async function GET(request: Request) {
         //
         // 아직 파이썬이 한 번도 안 돈 턴(ON 직후 ~ 다음 파이프라인 런, 또는 장 외 시간에 ON)은
         // 원장에 turn이 없다. 이때 null을 주면 사용자가 방금 켠 턴이 화면에서 사라진다 —
-        // config의 opening_basis·capital만으로도 손익은 계산 가능하므로 그것으로 턴을 구성한다.
+        // config의 opening_basis·capital·scope만으로도 턴 신원을 만들 수 있으므로 그것으로 턴을 구성한다.
         // 기준가는 매입 평단이다(파이썬 new_turn과 동일 규칙) — 여기서도 그 값을 그대로 쓴다.
         // active_tag: null이 '아직 파이썬 미실행'의 신호다(원장에 저장된 턴은 항상 태그가 있다).
         const cfgTurn = content.turn;
@@ -210,6 +185,11 @@ export async function GET(request: Request) {
                     basis: cfgTurn.opening_basis || {},
                     by_tag: {},
                     active_tag: null,
+                    // scope 정의는 파이썬 `new_turn`과 같아야 한다 — opening_basis는
+                    // avg_price>0만 담아 더 좁다(freezeTurn의 같은 주석 참고). 원장을 못
+                    // 읽었으면(positions가 빈 폴백) 좁은 scope로 '측정됨'처럼 보이지 않게
+                    // config 쪽을 쓴다.
+                    scope: ledgerOk ? Object.keys(positions) : Object.keys(cfgTurn.opening_basis || {}),
                 };
         }
         return NextResponse.json({
@@ -222,12 +202,12 @@ export async function GET(request: Request) {
             ledger_ok: ledgerOk, // 원장 조회 성공 여부 — false면 아래 값들은 '측정 불가'(0이 아님)
             positions, // 프로그램 원장 포지션(code -> {name, quantity, avg_price, tag})
             realized_pnl, // 프로그램 누적 실현손익(원)
-            turn: liveTurn, // 진행 중인 턴(config와 원장이 같은 턴을 가리킬 때만) — 프론트가 실시간 손익 계산
+            turn: liveTurn, // 진행 중인 턴(config와 원장이 같은 턴을 가리킬 때만) — 프론트가 이 신원(시각·scope·원금)으로 확정 청산을 센다
             last_turn_result: content.last_turn_result ?? null, // OFF 시 동결된 직전 턴
             turn_history: Array.isArray(content.turn_history) ? content.turn_history : [],
             unreconciled_exits: unreconciledExits, // 손익 미계상 청산분 — 있으면 수익률이 실제와 어긋난다
             pnl_since: pnlSince,                   // 누적 집계 시작일(yyyymmdd)
-            fee_rates: feeRates,                   // 수수료율(원장). 없으면 null → 화면은 '측정 불가'
+            fee_rates: feeRates,                   // 수수료율(원장). 화면은 더 이상 읽지 않는다(턴 수치는 한투 확정 실현손익)
         });
     } catch (error: any) {
         return NextResponse.json({ error: error.message }, { status: 500 });
@@ -252,10 +232,10 @@ export async function POST(request: Request) {
         // 저장되는 것을 원천 차단(다음 PIN-ON 시 사용자 모르게 다른 값으로 무장되는 것 방지).
         if (!wantEnabled) {
             const now = kstTimestamp();
-            // [턴 동결] OFF를 누른 순간의 턴 손익을 박제한다. OFF 이후의 시세 변동은
-            // 어느 턴의 성과도 아니므로 섞이지 않는다.
-            // 계산 전체에 하드 데드라인을 건다 — 실패든 hang이든 kill-switch를 지연/차단할 수 없다.
-            // 계산이 불가능했으면 pnl:0이 아니라 pnl:null+degraded로 남긴다(가짜 0원 턴 금지).
+            // [턴 동결] OFF를 누른 순간 턴의 신원(id·시각·sim·capital·scope)만 박제한다.
+            // 손익은 박제하지 않는다 — pnl은 항상 null이고 화면이 확정 청산으로 다시 센다.
+            // 신원 확정 전체에 하드 데드라인을 건다 — 실패든 hang이든 kill-switch를 지연/차단할 수 없다.
+            // 원장을 못 읽으면 degraded를 달고 scope를 싣지 않는다(화면은 측정 불가).
             let lastTurnResult: LastTurnResult | null = content.last_turn_result ?? null;
             const cfgTurn = content.turn;
             if (cfgTurn?.id) {
@@ -265,7 +245,7 @@ export async function POST(request: Request) {
                 lastTurnResult = frozen ?? {
                     // 데드라인 초과 = 원장이 멀쩡한데 조회가 느렸을 수도 있다 → ledger_unavailable과 구분
                     id: cfgTurn.id, ended_at: now, started_at: cfgTurn.started_at, sim, capital,
-                    pnl: null, by_tag: {}, fees: null, degraded: 'timeout',
+                    pnl: null, by_tag: {}, fees: null, degraded: 'timeout', basis_kind: 'exits',
                 };
             }
             const next = { ...content, enabled: false, updated_at: now,
@@ -318,10 +298,14 @@ export async function POST(request: Request) {
             // 파이썬의 `cfg_turn.get('capital') or effective_budget` 폴백이 채우게 한다.
             const capital = ledgerOk ? budgetNum + realized_pnl : 0;   // 턴 시작 유효자본 = 이 턴에 실제로 굴릴 돈
             // 기준가는 매입 평단이다(basisFromPositions 주석 참고). 시세 조회가 필요 없어졌다.
-            return { capital, opening_basis: basisFromPositions(positions) };
-        })(), DISPLAY_DEADLINE_MS, { capital: 0, opening_basis: {} });
+            // scope는 **basis가 아니라 positions**에서 뽑는다 — basisFromPositions는 avg_price>0인
+            // 종목만 담아 파이썬 `new_turn`의 `sorted(positions)`보다 좁고, 빠진 종목의 청산은
+            // 턴 합계에서 조용히 사라진다(측정됨 표시는 그대로라 더 나쁘다).
+            return { capital, opening_basis: basisFromPositions(positions), scope: Object.keys(positions) };
+        })(), DISPLAY_DEADLINE_MS, { capital: 0, opening_basis: {}, scope: [] as string[] });
 
-        const turn: any = { id: new Date().toISOString(), started_at: now, capital: opened.capital, opening_basis: opened.opening_basis };
+        const turn: any = { id: new Date().toISOString(), started_at: now, capital: opened.capital, opening_basis: opened.opening_basis,
+            scope: opened.scope };
 
         const next = {
             ...content,

@@ -1,6 +1,7 @@
 /** [V8.9.9.44] KIS Token Recovery Trigger */
 import axios from 'axios';
 import { brokerRejection } from './order-error.ts';
+import { clampHistoryFrom } from './kis-history-window.ts';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -611,6 +612,31 @@ export function matchRealizedRoi(
     });
 }
 
+export type KisPage = { rows: any[]; nextNk: string; trCont: string };
+
+/**
+ * KIS 연속조회. 응답 헤더 tr_cont가 'F'/'M'이면 다음 페이지가 있다('D'/'E'는 끝).
+ * 다음 요청은 요청 헤더 tr_cont='N' + 응답의 연속 키로 보낸다 — fetchPage가 그 둘을 받는다.
+ * 상한(maxPages)에 걸려 멈추면 truncated=true: 다 읽은 게 아니므로 호출부는 **측정 불가**로 올려야 한다.
+ */
+export async function fetchAllPages(
+    fetchPage: (nk: string, trCont: string) => Promise<KisPage>,
+    maxPages = 20,
+): Promise<{ rows: any[]; truncated: boolean }> {
+    const rows: any[] = [];
+    let nk = '';
+    let trCont = ''; // 최초 호출은 tr_cont 없음
+    for (let i = 0; i < maxPages; i++) {
+        const page = await fetchPage(nk, trCont);
+        rows.push(...page.rows);
+        const hasMore = (page.trCont === 'M' || page.trCont === 'F') && page.nextNk !== '';
+        if (!hasMore) return { rows, truncated: false };
+        nk = page.nextNk;
+        trCont = 'N';
+    }
+    return { rows, truncated: true };
+}
+
 /**
  * 기간별 매매손익현황(TTTC8715R)으로 매도 건별 실현손익을 조회해
  * `종목코드_매매일자(yyyymmdd)` 키의 버킷 Map으로 반환한다.
@@ -638,38 +664,48 @@ export async function getRealizedProfitBuckets(
         const CANO = fullAccount.slice(0, 8);
         const ACNT_PRDT_CD = fullAccount.slice(8, 10) || '01';
 
-        const res = await axios.get(
-            `${config.BASE_URL}/uapi/domestic-stock/v1/trading/inquire-period-trade-profit`,
-            {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'authorization': `Bearer ${token}`,
-                    'appkey': config.APP_KEY,
-                    'appsecret': config.APP_SECRET,
-                    'tr_id': 'TTTC8715R',
-                    'custtype': 'P',
+        let fk = '';
+        const { rows: output1, truncated } = await fetchAllPages(async (nk, trCont) => {
+            const res = await axios.get(
+                `${config.BASE_URL}/uapi/domestic-stock/v1/trading/inquire-period-trade-profit`,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${token}`,
+                        'appkey': config.APP_KEY,
+                        'appsecret': config.APP_SECRET,
+                        'tr_id': 'TTTC8715R',
+                        ...(trCont ? { 'tr_cont': trCont } : {}),
+                        'custtype': 'P',
+                    },
+                    params: {
+                        CANO,
+                        ACNT_PRDT_CD,
+                        SORT_DVSN: '00',
+                        PDNO: '',
+                        INQR_STRT_DT: fromDateStr,
+                        INQR_END_DT: toDateStr,
+                        CBLC_DVSN: '00',
+                        CTX_AREA_FK100: fk,
+                        CTX_AREA_NK100: nk,
+                    },
+                    timeout: 10000,
                 },
-                params: {
-                    CANO,
-                    ACNT_PRDT_CD,
-                    SORT_DVSN: '00',
-                    PDNO: '',
-                    INQR_STRT_DT: fromDateStr,
-                    INQR_END_DT: toDateStr,
-                    CBLC_DVSN: '00',
-                    CTX_AREA_FK100: '',
-                    CTX_AREA_NK100: '',
-                },
-                timeout: 10000,
-            },
-        );
-
-        if (res.data.rt_cd !== '0') {
-            console.error(`[KIS-API] 매매손익 조회 실패: ${res.data.msg1}`);
+            );
+            if (res.data.rt_cd !== '0') throw new Error(res.data.msg1 || `rt_cd ${res.data.rt_cd}`);
+            fk = res.data.ctx_area_fk100 || res.headers['ctx_area_fk100'] || '';
+            return {
+                rows: res.data.output1 || [],
+                nextNk: res.data.ctx_area_nk100 || res.headers['ctx_area_nk100'] || '',
+                trCont: res.headers['tr_cont'] || '',
+            };
+        });
+        if (truncated) {
+            // 페이지 상한에 걸렸다 — 일부만 읽은 걸 '다 읽었다'로 올리면 손익이 조용히 틀린다.
+            console.error('[KIS-API] 매매손익 연속조회가 페이지 상한에 걸렸다 → 측정 불가');
             return { ok: false, buckets };
         }
 
-        const output1: any[] = res.data.output1 || [];
         console.log(`[KIS-API] 매매손익 ${output1.length}건 조회 완료`);
         if (output1[0]) console.log('[KIS-API] 매매손익 샘플 키:', JSON.stringify(output1[0]));
 
@@ -699,12 +735,24 @@ export async function getRealizedProfitBuckets(
     }
 }
 
+/** ok=false면 rows는 '없음'이 아니라 '측정 불가'(또는 일부만 읽음)다. from/to는 실제로 조회한 창. */
+export type RealHistoryResult = { ok: boolean; from: string; to: string; rows: any[] };
+
 /**
  * [V50.1] KIS 당일/기간별 체결 내역 조회
  * API: /uapi/domestic-stock/v1/trading/inquire-daily-ccld (TTTC8001R)
  * 반환: 종목명, 체결가, 체결수량, 매수/매도 구분 포함
  */
-export async function getRealTradeHistory(startDate?: string, endDate?: string): Promise<any[]> {
+export async function getRealTradeHistory(startDate?: string, endDate?: string): Promise<RealHistoryResult> {
+    // 기본값: 오늘 ~ 30일 전. try 밖에서 정한다 — 실패 경로도 '실제로 조회하려던 창'을 돌려줘야 한다.
+    const today = new Date(Date.now() + 9 * 60 * 60 * 1000); // KST
+    const toDateStr = endDate || today.toISOString().slice(0, 10).replace(/-/g, '');
+    const from = new Date(today);
+    from.setDate(from.getDate() - 30);
+    // 기간 상한 밖으로 요청하면 한투가 거절하거나(→ rows 전체가 비어 체결 기록 표가 죽는다)
+    // 조용히 좁혀서 응답한다(→ 앞부분이 빠진 합계가 '측정됨'으로 그려진다). 그래서 **우리가
+    // 먼저 당기고, 당긴 값을 from으로 돌려준다** — 그러면 화면의 window_short가 정상 발화한다.
+    const fromDateStr = clampHistoryFrom(startDate || from.toISOString().slice(0, 10).replace(/-/g, ''), toDateStr);
     try {
         const config = getKISConfig();
         const token = await getAccessToken();
@@ -713,55 +761,50 @@ export async function getRealTradeHistory(startDate?: string, endDate?: string):
         const CANO = fullAccount.slice(0, 8);
         const ACNT_PRDT_CD = fullAccount.slice(8, 10) || '01';
 
-        // 기본값: 오늘 ~ 30일 전
-        const today = new Date(Date.now() + 9 * 60 * 60 * 1000); // KST
-        const toDateStr = endDate || today.toISOString().slice(0, 10).replace(/-/g, '');
-        const from = new Date(today);
-        from.setDate(from.getDate() - 30);
-        const fromDateStr = startDate || from.toISOString().slice(0, 10).replace(/-/g, '');
-
         const tr_id = config.IS_VIRTUAL ? 'VTTC8001R' : 'TTTC8001R';
         console.log(`[KIS-API] [${tr_id}] 체결 내역 조회: ${fromDateStr} ~ ${toDateStr}`);
 
-        const res = await axios.get(
-            `${config.BASE_URL}/uapi/domestic-stock/v1/trading/inquire-daily-ccld`,
-            {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'authorization': `Bearer ${token}`,
-                    'appkey': config.APP_KEY,
-                    'appsecret': config.APP_SECRET,
-                    'tr_id': tr_id,
-                    'custtype': 'P',
-                },
-                params: {
-                    CANO,
-                    ACNT_PRDT_CD,
-                    INQR_STRT_DT: fromDateStr,    // 조회 시작일 (YYYYMMDD)
-                    INQR_END_DT: toDateStr,        // 조회 종료일 (YYYYMMDD)
-                    SLL_BUY_DVSN_CD: '00',         // 00: 전체, 01: 매도, 02: 매수
-                    INQR_DVSN: '00',               // 00: 역순(최신→과거)
-                    PDNO: '',
-                    CCLD_DVSN: '01',               // 01: 체결만
-                    ORD_GNO_BRNO: '',
-                    ODNO: '',
-                    INQR_DVSN_3: '00',
-                    INQR_DVSN_1: '',
-                    CTX_AREA_FK100: '',
-                    CTX_AREA_NK100: '',
-                },
-                timeout: 10000,
-            }
-        );
-
-        if (res.data.rt_cd !== '0') {
-            console.error(`[KIS-API] 체결 내역 조회 실패: ${res.data.msg1}`);
-            return [];
-        }
-
-        const output1: any[] = res.data.output1 || [];
-        console.log(`[KIS-API] 체결 내역 ${output1.length}건 조회 완료`);
-
+        let fk = '';
+        const { rows: output1, truncated } = await fetchAllPages(async (nk, trCont) => {
+            const res = await axios.get(
+                `${config.BASE_URL}/uapi/domestic-stock/v1/trading/inquire-daily-ccld`,
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'authorization': `Bearer ${token}`,
+                        'appkey': config.APP_KEY,
+                        'appsecret': config.APP_SECRET,
+                        'tr_id': tr_id,
+                        ...(trCont ? { 'tr_cont': trCont } : {}),
+                        'custtype': 'P',
+                    },
+                    params: {
+                        CANO,
+                        ACNT_PRDT_CD,
+                        INQR_STRT_DT: fromDateStr,    // 조회 시작일 (YYYYMMDD)
+                        INQR_END_DT: toDateStr,        // 조회 종료일 (YYYYMMDD)
+                        SLL_BUY_DVSN_CD: '00',         // 00: 전체, 01: 매도, 02: 매수
+                        INQR_DVSN: '00',               // 00: 역순(최신→과거)
+                        PDNO: '',
+                        CCLD_DVSN: '01',               // 01: 체결만
+                        ORD_GNO_BRNO: '',
+                        ODNO: '',
+                        INQR_DVSN_3: '00',
+                        INQR_DVSN_1: '',
+                        CTX_AREA_FK100: fk,
+                        CTX_AREA_NK100: nk,
+                    },
+                    timeout: 10000,
+                }
+            );
+            if (res.data.rt_cd !== '0') throw new Error(res.data.msg1 || `rt_cd ${res.data.rt_cd}`);
+            fk = res.data.ctx_area_fk100 || res.headers['ctx_area_fk100'] || '';
+            return {
+                rows: res.data.output1 || [],
+                nextNk: res.data.ctx_area_nk100 || res.headers['ctx_area_nk100'] || '',
+                trCont: res.headers['tr_cont'] || '',
+            };
+        });
         const fills = output1.map((item: any) => ({
             time: `${item.ord_dt?.slice(0,4)}-${item.ord_dt?.slice(4,6)}-${item.ord_dt?.slice(6,8)} ${item.ord_tmd?.slice(0,2)}:${item.ord_tmd?.slice(2,4)}:${item.ord_tmd?.slice(4,6)}`,
             symbol:       `${item.prdt_name}(${item.pdno})`,   // 종목명(코드)
@@ -773,16 +816,26 @@ export async function getRealTradeHistory(startDate?: string, endDate?: string):
             amount:       item.tot_ccld_amt || '0',                     // 체결금액
             type:         'real',
         }));
+        if (truncated) {
+            // 페이지 상한에 걸렸다 — 일부만 읽은 걸 '다 읽었다'로 올리면 턴 손익이 조용히 틀린다.
+            // `[]`로 뭉개면 '매도 없음'과 같은 모양이 되므로 ok:false로 올린다. rows는 읽은 만큼.
+            console.error('[KIS-API] 체결 내역 연속조회가 페이지 상한에 걸렸다 → 측정 불가');
+            return { ok: false, from: fromDateStr, to: toDateStr, rows: fills };
+        }
+        console.log(`[KIS-API] 체결 내역 ${output1.length}건 조회 완료`);
+
 
         // 매도 건에 실현손익(roi %, roiAmount 원) 조인
-        // 여기서는 ok를 따로 쓰지 않는다 — 조회가 실패하면 buckets가 비어
-        // matchRealizedRoi가 해당 매도 행에 roi를 안 붙인다(=값 없음).
-        const { buckets } = await getRealizedProfitBuckets(fromDateStr, toDateStr);
-        return matchRealizedRoi(fills, buckets);
+        // buckets 조회가 실패하면 매도 행에 roiAmount가 안 붙어 손익을 못 센다 → ok에 반영한다.
+        // **ok=false여도 rows는 차 있을 수 있다**(체결 조회는 됐고 실현손익만 실패한 경우.
+        // 모의계좌는 TTTC8715R 미지원이라 늘 이쪽이다). 그래서 화면 문구는 '체결 내역을
+        // 못 봤다'가 아니라 '확정 실현손익을 못 봤다'여야 한다 — 아래 표에는 행이 가득 차 있다.
+        const { ok: bucketsOk, buckets } = await getRealizedProfitBuckets(fromDateStr, toDateStr);
+        return { ok: bucketsOk, from: fromDateStr, to: toDateStr, rows: matchRealizedRoi(fills, buckets) };
     } catch (e: any) {
         const msg = e.response?.data?.msg1 || e.message;
         console.error('[KIS-API] getRealTradeHistory Error:', msg);
-        return [];
+        return { ok: false, from: fromDateStr, to: toDateStr, rows: [] };
     }
 }
 

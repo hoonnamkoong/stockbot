@@ -49,7 +49,7 @@ def new_turn(turn_id: str, capital: float, positions: dict,
     """
     basis = {code: float(p.get('avg_price', 0)) for code, p in positions.items()}
     return {'id': turn_id, 'capital': float(capital), 'basis': basis,
-            'by_tag': {}, 'active_tag': None}
+            'by_tag': {}, 'active_tag': None, 'scope': sorted(positions)}
 
 
 def switch_tag(turn: dict, positions: dict, new_tag: str, current_prices: dict) -> None:
@@ -57,6 +57,8 @@ def switch_tag(turn: dict, positions: dict, new_tag: str, current_prices: dict) 
 
     턴 첫 실행(active_tag=None)은 락인할 직전 태그가 없으므로 기준가를 그대로 둔다 —
     ON 시점부터 첫 실행까지의 변동은 첫 태그의 몫이다.
+
+    매매 가능 심이 전부 단일 태그라 이 락인은 발화하지 않는다 — `tests/test_tradeable_single_tag.py`가 지킨다.
     """
     old = turn.get('active_tag')
     if old == new_tag:
@@ -88,6 +90,17 @@ def record_buy(turn: dict, code: str, qty: int, price: float, prev_qty: int) -> 
         basis[code] = (basis[code] * prev_qty + price * qty) / (prev_qty + qty)
     else:
         basis[code] = price
+    # scope 키가 없는 턴 = 집계 기준(2026-12-22) 도입 시점에 **이미 열려 있던 턴**이다.
+    # 여기서 키를 새로 만들면 ON 시점에 물려받은 종목이 빠진 '반쪽 scope'가 된다
+    # (new_turn은 원장 턴 id가 config와 같아 다시 불리지 않는다). 그러면 화면이
+    # 측정 불가 대신 **이 한 종목의 청산만 더한 값**을 확정 손익으로 그린다 —
+    # 이월 종목을 그 턴에 팔았으면 손해 본 턴이 번 턴으로 보인다(설계 §7-8(a)).
+    # 그래서 scope는 **만들지 않고** 측정 불가를 유지한다(fail-closed).
+    scope = turn.get('scope')
+    if scope is None:
+        return
+    if code not in scope:
+        scope.append(code)
 
 
 def record_sell(turn: dict, positions: dict, code: str, qty: int, price: float) -> None:
@@ -95,8 +108,8 @@ def record_sell(turn: dict, positions: dict, code: str, qty: int, price: float) 
 
     활성 태그가 아니라 positions[code]['tag']를 쓰는 이유: switch_tag는 시세를 못 구한 종목을
     의도적으로 직전 태그·기준가에 남겨둔다. 그런 종목의 매도를 활성 태그에 귀속하면 기준가는
-    옛것인데 손익은 새 태그가 가져가 SIM별 분해가 엇갈린다. 표시 계산(TS computeTurnPnl)도
-    미실현을 pos.tag에 귀속하므로 양쪽 기준을 일치시킨다.
+    옛것인데 손익은 새 태그가 가져가 SIM별 분해가 엇갈린다. 옛 표시 계산(TS, 제거됨)도
+    미실현을 pos.tag에 귀속했으므로 양쪽 기준을 일치시켰다.
     """
     basis = turn.get('basis', {})
     if code not in basis:
@@ -109,7 +122,10 @@ def record_sell(turn: dict, positions: dict, code: str, qty: int, price: float) 
 
 
 def prune_basis(turn: dict, positions: dict) -> None:
-    """전량 매도된 종목의 기준가를 정리한다(손익은 record_sell이 이미 귀속시켰다)."""
+    """전량 매도된 종목의 기준가를 정리한다(손익은 record_sell이 이미 귀속시켰다).
+
+    scope는 지우지 않는다 — 처분된 종목이 이 턴 소속이었음을 사후에 알아야 화면이 확정 손익을 귀속한다.
+    """
     basis = turn.get('basis', {})
     for code in list(basis):
         if code not in positions:

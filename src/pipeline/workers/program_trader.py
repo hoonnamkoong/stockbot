@@ -709,8 +709,8 @@ def _seed_turn_basis_for_settled_buys(turn, pending_buy_codes, pre_settle_positi
     안에서 곧바로 positions에 들어가던 옛 시장가 시절엔 record_buy가 그 자리에서
     바로 불렸지만, 지정가+정산 구조에서는 여기서 대신 해줘야 한다. 안 하면
     이후 매도가 이 종목의 turn PnL을 조용히 못 잡고(program_turn.record_sell은
-    code가 basis에 없으면 no-op), 프론트(computeTurnPnl)는 기준가 없는 종목의
-    미실현 손익을 "모른다"가 아니라 0으로 표시한다 — 확정처럼 보이는 거짓 0이다.
+    code가 basis에 없으면 no-op), 옛 프론트의 턴 표시 계산은 기준가 없는 종목의
+    미실현 손익을 "모른다"가 아니라 0으로 표시했다 — 확정처럼 보이는 거짓 0이다.
 
     `pre_settle_positions`: 정산 **전** `positions.get(code)`의 사본(코드별).
     `positions`: 정산 **후** positions(이 함수 호출 시점의 `ledger['positions']`).

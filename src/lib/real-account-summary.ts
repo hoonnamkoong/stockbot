@@ -171,7 +171,8 @@ export type TodaySummary = {
  * - 체결 내역 조회 자체가 실패하면 history는 빈 배열로 오지만, 이제 그 실패는
  *   `real.ok === false`로 따로 올라온다(조회 창 `real.from`/`real.to`도 함께). 그래서 이
  *   함수의 history만 보고는 '오늘 매매 없음'과 구분되지 않으니, 실패 판정은 호출부가
- *   `real.ok`로 한다(턴 쪽은 summarizeTurnExits의 historyOk). 실현손익 조회만 실패한
+ *   `real.ok`로 해야 한다(TradeClient는 아직 안 쓴다 — Task 7에서 배선. 턴 쪽은
+ *   summarizeTurnExits의 historyOk). 실현손익 조회만 실패한
  *   경우는 missingRoi가 잡는다.
  */
 export function summarizeToday(args: {
@@ -252,28 +253,27 @@ export function summarizeTurnExits(args: {
     /** null이면 진행 중. */
     endedAt: string | null;
     capital: number;
-    /** KST `YYYY-MM-DD HH:MM:SS`. */
-    now: string;
 }): TurnExitsSummary {
     const fail = (reason: NonNullable<TurnExitsSummary['reason']>, exitCount = 0, pendingCount = 0): TurnExitsSummary => (
         { pnl: null, ratePct: null, measurable: false, exitCount, pendingCount, reason }
     );
 
     if (!Array.isArray(args.scope) || args.scope.length === 0) return fail('no_scope');
-    if (!args.historyOk) return fail('fetch_failed');
+    if (!args.historyOk || !Array.isArray(args.history)) return fail('fetch_failed');
     // 시작 시각이 없거나 조회 창보다 이르면 턴의 앞부분을 못 본 것이다.
     if (!args.startedAt || !args.windowFrom
         || args.startedAt.slice(0, 10).replace(/-/g, '') < args.windowFrom) return fail('window_short');
     if (!(args.capital > 0)) return fail('no_capital');
 
     const start = normTs(args.startedAt);
-    const end = normTs(args.endedAt ?? args.now);
+    // 진행 중 턴(endedAt null)은 상한이 없다 — 시작 이후 scope 매도는 전부 이 턴의 것이다.
+    const end = args.endedAt ? normTs(args.endedAt) : null;
     const scope = new Set(args.scope);
 
-    const rows = (args.history || []).filter(
+    const rows = args.history.filter(
         (h) => h?.type === 'real' && h.action === 'SELL' && typeof h.time === 'string' && scope.has(h.code),
     );
-    const isIn = (h: any) => { const t = normTs(h.time); return t >= start && t <= end; };
+    const isIn = (h: any) => { const t = normTs(h.time); return t >= start && (end === null || t <= end); };
 
     // 한투 버킷이 (종목, 일자) 단위라 하루치 금액이 쪼개져 귀속이 틀어진다 —
     // 같은 묶음에 구간 안과 밖이 둘 다 있으면 측정 불가.

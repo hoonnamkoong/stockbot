@@ -338,8 +338,7 @@ test('실현손익 조회가 통째로 실패하면 측정 불가다 — 매도 
 
 // 기본 픽스처: 턴 2026-12-22 09:05 ~ 진행 중, scope = [005930, 000660], 원금 300만
 const T = { historyOk: true, windowFrom: '20261201', scope: ['005930', '000660'],
-            startedAt: '2026-12-22T09:05:00', endedAt: null, capital: 3_000_000,
-            now: '2026-12-22 15:00:00' };
+            startedAt: '2026-12-22T09:05:00', endedAt: null, capital: 3_000_000 };
 const sell = (code: string, time: string, roiAmount?: number) =>
   ({ type: 'real', action: 'SELL', code, time, roiAmount });
 
@@ -434,4 +433,24 @@ test('동결된 턴은 ended_at 이후 매도를 안 센다', () => {
     sell('005930', '2026-12-23 10:00:00', 50_000),
   ]});
   assert.equal(s.pnl, 50_000);
+});
+
+test('같은 날 같은 종목 다건 매도는 이중계상 없이 합산한다', () => {
+  const s = summarizeTurnExits({ ...T, history: [
+    sell('005930', '2026-12-22 10:00:00', 30_000),
+    sell('005930', '2026-12-22 14:00:00', 20_000),
+  ]});
+  assert.equal(s.pnl, 50_000);
+  assert.equal(s.exitCount, 2);
+  assert.equal(s.reason, null);
+});
+
+test('진행 중 턴은 상한이 없다 — 미래 시각 매도도 센다', () => {
+  const s = summarizeTurnExits({ ...T, history: [sell('005930', '2026-12-22 23:59:00', 10_000)] });
+  assert.equal(s.pnl, 10_000);
+});
+
+test('history가 배열이 아니면 historyOk여도 측정 불가다', () => {
+  assert.equal(summarizeTurnExits({ ...T, history: null }).reason, 'fetch_failed');
+  assert.equal(summarizeTurnExits({ ...T, history: undefined }).measurable, false);
 });

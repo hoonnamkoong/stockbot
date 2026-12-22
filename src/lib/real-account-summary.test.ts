@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
 import {
-  buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurn, summarizeToday,
+  buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurn, summarizeToday, summarizeTurnExits,
 } from './real-account-summary.ts';
 
 // 실제 돈이다. 못 구한 값은 0이 아니라 null로 올라와야 한다.
@@ -332,4 +332,106 @@ test('실현손익 조회가 통째로 실패하면 측정 불가다 — 매도 
   assert.equal(s.measurable, false);
   assert.equal(s.pnl, null);
   assert.equal(s.missingRoi.length, 2);
+});
+
+// ── 턴 확정 청산 손익 ───────────────────────────────────────────────
+
+// 기본 픽스처: 턴 2026-12-22 09:05 ~ 진행 중, scope = [005930, 000660], 원금 300만
+const T = { historyOk: true, windowFrom: '20261201', scope: ['005930', '000660'],
+            startedAt: '2026-12-22T09:05:00', endedAt: null, capital: 3_000_000,
+            now: '2026-12-22 15:00:00' };
+const sell = (code: string, time: string, roiAmount?: number) =>
+  ({ type: 'real', action: 'SELL', code, time, roiAmount });
+
+test('턴 구간 안 scope 종목의 확정 실현손익을 더한다 — 수동 매도도 센다', () => {
+  const s = summarizeTurnExits({ ...T, history: [
+    sell('005930', '2026-12-22 10:00:00', 50_000),
+    sell('000660', '2026-12-22 14:00:00', -20_000),
+  ]});
+  assert.equal(s.pnl, 30_000);
+  assert.equal(s.exitCount, 2);
+  assert.equal(s.measurable, true);
+  assert.equal(s.ratePct!.toFixed(2), '1.00');
+});
+
+test('roiAmount 0원은 유효값이다 — 결손과 구분한다', () => {               // Review Focus 2
+  const s = summarizeTurnExits({ ...T, history: [sell('005930', '2026-12-22 10:00:00', 0)] });
+  assert.equal(s.measurable, true);
+  assert.equal(s.pnl, 0);
+  assert.equal(s.pendingCount, 0);
+});
+
+test('roiAmount 결손이 하나라도 있으면 측정 불가이고 건수를 센다', () => {
+  const s = summarizeTurnExits({ ...T, history: [
+    sell('005930', '2026-12-22 10:00:00', 50_000),
+    sell('000660', '2026-12-22 14:00:00', undefined),
+  ]});
+  assert.equal(s.measurable, false);
+  assert.equal(s.pnl, null);
+  assert.equal(s.pendingCount, 1);
+  assert.equal(s.reason, 'pending_roi');
+});
+
+test('조회 실패는 매도 0건과 다르다', () => {
+  assert.equal(summarizeTurnExits({ ...T, history: [], historyOk: false }).reason, 'fetch_failed');
+  const none = summarizeTurnExits({ ...T, history: [] });
+  assert.equal(none.measurable, true);   // 진짜 매도 0건인 턴은 0원이 맞다
+  assert.equal(none.pnl, 0);
+});
+
+test('scope 밖 종목의 매도는 안 센다', () => {
+  const s = summarizeTurnExits({ ...T, history: [sell('035720', '2026-12-22 10:00:00', 99_999)] });
+  assert.equal(s.pnl, 0);
+  assert.equal(s.exitCount, 0);
+});
+
+test('심 기록은 안 센다 — 실체결만', () => {                                // Review Focus 3
+  const s = summarizeTurnExits({ ...T, history: [
+    { type: 'sim_psych', action: 'SELL', code: '005930', time: '2026-12-22 10:00:00', roiAmount: 77_000 },
+  ]});
+  assert.equal(s.pnl, 0);
+});
+
+test('턴 시작 전 매도는 이전 턴의 것이다', () => {                           // Review Focus 4
+  const s = summarizeTurnExits({ ...T, history: [sell('005930', '2026-12-22 09:04:59', 50_000)] });
+  assert.equal(s.pnl, 0);
+  assert.equal(s.exitCount, 0);
+});
+
+test('started_at의 T 구분자와 체결의 공백을 같은 자로 비교한다', () => {      // Review Focus 1
+  const s = summarizeTurnExits({ ...T, history: [sell('005930', '2026-12-22 09:05:30', 10_000)] });
+  assert.equal(s.pnl, 10_000);
+});
+
+test('같은 종목·같은 날 매도가 턴 경계를 걸치면 측정 불가', () => {
+  // 한투 버킷이 (종목, 일자) 단위라 하루치 금액이 수량 비례로 쪼개진다 — 귀속이 틀어진다.
+  const s = summarizeTurnExits({ ...T, history: [
+    sell('005930', '2026-12-22 09:30:00', 50_000),
+    sell('005930', '2026-12-22 08:50:00', 30_000),   // 턴 시작 전 = 경계를 걸쳤다
+  ]});
+  assert.equal(s.measurable, false);
+  assert.equal(s.reason, 'boundary');
+});
+
+test('턴 시작이 조회 창보다 이르면 측정 불가', () => {
+  const s = summarizeTurnExits({ ...T, windowFrom: '20261222', startedAt: '2026-12-01T09:00:00',
+                                 history: [] });
+  assert.equal(s.reason, 'window_short');
+});
+
+test('scope가 없는 턴은 측정 불가 — basis로 역산하지 않는다', () => {
+  assert.equal(summarizeTurnExits({ ...T, scope: undefined, history: [] }).reason, 'no_scope');
+  assert.equal(summarizeTurnExits({ ...T, scope: [], history: [] }).reason, 'no_scope');
+});
+
+test('원금이 0이면 수익률이 성립하지 않는다', () => {
+  assert.equal(summarizeTurnExits({ ...T, capital: 0, history: [] }).reason, 'no_capital');
+});
+
+test('동결된 턴은 ended_at 이후 매도를 안 센다', () => {
+  const s = summarizeTurnExits({ ...T, endedAt: '2026-12-22T11:00:00', history: [
+    sell('005930', '2026-12-22 10:00:00', 50_000),
+    sell('005930', '2026-12-23 10:00:00', 50_000),
+  ]});
+  assert.equal(s.pnl, 50_000);
 });

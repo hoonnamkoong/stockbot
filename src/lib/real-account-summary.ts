@@ -168,9 +168,11 @@ export type TodaySummary = {
  * 알려진 한계 둘:
  * - KIS 실현손익은 **계좌 전체**라 수동 매매가 있으면 분자에 섞인다. 반대로 분모의
  *   realized_pnl은 프로그램 매매만 세므로, 수동 매매가 있는 날은 분모가 조금 어긋난다.
- * - 체결 내역 조회 자체가 실패하면 빈 배열이 와서(getRealTradeHistory의 catch) '오늘
- *   매매 없음'과 모양이 같다. 다만 그때는 화면의 매매 기록 표도 통째로 비므로 눈에 띈다.
- *   실현손익 조회만 실패한 경우는 missingRoi가 잡는다.
+ * - 체결 내역 조회 자체가 실패하면 history는 빈 배열로 오지만, 이제 그 실패는
+ *   `real.ok === false`로 따로 올라온다(조회 창 `real.from`/`real.to`도 함께). 그래서 이
+ *   함수의 history만 보고는 '오늘 매매 없음'과 구분되지 않으니, 실패 판정은 호출부가
+ *   `real.ok`로 한다(턴 쪽은 summarizeTurnExits의 historyOk). 실현손익 조회만 실패한
+ *   경우는 missingRoi가 잡는다.
  */
 export function summarizeToday(args: {
     history: any[] | null | undefined;
@@ -211,4 +213,91 @@ export function summarizeToday(args: {
         pnl, capital, ratePct: (pnl / capital) * 100, measurable: true,
         sellCount: rows.length, missingRoi,
     };
+}
+
+export type TurnExitsSummary = {
+    pnl: number | null;
+    ratePct: number | null;
+    measurable: boolean;
+    /** 손익이 확정된 매도 건수. */
+    exitCount: number;
+    /** roiAmount를 못 받은 매도 건수 = '정산 대기 N건'. */
+    pendingCount: number;
+    reason: null | 'no_scope' | 'fetch_failed' | 'window_short'
+        | 'pending_roi' | 'boundary' | 'no_capital';
+};
+
+/** 시각을 `YYYY-MM-DD HH:MM:SS`로 맞춘다. startedAt은 `T` 구분, KIS 체결은 공백 구분이라
+ *  문자열 비교 전에 같은 자로 맞춰야 한다(공백 < 'T'라 같은 순간이 구간 밖으로 밀린다). */
+function normTs(t: string): string {
+    return t.replace('T', ' ').slice(0, 19);
+}
+
+/**
+ * 턴의 **확정 청산 손익** — 이 턴 구간 안에 일어난 scope 종목의 실체결 매도에서
+ * 한투가 확정한 실현손익(rlzt_pfls)만 더한다. 보유분·평가손익은 보지 않는다.
+ * 수동 청산도 한투 계좌 전체 기준이라 자동으로 들어온다.
+ *
+ * 측정 불가면 pnl·ratePct는 null이다(0이 아니다). reason 우선순위:
+ * no_scope → fetch_failed → window_short → no_capital → boundary → pending_roi.
+ * fetch_failed가 window_short보다 앞이라, 조회 실패 때 빈 창('')을 창으로 오해하지 않는다.
+ */
+export function summarizeTurnExits(args: {
+    history: any[] | null | undefined;
+    historyOk: boolean;
+    /** 실제로 조회한 창의 시작 `YYYYMMDD`. */
+    windowFrom: string | null;
+    scope: string[] | null | undefined;
+    startedAt: string | null;
+    /** null이면 진행 중. */
+    endedAt: string | null;
+    capital: number;
+    /** KST `YYYY-MM-DD HH:MM:SS`. */
+    now: string;
+}): TurnExitsSummary {
+    const fail = (reason: NonNullable<TurnExitsSummary['reason']>, exitCount = 0, pendingCount = 0): TurnExitsSummary => (
+        { pnl: null, ratePct: null, measurable: false, exitCount, pendingCount, reason }
+    );
+
+    if (!Array.isArray(args.scope) || args.scope.length === 0) return fail('no_scope');
+    if (!args.historyOk) return fail('fetch_failed');
+    // 시작 시각이 없거나 조회 창보다 이르면 턴의 앞부분을 못 본 것이다.
+    if (!args.startedAt || !args.windowFrom
+        || args.startedAt.slice(0, 10).replace(/-/g, '') < args.windowFrom) return fail('window_short');
+    if (!(args.capital > 0)) return fail('no_capital');
+
+    const start = normTs(args.startedAt);
+    const end = normTs(args.endedAt ?? args.now);
+    const scope = new Set(args.scope);
+
+    const rows = (args.history || []).filter(
+        (h) => h?.type === 'real' && h.action === 'SELL' && typeof h.time === 'string' && scope.has(h.code),
+    );
+    const isIn = (h: any) => { const t = normTs(h.time); return t >= start && t <= end; };
+
+    // 한투 버킷이 (종목, 일자) 단위라 하루치 금액이 쪼개져 귀속이 틀어진다 —
+    // 같은 묶음에 구간 안과 밖이 둘 다 있으면 측정 불가.
+    const groups = new Map<string, { inside: boolean; outside: boolean }>();
+    for (const h of rows) {
+        const key = `${h.code}|${normTs(h.time).slice(0, 10)}`;
+        const g = groups.get(key) ?? { inside: false, outside: false };
+        if (isIn(h)) g.inside = true; else g.outside = true;
+        groups.set(key, g);
+    }
+
+    let pnl = 0;
+    let exitCount = 0;
+    let pendingCount = 0;
+    for (const h of rows) {
+        if (!isIn(h)) continue;
+        const amt = h.roiAmount;
+        if (typeof amt !== 'number' || !Number.isFinite(amt)) { pendingCount++; continue; }
+        pnl += amt;
+        exitCount++;
+    }
+
+    if (Array.from(groups.values()).some((g) => g.inside && g.outside)) return fail('boundary', exitCount, pendingCount);
+    if (pendingCount > 0) return fail('pending_roi', exitCount, pendingCount);
+
+    return { pnl, ratePct: (pnl / args.capital) * 100, measurable: true, exitCount, pendingCount, reason: null };
 }

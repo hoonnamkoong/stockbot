@@ -126,6 +126,13 @@ _SECRET_BRANCH = 'main'
 _CONFIG_PATH = 'program_trading.json'
 _LEDGER_PATH = 'program_positions.json'
 
+# 잔고 조회 시도/실패 집계(일자별)를 원장에 같이 둔다.
+# 2026-12-22에 KIS 연결 타임아웃으로 198 사이클 중 18건(9.1%)이 아래 4번에서
+# skip됐는데, 워크플로는 전부 초록이라 사람은 EOD 실패 알림을 따라 들어가서야
+# 알았다. 실패 자체는 재시도(balance.py max_retries=3, 실측 17초)를 이미 소진한
+# 뒤라 코드로 줄일 수 없다 — 줄일 수 없으면 최소한 보이게 한다(브리핑 한 줄).
+BALANCE_PROBE_KEY = 'balance_probe'
+
 _DUP_GUARD_MIN = 0.5   # 최근 N분 내 재실행 skip (중복 디스패치 방지)
 # **이 값은 매매 주기를 따라와야 한다.** 같은 함정에 세 번 빠졌다:
 #   - 파이프라인 10분 주기에 가드 15분 → 매 사이클이 걸려 실행이 20분마다로 반토막
@@ -314,6 +321,44 @@ def _release_payload(ledger: dict) -> dict:
     out['lock_run_id'] = None
     out['lock_at'] = None
     return out
+
+
+def bump_balance_probe(ledger: dict, today_str: str, ok: bool) -> None:
+    """잔고 조회 시도/실패를 원장에 일자별로 센다(제자리 변경).
+
+    날짜가 바뀌면 0부터 다시 센다 — 어제 수치가 오늘 분모에 섞이면 비율이 거짓이 된다.
+    새 I/O가 없다: 락 선점 이후의 모든 종료 경로가 이 원장을 그대로 저장한다
+    (_release_payload가 전체를 복사하고, 성공 경로는 _save_ledger_or_alert가 쓴다).
+    사유 문구는 싣지 않는다 — 잔고 오류 문자열에 계좌번호(CANO 8자리)가 실린 전례가
+    있다(2026-12-17, src/trade/balance.py 주석).
+    """
+    probe = ledger.get(BALANCE_PROBE_KEY)
+    if not isinstance(probe, dict) or probe.get('date') != today_str:
+        probe = {'date': today_str, 'tried': 0, 'failed': 0}
+    probe['tried'] = int(probe.get('tried') or 0) + 1
+    if not ok:
+        probe['failed'] = int(probe.get('failed') or 0) + 1
+    ledger[BALANCE_PROBE_KEY] = probe
+
+
+def read_balance_probe(log=print) -> dict | None:
+    """원장의 잔고 조회 집계만 읽는다(브리핑용). 원장의 shape를 아는 건 이 모듈이다.
+
+    반환: 집계 dict · 집계가 없으면 {} · **조회 실패면 None**.
+    없음과 실패를 가른다 — 실패를 {}로 읽으면 화면이 '실패 0건'으로 보인다.
+    """
+    try:
+        from src.trade import secret_store
+        text, _sha = secret_store.fetch_text(_LEDGER_PATH, log=log)
+        if text is None:
+            return None
+        if not text.strip():
+            return {}
+        probe = json.loads(text).get(BALANCE_PROBE_KEY)
+        return probe if isinstance(probe, dict) else {}
+    except Exception as e:
+        log(f'[Program] 잔고 조회 집계 읽기 실패: {e}')
+        return None
 
 
 def _placed_summary(placed: list) -> str:
@@ -1160,17 +1205,24 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
     #   빠뜨리면 리스({_LOCK_LEASE_MIN}분)가 만료될 때까지 다음 사이클이 전부 막힌다.
 
     # 4. 실계좌 잔고
+    # 시도·실패를 원장에 센다(bump_balance_probe). 여기서 세는 이유: 이 자리의 실패는
+    # 곧 '이번 매매 사이클이 통째로 skip'이고, 그게 분자로서 뜻이 있는 유일한 수치다.
+    # 브리핑(daily_brief)이 이 집계를 읽어 사람에게 보여 준다.
+    probe_day = now_kst.strftime('%Y-%m-%d')
     try:
         from src.trade.balance import get_balance
         bal = get_balance()
     except Exception as e:
+        bump_balance_probe(ledger, probe_day, False)
         log_error(f'[Program] 잔고 조회 실패: {e} — skip')
         _release_lock(ledger, ledger_sha, log)
         return
     if bal.get('error'):
+        bump_balance_probe(ledger, probe_day, False)
         log_error(f"[Program] 잔고 오류: {bal.get('error')} — skip")
         _release_lock(ledger, ledger_sha, log)
         return
+    bump_balance_probe(ledger, probe_day, True)
     real_holdings = {h['code']: h for h in bal.get('holdings', []) if h.get('code')}
 
     # 미정산 청산분을 KIS 확정 실현손익으로 닫는다. **예산 계산보다 먼저** 한다 —

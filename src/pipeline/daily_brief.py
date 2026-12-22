@@ -48,6 +48,30 @@ def _account_block(balance: dict) -> list[str]:
     ]
 
 
+# build_daily_brief의 기본값. 비어 있음 = "호출부가 집계를 안 넘겼다" = 줄 없음.
+# None은 뜻이 다르다 — "원장을 못 읽었다"(측정 불가)다. 둘을 합치면 조회 실패가
+# 화면에서 '실패 0건'으로 보인다.
+_NO_PROBE: dict = {}
+
+
+def _balance_probe_block(probe: dict | None, today_str: str) -> list[str]:
+    """잔고 조회 시도 대비 실패. 순수 함수 — I/O 없음.
+
+    program_trader가 매 사이클 원장에 센 값(bump_balance_probe)을 그대로 읽는다.
+    실패가 0건이어도 보여 준다 — 이 줄이 있다는 것 자체가 '계측이 살아 있다'는
+    증거이고, 9%가 30%로 악화되는 걸 사람이 알아채는 유일한 자리다.
+    """
+    if probe is None:
+        return ['🔌 잔고 조회 집계: 측정 불가 (원장 조회 실패)']
+    if not isinstance(probe, dict) or probe.get('date') != today_str:
+        return []   # 오늘 집계가 없다(프로그램 매매 OFF 등) — 0을 지어내지 않는다
+    tried = int(probe.get('tried') or 0)
+    if tried <= 0:
+        return []
+    failed = int(probe.get('failed') or 0)
+    return [f'🔌 잔고 조회 실패   {failed}/{tried} ({failed / tried * 100:.0f}%)']
+
+
 def _sim_block(sims: list[dict], window_label: str = '금일') -> list[str]:
     lines = [f'🤖 심별 현황 (누적 수익률 / {window_label} 거래)']
     for s in sims:
@@ -64,12 +88,17 @@ BRIEF_SPECS = {
 }
 
 
-def build_daily_brief(balance: dict, sims: list[dict], now_kst: datetime, slot: str) -> str:
-    """브리핑 본문. 순수 함수 — I/O 없음."""
+def build_daily_brief(balance: dict, sims: list[dict], now_kst: datetime, slot: str,
+                      balance_probe: dict | None = _NO_PROBE) -> str:
+    """브리핑 본문. 순수 함수 — I/O 없음.
+
+    balance_probe: 원장의 잔고 조회 집계. {}=집계 없음(줄 없음), None=측정 불가.
+    """
     title, _, _ = BRIEF_SPECS[slot]
     day = f"{now_kst.strftime('%m/%d')} ({_WEEKDAY_KR[now_kst.weekday()]})"
     parts = [f"📅 {title}  {day}", '']
     parts += _account_block(balance)
+    parts += _balance_probe_block(balance_probe, now_kst.strftime('%Y-%m-%d'))
     parts += ['']
     parts += _sim_block(sims, '오전' if slot == '12:00' else '금일')
     return '\n'.join(parts)

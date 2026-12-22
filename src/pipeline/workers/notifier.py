@@ -61,17 +61,23 @@ class NotifierWorker(BaseWorker):
         """브리핑을 별도 메시지로 발송. 성공했으면 True."""
         from src.trade.balance import get_balance
         from src.pipeline.daily_brief import BRIEF_SPECS
+        # 원장의 shape는 원장의 writer가 안다 — 여기서 파일명·키를 다시 적지 않는다.
+        from src.pipeline.workers.program_trader import read_balance_probe
 
         try:
             balance = get_balance()
         except Exception as e:
             balance = {'error': f'잔고 조회 예외: {e}', 'holdings': []}
 
+        # 프로그램 매매 사이클의 잔고 조회 실패 집계. 읽기 실패는 None으로 넘어가
+        # 브리핑에 '측정 불가'로 찍힌다 — 0으로 채우지 않는다.
+        probe = read_balance_probe(log=self.log)
+
         _, since, until = BRIEF_SPECS[slot]
         sims = collect_sim_brief('data', self.ctx.now_kst.strftime('%Y-%m-%d'),
                                  since, until)
         sent = self.tg.send_message(
-            build_daily_brief(balance, sims, self.ctx.now_kst, slot))
+            build_daily_brief(balance, sims, self.ctx.now_kst, slot, probe))
         if not sent:
             raise RuntimeError(f"{slot} 브리핑 텔레그램 발송 실패")
         self.log(f"{slot} 브리핑 발송 완료")

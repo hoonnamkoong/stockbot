@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-22 13:50:37",
+  "last_run": "2026-12-22 14:00:44",
   "current_regime": "SIDEWAYS",
   "instant_regime": null,
   "regime_confidence": null,
-  "bull_score": 41.8,
+  "bull_score": 43.3,
   "metrics": {
-    "breadth_score": 48.0,
-    "momentum_score": -0.07,
+    "breadth_score": 51.0,
+    "momentum_score": 0.08,
     "trend_strength": 20.9,
     "foreign_score": null,
     "volatility_score": null
@@ -1061,6 +1061,10 @@
       {
         "t": "13:00",
         "breadth": 48.0
+      },
+      {
+        "t": "14:00",
+        "breadth": 51.0
       }
     ],
     "predictions": [
@@ -1198,7 +1202,7 @@
         "type": "h1",
         "model": "naive",
         "value": 48.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "13:00",
@@ -1222,6 +1226,38 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 48.1,
+        "scored": false
+      },
+      {
+        "made_at": "14:00",
+        "target": "15:00",
+        "type": "h1",
+        "model": "naive",
+        "value": 51.0,
+        "scored": false
+      },
+      {
+        "made_at": "14:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "naive",
+        "value": 51.0,
+        "scored": false
+      },
+      {
+        "made_at": "14:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "anchor50",
+        "value": 50.5,
+        "scored": false
+      },
+      {
+        "made_at": "14:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "anchor50_tod",
+        "value": 51.0,
         "scored": false
       }
     ]
@@ -14506,6 +14542,16 @@
       "pred": 51.0,
       "actual": 48.0,
       "gap": 3.0
+    },
+    {
+      "date": "2026-12-22",
+      "type": "h1",
+      "made_at": "13:00",
+      "model": "naive",
+      "target": "14:00",
+      "pred": 48.0,
+      "actual": 51.0,
+      "gap": -3.0
     }
   ],
   "regime6_state": {
@@ -14539,7 +14585,7 @@
     "vol10": 1.999,
     "raw_level": null,
     "source": "prev_confirmed:2026-12-21",
-    "judged_at": "2026-12-22 13:50:37",
+    "judged_at": "2026-12-22 14:00:44",
     "reason": "csv last row(2026-12-21) is not previous close (67/98 match)"
   },
   "feature_log": [
@@ -14875,6 +14921,15 @@
       "nikkei": -0.083,
       "es_fut": 0.078,
       "usdkrw": 0.545
+    },
+    {
+      "date": "2026-12-22",
+      "t": "14:00",
+      "breadth": 51.0,
+      "kospi": -2.354,
+      "nikkei": -0.534,
+      "es_fut": -0.067,
+      "usdkrw": 0.48
     }
   ]
 }

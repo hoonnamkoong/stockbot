@@ -57,6 +57,8 @@ def switch_tag(turn: dict, positions: dict, new_tag: str, current_prices: dict) 
 
     턴 첫 실행(active_tag=None)은 락인할 직전 태그가 없으므로 기준가를 그대로 둔다 —
     ON 시점부터 첫 실행까지의 변동은 첫 태그의 몫이다.
+
+    매매 가능 심이 전부 단일 태그라 이 락인은 발화하지 않는다 — `tests/test_tradeable_single_tag.py`가 지킨다.
     """
     old = turn.get('active_tag')
     if old == new_tag:

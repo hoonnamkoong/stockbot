@@ -234,7 +234,7 @@ simulators:
     chart_group: 4
     color: "grape"
     active: true
-    tradeable: true
+    tradeable: false
     needs_buzz: dynamic  # 소유 워크플로를 가르는 값. 2026-11-24 라우팅 축이 6단계로
                          # 바뀐 뒤로는 세 슬롯 모두 자체 유니버스를 쓰므로 버즈가
                          # 실제로 필요하진 않다 — 클래스 docstring의 ⚠ 참조

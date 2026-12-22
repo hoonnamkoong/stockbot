@@ -218,3 +218,16 @@ def test_전량_매도해도_scope에서_빠지지_않는다():
     prune_basis(t, {})
     assert t['basis'] == {}
     assert t['scope'] == ['005930']
+
+
+def test_scope_없는_옛_턴에_매수해도_반쪽_scope를_만들지_않는다():
+    """배포 시점에 열려 있던 턴은 **측정 불가**로 남아야 한다(설계 §7-8(a)).
+
+    여기서 scope를 새로 만들면 ON 때 물려받은 종목이 빠진 채 '이 한 종목의 청산만'
+    더한 값이 확정 손익으로 그려진다 — 손해 본 턴이 번 턴으로 보인다.
+    """
+    turn = {'id': 't1', 'capital': 1, 'basis': {}}
+    record_buy(turn, '005930', 5, 70000.0, 0)
+    assert 'scope' not in turn
+    # 기준가 기록은 그대로 돌아야 한다 — 건너뛰는 건 scope 조작뿐이다.
+    assert turn['basis'] == {'005930': 70000.0}

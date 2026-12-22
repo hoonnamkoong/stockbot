@@ -10,7 +10,8 @@
  */
 
 // `.ts` 확장자를 붙여야 node --test가 읽는다(sim-reset-targets.ts와 같은 이유).
-import type { ProgramPosition } from './program-turn.ts';
+import { isExitsBasis, type ProgramPosition, type ProgramTurn, type LastTurnResult } from './program-turn.ts';
+import { historyWindowFloor, toYmd } from './kis-history-window.ts';
 
 /** 종목코드 → 현재가. 잔고 응답에서 뽑는다(프로그램 원장에는 시세가 없다). */
 export function buildPriceMap(holdings: any[] | null | undefined): Record<string, number> {
@@ -231,4 +232,117 @@ export function summarizeTurnExits(args: {
     if (pendingCount > 0) return fail('pending_roi', exitCount, pendingCount);
 
     return { pnl, ratePct: (pnl / args.capital) * 100, measurable: true, exitCount, pendingCount, reason: null };
+}
+
+/**
+ * 체결 내역을 **어느 날부터** 물어볼지. 화면이 보여 주는 모든 턴을 덮어야 한다.
+ *
+ * 진행 중 턴·직전 턴만 보면 `지난 턴` 20건(TURN_HISTORY_MAX)이 다음 턴이 열리는
+ * 순간부터 전부 `window_short`로 떨어져, 사람이 쓰던 값이 조용히 사라진다. 그래서
+ * **보여 주는 턴들의 가장 이른 시작일**까지 넓히되, 한투 기간 상한 밖으로는 못 넘는다
+ * (넓히기만 하면 조회가 거절돼 체결 기록 표 전체가 죽는다 — kis-history-window.ts).
+ * 상한 밖 턴만 `window_short`로 남는다. 조회 비용은 늘지만 **돈 루프가 아니라 표시 경로**다.
+ *
+ * @param startedAts 진행 턴·직전 턴·표시 대상 turn_history 항목의 started_at
+ * @param today KST 오늘(`YYYY-MM-DD` 또는 `YYYYMMDD`)
+ * @returns `YYYYMMDD`. 쓸 만한 시작일이 하나도 없으면 null(서버 기본 창을 쓴다)
+ */
+export function resolveHistoryWindowFrom(
+    startedAts: (string | null | undefined)[],
+    today: string,
+): string | null {
+    const ymds = startedAts.map(toYmd).filter((d): d is string => d !== null);
+    if (ymds.length === 0) return null;
+    const earliest = ymds.reduce((a, b) => (b < a ? b : a));
+    const floor = historyWindowFloor(today);
+    return floor && earliest < floor ? floor : earliest;
+}
+
+/**
+ * 아직 필요한 창으로 받지 못했는가. **실패가 아니다** — 실패 문구를 지어내지 않는다.
+ *
+ * `undefined` = 한 번도 안 받았다. 값이 다르면 = 다른 창으로 받은 응답을 들고 있다
+ * (창이 바뀌면 fetchHistory가 다시 돈다).
+ */
+export function isHistoryPending(
+    fetchedFrom: string | null | undefined,
+    wantFrom: string | null,
+): boolean {
+    return fetchedFrom === undefined || fetchedFrom !== wantFrom;
+}
+
+/** 오늘 패널의 표시 갈래. 조회 중과 실패를 합치지 않는다. */
+export type TodayDisplay = 'loading' | 'measured' | 'unmeasurable';
+
+/**
+ * 오늘 패널 — `summarizeToday`는 history만 봐서 조회 실패를 '오늘 매매 없음(0원)'과
+ * 못 가른다. 그 판정을 여기서 한 번만 한다.
+ */
+export function resolveTodayDisplay(args: {
+    pending: boolean;
+    historyOk: boolean;
+    today: TodaySummary;
+}): TodayDisplay {
+    if (args.pending) return 'loading';
+    return args.historyOk && args.today.measurable ? 'measured' : 'unmeasurable';
+}
+
+/** 턴 수치의 표시 갈래. `measured`일 때만 pnl·ratePct가 숫자다. */
+export type TurnDisplay = {
+    kind: 'none' | 'loading' | 'measured' | 'unmeasurable';
+    /** 옛 MTM 기준으로 동결된 값인가 — 새 기준(확정 청산)과 같은 자로 비교하면 안 된다. */
+    legacy: boolean;
+    /** 진행 중인 턴인가. 끝난 턴에 '껐다 켜면 집계가 시작됩니다'는 틀린 조언이다. */
+    live: boolean;
+    pnl: number | null;
+    ratePct: number | null;
+    exitCount: number;
+    pendingCount: number;
+    reason: TurnExitsSummary['reason'];
+};
+
+/**
+ * 화면이 턴 수치를 어떻게 그릴지 — **이 브랜치에서 돈 표시 판정의 마지막 층**이다.
+ * JSX에 인라인돼 있던 것을 여기로 옮겼다(이 레포가 정확히 이 자리에서 두 번 깨졌다).
+ *
+ * 갈래 순서가 곧 규약이다:
+ * 1. 턴 자체가 없으면 `none`.
+ * 2. 동결된 직전 턴이 **옛 기준**이면 그때 기록된 pnl을 쓴다(`legacy`) — 조회를 기다리지
+ *    않는다. 새 기준 항목의 pnl은 null(신원만 박제)이라 측정 실패로 오독되므로 보지 않는다.
+ * 3. 아직 필요한 창으로 못 받았으면 `loading`. 실패가 아니다.
+ * 4. 나머지는 확정 청산으로 센다(summarizeTurnExits).
+ */
+export function resolveTurnDisplay(args: {
+    liveTurn: ProgramTurn | null | undefined;
+    lastTurn: LastTurnResult | null | undefined;
+    history: any[] | null | undefined;
+    historyOk: boolean;
+    windowFrom: string | null;
+    pending: boolean;
+}): TurnDisplay {
+    const src = args.liveTurn ?? args.lastTurn ?? null;
+    const live = !!args.liveTurn;
+    const base = { legacy: false, live, pnl: null, ratePct: null, exitCount: 0, pendingCount: 0,
+                   reason: null as TurnExitsSummary['reason'] };
+    if (!src) return { ...base, kind: 'none' };
+
+    const capital = Number(src.capital) || 0;
+    if (!live && args.lastTurn && !isExitsBasis(args.lastTurn)) {
+        const pnl = args.lastTurn.pnl ?? null;
+        const measurable = pnl !== null && capital > 0;
+        return { ...base, kind: measurable ? 'measured' : 'unmeasurable', legacy: true,
+                 pnl: measurable ? pnl : null, ratePct: measurable ? (pnl! / capital) * 100 : null };
+    }
+    if (args.pending) return { ...base, kind: 'loading' };
+
+    const exits = summarizeTurnExits({
+        history: args.history, historyOk: args.historyOk, windowFrom: args.windowFrom,
+        scope: src.scope ?? null,
+        startedAt: src.started_at ?? null,
+        endedAt: live ? null : ((args.lastTurn?.ended_at) ?? null),
+        capital,
+    });
+    return { ...base, kind: exits.measurable ? 'measured' : 'unmeasurable',
+             pnl: exits.pnl, ratePct: exits.ratePct, exitCount: exits.exitCount,
+             pendingCount: exits.pendingCount, reason: exits.reason };
 }

@@ -1,6 +1,7 @@
 /** [V8.9.9.44] KIS Token Recovery Trigger */
 import axios from 'axios';
 import { brokerRejection } from './order-error.ts';
+import { clampHistoryFrom } from './kis-history-window.ts';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -748,7 +749,10 @@ export async function getRealTradeHistory(startDate?: string, endDate?: string):
     const toDateStr = endDate || today.toISOString().slice(0, 10).replace(/-/g, '');
     const from = new Date(today);
     from.setDate(from.getDate() - 30);
-    const fromDateStr = startDate || from.toISOString().slice(0, 10).replace(/-/g, '');
+    // 기간 상한 밖으로 요청하면 한투가 거절하거나(→ rows 전체가 비어 체결 기록 표가 죽는다)
+    // 조용히 좁혀서 응답한다(→ 앞부분이 빠진 합계가 '측정됨'으로 그려진다). 그래서 **우리가
+    // 먼저 당기고, 당긴 값을 from으로 돌려준다** — 그러면 화면의 window_short가 정상 발화한다.
+    const fromDateStr = clampHistoryFrom(startDate || from.toISOString().slice(0, 10).replace(/-/g, ''), toDateStr);
     try {
         const config = getKISConfig();
         const token = await getAccessToken();
@@ -823,6 +827,9 @@ export async function getRealTradeHistory(startDate?: string, endDate?: string):
 
         // 매도 건에 실현손익(roi %, roiAmount 원) 조인
         // buckets 조회가 실패하면 매도 행에 roiAmount가 안 붙어 손익을 못 센다 → ok에 반영한다.
+        // **ok=false여도 rows는 차 있을 수 있다**(체결 조회는 됐고 실현손익만 실패한 경우.
+        // 모의계좌는 TTTC8715R 미지원이라 늘 이쪽이다). 그래서 화면 문구는 '체결 내역을
+        // 못 봤다'가 아니라 '확정 실현손익을 못 봤다'여야 한다 — 아래 표에는 행이 가득 차 있다.
         const { ok: bucketsOk, buckets } = await getRealizedProfitBuckets(fromDateStr, toDateStr);
         return { ok: bucketsOk, from: fromDateStr, to: toDateStr, rows: matchRealizedRoi(fills, buckets) };
     } catch (e: any) {

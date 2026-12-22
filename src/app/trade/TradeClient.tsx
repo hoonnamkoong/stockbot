@@ -18,7 +18,9 @@ import {
 } from '@tabler/icons-react';
 import axios from 'axios';
 import { signOut } from 'next-auth/react';
-import { buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurnExits, summarizeToday, type TurnExitsSummary } from '@/lib/real-account-summary';
+import { buildPriceMap, summarizeAccount, summarizeProgram, summarizeTurnExits, summarizeToday,
+    resolveHistoryWindowFrom, isHistoryPending, resolveTodayDisplay, resolveTurnDisplay,
+    type TurnExitsSummary } from '@/lib/real-account-summary';
 import { isExitsBasis } from '@/lib/program-turn';
 import { SIM_REGISTRY, SIM_INITIAL_CASH } from '@/lib/sim-registry.generated';
 import PortfolioTable from './PortfolioTable';
@@ -144,11 +146,17 @@ function TradeContent() {
         }
     }, []);
 
-    // 조회 창의 시작 = 진행 중 턴의 시작일, 없으면 직전 턴의 시작일. 직전 턴까지 보는 이유:
-    // OFF를 누르는 순간 동결된 턴이 창 밖으로 떨어지면 곧바로 측정 불가가 된다.
-    // 둘 다 없을 때만 서버 기본 창을 쓴다.
-    const turnStartedAt = programTurn?.started_at ?? programLastTurn?.started_at ?? null;
-    const historyFrom = turnStartedAt ? turnStartedAt.slice(0, 10).replace(/-/g, '') : null;
+    // 날짜는 KST로 만든다(`sv-SE`는 ISO 형식 `YYYY-MM-DD`를 준다). 기록의 시각은 KIS
+    // 주문일시라 한국 시각이고, 서버(Vercel)는 UTC라 로컬 시각을 쓰면 9시간 어긋난다.
+    const todayKst = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+    // 조회 창의 시작 = **화면이 보여 주는 턴들** 중 가장 이른 시작일(한투 기간 상한 안에서).
+    // 진행 턴·직전 턴만 보면 `지난 턴` 20건이 다음 턴이 열리는 순간부터 전부 측정 불가가 된다.
+    // 하나도 없을 때만 서버 기본 창을 쓴다(null).
+    const historyFrom = resolveHistoryWindowFrom(
+        [programTurn?.started_at, programLastTurn?.started_at,
+         ...programTurnHistory.map((t) => t.started_at)],
+        todayKst,
+    );
 
     // 늦게 끝난 옛 요청이 최신 응답을 덮지 않게 한다. 호출부(주문 후·일괄 매도 후·새로고침·턴 변경)가
     // 클로저에 묶인 옛 historyFrom을 쓰지 않도록 시작일도 ref로 읽는다.
@@ -360,36 +368,26 @@ function TradeContent() {
         // (새 기준 항목의 pnl은 null이라 측정 실패로 오독된다).
         const historyOk = historyReal?.ok === true;
         // 아직 안 받았거나 필요한 창으로 다시 받는 중 — 실패가 아니다. 실패 문구를 지어내지 않는다.
-        const historyPending = historyFetchedFrom === undefined || historyFetchedFrom !== historyFrom;
+        const historyPending = isHistoryPending(historyFetchedFrom, historyFrom);
         const windowFrom = historyReal?.from ?? null;
         const turnSrc = programTurn ?? programLastTurn;
         const turnIsLive = programEnabled && !!programTurn;
         const turnCapital = turnSrc?.capital ?? 0;
         const turnStartedAtStr: string | null = turnSrc?.started_at ?? null;
-        // 동결된 직전 턴이 옛 기준이면 그때 기록된 pnl을 보여 주되 '구 기준'으로 구분한다.
-        // (진행 중 턴에 scope가 없으면 no_scope가 맞다 — basis 역산은 처분분이 빠진 거짓이다.)
-        const legacyLast = !programTurn && !!programLastTurn && !isExitsBasis(programLastTurn);
-        const legacyPnl = legacyLast ? (programLastTurn!.pnl ?? null) : null;
-        const turn = legacyLast ? {
-            has: true,
-            pnl: legacyPnl,
-            ratePct: legacyPnl !== null && turnCapital > 0 ? (legacyPnl / turnCapital) * 100 : null,
-            measurable: legacyPnl !== null && turnCapital > 0,
-            exitCount: 0, pendingCount: 0, reason: null as TurnExitsSummary['reason'],
-        } : {
-            has: !!turnSrc,
-            ...summarizeTurnExits({
-                history, historyOk, windowFrom,
-                scope: turnSrc?.scope ?? null,
-                startedAt: turnStartedAtStr,
-                endedAt: programTurn ? null : (programLastTurn?.ended_at ?? null),
-                capital: turnCapital,
-            }),
-        };
-        const exitsReasonText = (r: TurnExitsSummary): string | null => {
+        // 턴 표시 판정(없음/조회 중/측정됨/측정 불가 + 옛 기준 여부)은 전부 lib이 한다 —
+        // 여기 인라인돼 있던 시절 이 판정이 이 화면에서 테스트 없는 유일한 돈 층이었다.
+        const turn = resolveTurnDisplay({
+            liveTurn: programTurn, lastTurn: programLastTurn,
+            history, historyOk, windowFrom, pending: historyPending,
+        });
+        // 끝난 턴에는 '껐다 켜면'이 틀린 조언이다 — 그 턴은 껐다 켜도 돌아오지 않는다.
+        const exitsReasonText = (r: Pick<TurnExitsSummary, 'reason' | 'pendingCount'>, live: boolean): string | null => {
             switch (r.reason) {
-                case 'no_scope': return '턴을 껐다 켜면 집계가 시작됩니다';
-                case 'fetch_failed': return '체결 내역을 조회하지 못했습니다';
+                case 'no_scope': return live
+                    ? '턴을 껐다 켜면 집계가 시작됩니다'
+                    : '이 턴은 집계 기준 도입 전에 열려 있었습니다';
+                // ok=false여도 체결 행은 차 있을 수 있다(실현손익 조회만 실패 — 모의계좌 등).
+                case 'fetch_failed': return '확정 실현손익을 조회하지 못했습니다';
                 case 'window_short': return '조회 창이 턴을 덮지 못합니다';
                 case 'boundary': return '같은 날 두 턴이 같은 종목을 팔아 귀속을 특정할 수 없습니다';
                 case 'pending_roi': return `정산 대기 ${r.pendingCount}건`;
@@ -399,9 +397,8 @@ function TradeContent() {
         };
 
         // 오늘은 턴과 다른 축이다 — 턴은 ON할 때마다 새로 열려서, 하루 중간에 심을
-        // 바꾸면 그 전에 번 돈이 화면에서 사라진다. 날짜는 KST로 만든다(`sv-SE`는
-        // ISO 형식 `YYYY-MM-DD`를 준다). 기록의 시각은 KIS 주문일시라 한국 시각이다.
-        const todayKst = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+        // 바꾸면 그 전에 번 돈이 화면에서 사라진다. (todayKst는 조회 창 계산과 같은 값을
+        // 써야 해서 컴포넌트 위에서 만든다.)
         const today = summarizeToday({
             history,
             realizedPnl: programRealizedPnl,
@@ -410,7 +407,8 @@ function TradeContent() {
             today: todayKst,
         });
         // summarizeToday는 history만 봐서 조회 실패를 '오늘 매매 없음(0원)'과 못 가른다 — real.ok로 막는다.
-        const todayMeasurable = historyOk && today.measurable;
+        const todayDisplay = resolveTodayDisplay({ pending: historyPending, historyOk, today });
+        const todayMeasurable = todayDisplay === 'measured';
         const loadingText = '측정 중…';
 
         return (
@@ -510,7 +508,7 @@ function TradeContent() {
                             <Text fw={700} size="lg">{Math.round(totalEval).toLocaleString()} 원</Text>
                         </Stack>
                     </SimpleGrid>
-                    {(program.hasData || turn.has) && (
+                    {(program.hasData || turn.kind !== 'none') && (
                         <>
                             <Divider mb="sm" labelPosition="left" label={
                                 turnStartedAtStr
@@ -550,9 +548,9 @@ function TradeContent() {
                                     </Group>
                                     {!todayMeasurable ? (
                                         <Group gap={6}>
-                                            <Text fw={700} size="lg" c="dimmed">{historyPending ? loadingText : '측정 불가'}</Text>
-                                            {historyPending ? null : !historyOk ? (
-                                                <Text size="xs" c="dimmed">체결 내역을 조회하지 못했습니다</Text>
+                                            <Text fw={700} size="lg" c="dimmed">{todayDisplay === 'loading' ? loadingText : '측정 불가'}</Text>
+                                            {todayDisplay === 'loading' ? null : !historyOk ? (
+                                                <Text size="xs" c="dimmed">확정 실현손익을 조회하지 못했습니다</Text>
                                             ) : today.missingRoi.length > 0 && (
                                                 <Text size="xs" c="dimmed">
                                                     매도 {today.missingRoi.length}건의 확정 실현손익을 못 받았습니다
@@ -579,39 +577,39 @@ function TradeContent() {
                             <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="md" mb="md">
                                 <Stack gap={2}>
                                     <Text size="xs" c="dimmed">수익률</Text>
-                                    {!turn.has ? (
+                                    {turn.kind === 'none' ? (
                                         <Text size="sm" c="dimmed" mt={4}>턴 없음 — 껐다 켜면 시작</Text>
-                                    ) : historyPending && !legacyLast ? (
+                                    ) : turn.kind === 'loading' ? (
                                         <Text fw={800} size="lg" c="dimmed">{loadingText}</Text>
-                                    ) : !turn.measurable ? (
+                                    ) : turn.kind !== 'measured' ? (
                                         <Text fw={800} size="lg" c="dimmed">측정 불가</Text>
                                     ) : (
                                         <>
                                             <Text fw={800} size="lg" c={turn.pnl! >= 0 ? 'red' : 'blue'}>
                                                 {turn.pnl! >= 0 ? '+' : ''}{turn.ratePct!.toFixed(2)}%
                                             </Text>
-                                            {legacyLast && <Text size="xs" c="dimmed">구 기준(미실현 포함)</Text>}
+                                            {turn.legacy && <Text size="xs" c="dimmed">구 기준(미실현 포함)</Text>}
                                         </>
                                     )}
                                 </Stack>
                                 <Stack gap={2}>
                                     <Text size="xs" c="dimmed">확정 손익</Text>
-                                    {turn.has && historyPending && !legacyLast ? (
+                                    {turn.kind === 'loading' ? (
                                         <Text fw={700} size="lg" c="dimmed">{loadingText}</Text>
-                                    ) : turn.has && turn.measurable ? (
+                                    ) : turn.kind === 'measured' ? (
                                         <>
                                             <Text fw={700} size="lg" c={turn.pnl! >= 0 ? 'red' : 'blue'}>
                                                 {turn.pnl! >= 0 ? '+' : ''}{Math.round(turn.pnl!).toLocaleString()} 원
                                             </Text>
                                             <Text size="xs" c="dimmed">
-                                                {legacyLast ? '구 기준(미실현 포함)' : '한투 확정 실현손익 기준 (제비용 차감 후)'}
+                                                {turn.legacy ? '구 기준(미실현 포함)' : '한투 확정 실현손익 기준 (제비용 차감 후)'}
                                             </Text>
                                         </>
                                     ) : (
                                         <>
                                             <Text fw={700} size="lg" c="dimmed">측정 불가</Text>
-                                            {turn.has && exitsReasonText(turn) && (
-                                                <Text size="xs" c="dimmed">{exitsReasonText(turn)}</Text>
+                                            {turn.kind !== 'none' && exitsReasonText(turn, turn.live) && (
+                                                <Text size="xs" c="dimmed">{exitsReasonText(turn, turn.live)}</Text>
                                             )}
                                         </>
                                     )}
@@ -650,7 +648,8 @@ function TradeContent() {
                                     capital: t.capital,
                                 }) : null;
                                 const pnl = exits ? exits.pnl : t.pnl;
-                                const why = exits && !exits.measurable ? exitsReasonText(exits) : null;
+                                // 끝난 턴이므로 live=false — '껐다 켜면'을 적지 않는다.
+                                const why = exits && !exits.measurable ? exitsReasonText(exits, false) : null;
                                 return (
                                     <Text key={t.id} size="xs" c="dimmed">
                                         {(t.started_at ?? '?').slice(5, 16).replace('T', ' ')} ~ {t.ended_at.slice(5, 16).replace('T', ' ')}

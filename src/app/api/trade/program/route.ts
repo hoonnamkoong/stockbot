@@ -134,7 +134,7 @@ async function freezeTurn(cfgTurn: any, sim: string | null, endedAt: string, sta
     const base = { id: cfgTurn.id as string, ended_at: endedAt, started_at: startedAt, sim, capital: Number(cfgTurn.capital) || 0,
         pnl: null, by_tag: {}, basis_kind: 'exits' as const };
 
-    const { ok: ledgerOk, turn } = await getPositions();
+    const { ok: ledgerOk, positions, turn } = await getPositions();
     if (!ledgerOk) return { ...base, degraded: 'ledger_unavailable' as const };
 
     const matched = turn && turn.id === cfgTurn.id ? turn : null;
@@ -142,8 +142,11 @@ async function freezeTurn(cfgTurn: any, sim: string | null, endedAt: string, sta
     // 매치됨 = 파이썬이 이 턴을 돌았다 → 턴 도중 매수가 있었을 수 있어 opening_basis는 불완전하다.
     // 그래서 matched.scope만 쓰고, 없으면(배포 시점에 열려 있던 옛 턴) 싣지 않는다(→ 측정 불가).
     if (matched) return matched.scope ? { ...base, capital, scope: matched.scope } : { ...base, capital };
-    // 매치 안 됨 = 파이썬이 한 번도 안 돌았다 → 매수가 없었으니 opening_basis 키가 완전한 scope다.
-    return { ...base, capital, scope: Object.keys(cfgTurn.opening_basis || {}) };
+    // 매치 안 됨 = 파이썬이 한 번도 안 돌았다 → 매수가 없었으니 ON 시점 보유가 곧 scope다.
+    // **원장 positions로 센다** — opening_basis는 avg_price>0인 종목만 담아(basisFromPositions)
+    // 파이썬 `new_turn`의 `sorted(positions)`보다 좁다. avg가 0인 포지션이 끼면 그 종목의
+    // 청산이 합계에서 조용히 빠진 채 '측정됨'으로 그려진다. 여기는 ledgerOk가 참이다(위에서 걸렀다).
+    return { ...base, capital, scope: Object.keys(positions) };
 }
 
 // PIN 무차별 대입 방어는 `src/lib/pin-lockout.ts`로 옮겼다 — 같은 4자리 PIN을
@@ -182,7 +185,11 @@ export async function GET(request: Request) {
                     basis: cfgTurn.opening_basis || {},
                     by_tag: {},
                     active_tag: null,
-                    scope: Object.keys(cfgTurn.opening_basis || {}),
+                    // scope 정의는 파이썬 `new_turn`과 같아야 한다 — opening_basis는
+                    // avg_price>0만 담아 더 좁다(freezeTurn의 같은 주석 참고). 원장을 못
+                    // 읽었으면(positions가 빈 폴백) 좁은 scope로 '측정됨'처럼 보이지 않게
+                    // config 쪽을 쓴다.
+                    scope: ledgerOk ? Object.keys(positions) : Object.keys(cfgTurn.opening_basis || {}),
                 };
         }
         return NextResponse.json({
@@ -291,11 +298,14 @@ export async function POST(request: Request) {
             // 파이썬의 `cfg_turn.get('capital') or effective_budget` 폴백이 채우게 한다.
             const capital = ledgerOk ? budgetNum + realized_pnl : 0;   // 턴 시작 유효자본 = 이 턴에 실제로 굴릴 돈
             // 기준가는 매입 평단이다(basisFromPositions 주석 참고). 시세 조회가 필요 없어졌다.
-            return { capital, opening_basis: basisFromPositions(positions) };
-        })(), DISPLAY_DEADLINE_MS, { capital: 0, opening_basis: {} });
+            // scope는 **basis가 아니라 positions**에서 뽑는다 — basisFromPositions는 avg_price>0인
+            // 종목만 담아 파이썬 `new_turn`의 `sorted(positions)`보다 좁고, 빠진 종목의 청산은
+            // 턴 합계에서 조용히 사라진다(측정됨 표시는 그대로라 더 나쁘다).
+            return { capital, opening_basis: basisFromPositions(positions), scope: Object.keys(positions) };
+        })(), DISPLAY_DEADLINE_MS, { capital: 0, opening_basis: {}, scope: [] as string[] });
 
         const turn: any = { id: new Date().toISOString(), started_at: now, capital: opened.capital, opening_basis: opened.opening_basis,
-            scope: Object.keys(opened.opening_basis) };
+            scope: opened.scope };
 
         const next = {
             ...content,

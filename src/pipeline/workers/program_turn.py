@@ -90,7 +90,15 @@ def record_buy(turn: dict, code: str, qty: int, price: float, prev_qty: int) -> 
         basis[code] = (basis[code] * prev_qty + price * qty) / (prev_qty + qty)
     else:
         basis[code] = price
-    scope = turn.setdefault('scope', [])
+    # scope 키가 없는 턴 = 집계 기준(2026-12-22) 도입 시점에 **이미 열려 있던 턴**이다.
+    # 여기서 키를 새로 만들면 ON 시점에 물려받은 종목이 빠진 '반쪽 scope'가 된다
+    # (new_turn은 원장 턴 id가 config와 같아 다시 불리지 않는다). 그러면 화면이
+    # 측정 불가 대신 **이 한 종목의 청산만 더한 값**을 확정 손익으로 그린다 —
+    # 이월 종목을 그 턴에 팔았으면 손해 본 턴이 번 턴으로 보인다(설계 §7-8(a)).
+    # 그래서 scope는 **만들지 않고** 측정 불가를 유지한다(fail-closed).
+    scope = turn.get('scope')
+    if scope is None:
+        return
     if code not in scope:
         scope.append(code)
 

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import {
   buildPriceMap, summarizeAccount, summarizeProgram, summarizeToday, summarizeTurnExits,
+  resolveHistoryWindowFrom, isHistoryPending, resolveTodayDisplay, resolveTurnDisplay,
 } from './real-account-summary.ts';
 
 // 실제 돈이다. 못 구한 값은 0이 아니라 null로 올라와야 한다.
@@ -308,4 +309,130 @@ test('진행 중 턴은 상한이 없다 — 미래 시각 매도도 센다', ()
 test('history가 배열이 아니면 historyOk여도 측정 불가다', () => {
   assert.equal(summarizeTurnExits({ ...T, history: null }).reason, 'fetch_failed');
   assert.equal(summarizeTurnExits({ ...T, history: undefined }).measurable, false);
+});
+
+// ── 조회 창 ────────────────────────────────────────────────────────
+// 창을 좁게 잡으면 `지난 턴` 20건이 영구 측정 불가가 되고, 상한 밖까지 넓히면
+// 한투가 거절해 체결 기록 표가 통째로 죽는다. 둘 다 돈 표시 사고다.
+
+test('보여 주는 턴 전부를 덮도록 가장 이른 시작일을 쓴다', () => {
+  const from = resolveHistoryWindowFrom(
+    ['2026-12-20T09:00:00', '2026-12-15T09:00:00', '2026-12-18T09:00:00'],
+    '2026-12-22',
+  );
+  assert.equal(from, '20261215');
+});
+
+test('한투 기간 상한 밖으로는 넓히지 않는다 — 그 턴만 측정 불가로 남는다', () => {
+  const from = resolveHistoryWindowFrom(['2026-01-05T09:00:00'], '2026-12-22');
+  assert.equal(from, '20260923');   // 90일 상한
+  // 그 턴은 창 밖이므로 window_short가 정상 발화해야 한다(0으로 채우지 않는다).
+  const s = summarizeTurnExits({
+    history: [], historyOk: true, windowFrom: from,
+    scope: ['005930'], startedAt: '2026-01-05T09:00:00', endedAt: '2026-01-06 15:00:00',
+    capital: 3_000_000,
+  });
+  assert.equal(s.measurable, false);
+  assert.equal(s.reason, 'window_short');
+  assert.equal(s.pnl, null);
+});
+
+test('쓸 만한 시작일이 없으면 null — 서버 기본 창을 쓴다', () => {
+  assert.equal(resolveHistoryWindowFrom([null, undefined, '언제'], '2026-12-22'), null);
+});
+
+test('아직 필요한 창으로 못 받았으면 조회 중이다 — 실패가 아니다', () => {
+  assert.equal(isHistoryPending(undefined, '20261215'), true);   // 한 번도 안 받음
+  assert.equal(isHistoryPending('20261220', '20261215'), true);  // 다른 창으로 받은 응답
+  assert.equal(isHistoryPending('20261215', '20261215'), false);
+  assert.equal(isHistoryPending(null, null), false);             // 기본 창으로 받았다
+});
+
+// ── 화면 판정 ──────────────────────────────────────────────────────
+
+const todayOk = { pnl: 1, capital: 2, ratePct: 3, measurable: true, sellCount: 1, missingRoi: [] };
+
+test('오늘 패널: 조회 중이면 실패 문구를 지어내지 않는다', () => {
+  assert.equal(resolveTodayDisplay({ pending: true, historyOk: false, today: todayOk }), 'loading');
+  assert.equal(resolveTodayDisplay({ pending: false, historyOk: true, today: todayOk }), 'measured');
+  assert.equal(resolveTodayDisplay({ pending: false, historyOk: false, today: todayOk }), 'unmeasurable');
+  assert.equal(resolveTodayDisplay({
+    pending: false, historyOk: true,
+    today: { ...todayOk, measurable: false, pnl: null, capital: null, ratePct: null },
+  }), 'unmeasurable');
+});
+
+const liveTurn = { id: 't2', capital: 3_000_000, basis: {}, by_tag: {}, active_tag: null,
+                   started_at: '2026-12-22T09:05:00', scope: ['005930'] };
+const D = { history: [sell('005930', '2026-12-22 10:00:00', 30_000)],
+            historyOk: true, windowFrom: '20261201', pending: false };
+
+test('턴이 없으면 none — 측정 불가가 아니다', () => {
+  assert.equal(resolveTurnDisplay({ ...D, liveTurn: null, lastTurn: null }).kind, 'none');
+});
+
+test('진행 중 턴은 확정 청산으로 센다', () => {
+  const d = resolveTurnDisplay({ ...D, liveTurn, lastTurn: null });
+  assert.equal(d.kind, 'measured');
+  assert.equal(d.legacy, false);
+  assert.equal(d.live, true);
+  assert.equal(d.pnl, 30_000);
+  assert.equal(d.ratePct!.toFixed(2), '1.00');
+});
+
+test('조회 중에는 측정 불가라고 말하지 않는다', () => {
+  const d = resolveTurnDisplay({ ...D, pending: true, liveTurn, lastTurn: null });
+  assert.equal(d.kind, 'loading');
+  assert.equal(d.pnl, null);
+});
+
+test('scope 없는 턴은 측정 불가 — 이유를 들고 온다', () => {
+  const d = resolveTurnDisplay({ ...D, liveTurn: { ...liveTurn, scope: undefined }, lastTurn: null });
+  assert.equal(d.kind, 'unmeasurable');
+  assert.equal(d.reason, 'no_scope');
+  assert.equal(d.pnl, null);
+});
+
+test('옛 기준으로 동결된 직전 턴은 그때 기록된 pnl을 쓰되 구 기준으로 표시한다', () => {
+  const d = resolveTurnDisplay({ ...D, liveTurn: null, lastTurn: {
+    id: 't1', ended_at: '2026-12-21 15:30:00', started_at: '2026-12-21T09:00:00',
+    sim: 'sim4', capital: 1_000_000, pnl: -5_000, by_tag: {},
+  } });
+  assert.equal(d.kind, 'measured');
+  assert.equal(d.legacy, true);
+  assert.equal(d.live, false);
+  assert.equal(d.pnl, -5_000);
+  assert.equal(d.ratePct!.toFixed(2), '-0.50');
+});
+
+test('옛 기준인데 pnl이 null이면 측정 불가다 — 0으로 채우지 않는다', () => {
+  const d = resolveTurnDisplay({ ...D, liveTurn: null, lastTurn: {
+    id: 't1', ended_at: '2026-12-21 15:30:00', sim: 'sim4', capital: 1_000_000,
+    pnl: null, by_tag: {}, degraded: 'timeout' as const,
+  } });
+  assert.equal(d.kind, 'unmeasurable');
+  assert.equal(d.legacy, true);
+  assert.equal(d.pnl, null);
+});
+
+test('새 기준으로 동결된 직전 턴은 화면이 다시 센다 — 동결된 null을 실패로 읽지 않는다', () => {
+  const d = resolveTurnDisplay({ ...D, liveTurn: null, lastTurn: {
+    id: 't2', ended_at: '2026-12-22 15:30:00', started_at: '2026-12-22T09:05:00',
+    sim: 'sim4', capital: 3_000_000, pnl: null, by_tag: {},
+    scope: ['005930'], basis_kind: 'exits' as const,
+  } });
+  assert.equal(d.kind, 'measured');
+  assert.equal(d.legacy, false);
+  assert.equal(d.live, false);
+  assert.equal(d.pnl, 30_000);
+});
+
+test('끝난 턴의 ended_at 이후 매도는 그 턴 것이 아니다', () => {
+  const d = resolveTurnDisplay({ ...D, liveTurn: null, lastTurn: {
+    id: 't2', ended_at: '2026-12-22 09:50:00', started_at: '2026-12-22T09:05:00',
+    sim: 'sim4', capital: 3_000_000, pnl: null, by_tag: {},
+    scope: ['005930'], basis_kind: 'exits' as const,
+  } });
+  assert.equal(d.pnl, 0);        // 10:00 매도는 창 밖 — 0건이지 측정 불가가 아니다
+  assert.equal(d.kind, 'measured');
 });

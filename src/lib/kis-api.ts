@@ -734,12 +734,21 @@ export async function getRealizedProfitBuckets(
     }
 }
 
+/** ok=false면 rows는 '없음'이 아니라 '측정 불가'(또는 일부만 읽음)다. from/to는 실제로 조회한 창. */
+export type RealHistoryResult = { ok: boolean; from: string; to: string; rows: any[] };
+
 /**
  * [V50.1] KIS 당일/기간별 체결 내역 조회
  * API: /uapi/domestic-stock/v1/trading/inquire-daily-ccld (TTTC8001R)
  * 반환: 종목명, 체결가, 체결수량, 매수/매도 구분 포함
  */
-export async function getRealTradeHistory(startDate?: string, endDate?: string): Promise<any[]> {
+export async function getRealTradeHistory(startDate?: string, endDate?: string): Promise<RealHistoryResult> {
+    // 기본값: 오늘 ~ 30일 전. try 밖에서 정한다 — 실패 경로도 '실제로 조회하려던 창'을 돌려줘야 한다.
+    const today = new Date(Date.now() + 9 * 60 * 60 * 1000); // KST
+    const toDateStr = endDate || today.toISOString().slice(0, 10).replace(/-/g, '');
+    const from = new Date(today);
+    from.setDate(from.getDate() - 30);
+    const fromDateStr = startDate || from.toISOString().slice(0, 10).replace(/-/g, '');
     try {
         const config = getKISConfig();
         const token = await getAccessToken();
@@ -748,18 +757,10 @@ export async function getRealTradeHistory(startDate?: string, endDate?: string):
         const CANO = fullAccount.slice(0, 8);
         const ACNT_PRDT_CD = fullAccount.slice(8, 10) || '01';
 
-        // 기본값: 오늘 ~ 30일 전
-        const today = new Date(Date.now() + 9 * 60 * 60 * 1000); // KST
-        const toDateStr = endDate || today.toISOString().slice(0, 10).replace(/-/g, '');
-        const from = new Date(today);
-        from.setDate(from.getDate() - 30);
-        const fromDateStr = startDate || from.toISOString().slice(0, 10).replace(/-/g, '');
-
         const tr_id = config.IS_VIRTUAL ? 'VTTC8001R' : 'TTTC8001R';
         console.log(`[KIS-API] [${tr_id}] 체결 내역 조회: ${fromDateStr} ~ ${toDateStr}`);
 
         let fk = '';
-        // truncated는 Task 4가 반환 타입을 넓히며 화면으로 올린다(지금은 호출부 계약 유지).
         const { rows: output1, truncated } = await fetchAllPages(async (nk, trCont) => {
             const res = await axios.get(
                 `${config.BASE_URL}/uapi/domestic-stock/v1/trading/inquire-daily-ccld`,
@@ -800,14 +801,6 @@ export async function getRealTradeHistory(startDate?: string, endDate?: string):
                 trCont: res.headers['tr_cont'] || '',
             };
         });
-        if (truncated) {
-            // 페이지 상한에 걸렸다 — 일부만 읽은 걸 '다 읽었다'로 올리면 턴 손익이 조용히 틀린다.
-            // 부분 배열을 정상처럼 돌려주느니 이 함수의 기존 실패 계약(`[]`)으로 올린다.
-            console.error('[KIS-API] 체결 내역 연속조회가 페이지 상한에 걸렸다 → 측정 불가');
-            return [];
-        }
-        console.log(`[KIS-API] 체결 내역 ${output1.length}건 조회 완료`);
-
         const fills = output1.map((item: any) => ({
             time: `${item.ord_dt?.slice(0,4)}-${item.ord_dt?.slice(4,6)}-${item.ord_dt?.slice(6,8)} ${item.ord_tmd?.slice(0,2)}:${item.ord_tmd?.slice(2,4)}:${item.ord_tmd?.slice(4,6)}`,
             symbol:       `${item.prdt_name}(${item.pdno})`,   // 종목명(코드)
@@ -819,16 +812,23 @@ export async function getRealTradeHistory(startDate?: string, endDate?: string):
             amount:       item.tot_ccld_amt || '0',                     // 체결금액
             type:         'real',
         }));
+        if (truncated) {
+            // 페이지 상한에 걸렸다 — 일부만 읽은 걸 '다 읽었다'로 올리면 턴 손익이 조용히 틀린다.
+            // `[]`로 뭉개면 '매도 없음'과 같은 모양이 되므로 ok:false로 올린다. rows는 읽은 만큼.
+            console.error('[KIS-API] 체결 내역 연속조회가 페이지 상한에 걸렸다 → 측정 불가');
+            return { ok: false, from: fromDateStr, to: toDateStr, rows: fills };
+        }
+        console.log(`[KIS-API] 체결 내역 ${output1.length}건 조회 완료`);
+
 
         // 매도 건에 실현손익(roi %, roiAmount 원) 조인
-        // 여기서는 ok를 따로 쓰지 않는다 — 조회가 실패하면 buckets가 비어
-        // matchRealizedRoi가 해당 매도 행에 roi를 안 붙인다(=값 없음).
-        const { buckets } = await getRealizedProfitBuckets(fromDateStr, toDateStr);
-        return matchRealizedRoi(fills, buckets);
+        // buckets 조회가 실패하면 매도 행에 roiAmount가 안 붙어 손익을 못 센다 → ok에 반영한다.
+        const { ok: bucketsOk, buckets } = await getRealizedProfitBuckets(fromDateStr, toDateStr);
+        return { ok: bucketsOk, from: fromDateStr, to: toDateStr, rows: matchRealizedRoi(fills, buckets) };
     } catch (e: any) {
         const msg = e.response?.data?.msg1 || e.message;
         console.error('[KIS-API] getRealTradeHistory Error:', msg);
-        return [];
+        return { ok: false, from: fromDateStr, to: toDateStr, rows: [] };
     }
 }
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
-import { getRealTradeHistory } from '@/lib/kis-api';
+import { getRealTradeHistory, type RealHistoryResult } from '@/lib/kis-api';
 import { visibleTradeHistory } from '@/lib/trade-auth';
 import { SIM_REGISTRY } from '@/lib/sim-registry.generated';
 import { createBucketCache, dbDataUrl } from '@/lib/db-data';
@@ -17,12 +17,12 @@ export const dynamic = 'force-dynamic';
 /**
  * KIS API를 통해 실제 체결 내역을 가져옵니다.
  */
-async function fetchRealHistory() {
+async function fetchRealHistory(startDate?: string): Promise<RealHistoryResult> {
     try {
-        return await getRealTradeHistory();
+        return await getRealTradeHistory(startDate);
     } catch (e: any) {
         console.error('[HistoryAPI] KIS 실거래 조회 실패:', e.message);
-        return [];
+        return { ok: false, from: '', to: '', rows: [] };
     }
 }
 
@@ -66,12 +66,18 @@ export async function GET(req: NextRequest) {
         // 공개 트래픽이 실계좌 조회 쿼터를 태우는 것도 막는다.
         const hasSession = !!(await getToken({ req, secret: process.env.NEXTAUTH_SECRET }));
 
+        // 클라이언트 값이 KIS 파라미터로 들어가므로 YYYYMMDD가 아니면 기본 창으로 떨어뜨린다.
+        const fromParam = req.nextUrl.searchParams.get('from');
+        const startDate = fromParam && /^\d{8}$/.test(fromParam) ? fromParam : undefined;
+
+        // 세션이 없으면 조회하지 않았다 = '0건 성공'이 아니라 측정하지 않음 → ok:false.
+        const noSession: RealHistoryResult = { ok: false, from: '', to: '', rows: [] };
         const [realHistory, simHistory] = await Promise.all([
-            hasSession ? fetchRealHistory() : Promise.resolve([]),
+            hasSession ? fetchRealHistory(startDate) : Promise.resolve(noSession),
             loadSimHistories(),
         ]);
 
-        const allHistory = visibleTradeHistory({ hasSession, real: realHistory, sim: simHistory });
+        const allHistory = visibleTradeHistory({ hasSession, real: realHistory.rows, sim: simHistory });
 
         // 시간순 정렬 (최신 → 과거)
         allHistory.sort((a, b) => {
@@ -83,7 +89,8 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ 
             success: true, 
             count: allHistory.length,
-            data: allHistory 
+            data: allHistory,
+            real: { ok: realHistory.ok, from: realHistory.from, to: realHistory.to },
         });
 
     } catch (error: any) {

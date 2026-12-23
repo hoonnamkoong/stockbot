@@ -99,6 +99,24 @@ def test_수량이_안_오면_요청_수량이다():
     assert ledger['pending_orders']['012030']['qty'] == 308
 
 
+def _escalate(place):
+    def settle(*a, **k):
+        k['escalate']('012030', 300, {'price': 2400, 'name': 'DB'})
+    return _run(place, settle=settle)
+
+
+def test_시장가_전환도_줄어든_수량으로_등록한다():
+    ledger, _, _ = _escalate(
+        lambda *a, **k: {'success': True, 'data': {'odno': 'A2', 'orderedQty': 200}})
+    assert ledger['pending_orders']['012030']['qty'] == 200
+
+
+def test_시장가_전환_거부_사유가_로그에_남는다():
+    _, _, errors = _escalate(
+        lambda *a, **k: {'success': False, 'rejected': True, 'error': '사유XYZ'})
+    assert any('사유XYZ' in e for e in errors), errors
+
+
 @pytest.mark.parametrize('side', ['buy', 'sell'])
 def test_축소_허용은_매수에만_싣는다(side):
     from src import trade_executor as te

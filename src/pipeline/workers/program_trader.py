@@ -1355,6 +1355,8 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
             if not _buy_allowed(now_kst):
                 log(f'[Program] {code} 시장가 전환 취소 — 정규장 종료 후 신규 매수 금지')
                 return False
+            # 바깥 함수의 import는 정산보다 뒤에 있어 여기선 아직 묶이지 않았다(NameError).
+            from src.trade_executor import place_order_via_vercel
             decided = float(entry.get('price') or 0)
             allowed, live_px, why = check_buy_drift(code, decided, _price_quote)
             if not allowed:

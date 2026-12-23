@@ -83,7 +83,8 @@ export const isTokenValid = (cache: any): boolean => {
  *
  * `'0'`이 실제로 오면 **0을 돌려준다** — 그건 값이고 결손이 아니다. 둘을 합치지
  * 않는 것이 이 함수의 존재 이유다. 소비처의 `> 0` 판정이 0을 D+0으로 떨어뜨리는
- * 것은 별개의 보수적 선택이고, `program_trader.py:1169`가 같은 판정을 쓴다.
+ * 것은 **화면 표시만의** 선택이다. 주문 금액을 정하는 `program_trader.usable_deposit`은
+ * 0을 0으로 쓴다(D+0으로 떨어뜨리면 이미 쓴 돈으로 또 산다).
  *
  * 이 헬퍼를 별도 파일로 빼지 않은 이유: `scripts/money_paths.py` 목록에 없는
  * 파일은 돈 경로 병합 게이트가 보지 않는다. 금액이 "0"인지 "모름"인지를 정하는
@@ -490,6 +491,82 @@ export function buildOrderRequest(
     };
 }
 
+// --- 미수 방지 (매수 전용) ---
+// 현금 매수 TR이라도 증권사 계좌 설정에 따라 미수(외상)가 생길 수 있고, 코드는 그
+// 설정을 알 수 없다. 그래서 **확실히 내 돈인 금액만 주문하고, 확인 못 하면 사지 않는다.**
+// 프로그램·시장가 전환·수동 매수가 전부 placeRealOrder를 지나므로 여기 한 곳에서 막는다.
+
+// 매수 수수료(0.015%)와 반올림을 덮는 여유. KIS가 수수료를 이미 뺐는지는 문서에 없다.
+const BUY_COST_MARGIN = 1.001;
+// 파이썬 호출부가 15초에 끊는다. 그 뒤에 주문이 나가면 주문번호를 잃으므로 짧게 잡는다.
+const BUY_GUARD_TIMEOUT_MS = 3000;
+
+/**
+ * 매수가능조회(inquire-psbl-order) 응답에서 미수 없이 쓸 수 있는 금액. 못 구하면 throw.
+ *
+ * `nrcvb_buy_amt`(미수없는매수금액)가 기준이고, 현금+재사용금(매도대금)을 넘지 못하게
+ * 한 번 더 묶는다. `max_buy_amt`는 미수를 포함한 금액이라 **쓰면 안 된다**.
+ */
+export function missuFreeCash(output: any): number {
+    const [amt, cash, reuse] = [output?.nrcvb_buy_amt, output?.ord_psbl_cash, output?.ruse_psbl_amt].map(optInt);
+    if (amt === undefined || cash === undefined || reuse === undefined) {
+        throw new Error('미수 방지: 매수가능금액을 확인하지 못해 주문하지 않았습니다');
+    }
+    return Math.min(amt, cash + reuse);
+}
+
+/** 금액 안에서 살 수 있는 최대 수량. */
+export function missuFreeQty(cash: number, unitPrice: number): number {
+    return Math.max(0, Math.floor(cash / (unitPrice * BUY_COST_MARGIN)));
+}
+
+/** 이 매수를 미수 없이 낼 수 있는 최대 수량을 KIS에 물어 계산한다. 못 물으면 throw. */
+async function fetchMissuFreeQty(
+    code: string, limitPrice: number | null,
+    config: ReturnType<typeof getKISConfig>, token: string,
+): Promise<number> {
+    const query = async (path: string, trId: string, params: Record<string, string>) => {
+        const res = await axios.get(`${config.BASE_URL}${path}`, {
+            headers: {
+                'authorization': `Bearer ${token}`,
+                'appkey': config.APP_KEY,
+                'appsecret': config.APP_SECRET,
+                'tr_id': trId,
+                'custtype': 'P',
+            },
+            params,
+            timeout: BUY_GUARD_TIMEOUT_MS,
+        });
+        if (res.data?.rt_cd !== '0') {
+            throw new Error(`미수 방지: 조회 실패로 주문하지 않았습니다 (${res.data?.msg_cd ?? trId})`);
+        }
+        return res.data.output;
+    };
+
+    const [psbl, quote] = await Promise.all([
+        query('/uapi/domestic-stock/v1/trading/inquire-psbl-order',
+            config.IS_VIRTUAL ? 'VTTC8908R' : 'TTTC8908R', {
+                CANO: config.ACCOUNT_NO.slice(0, 8),
+                ACNT_PRDT_CD: config.ACCOUNT_NO.slice(8, 10) || '01',
+                PDNO: code,
+                ORD_UNPR: '0',
+                // 지정가 주문도 01로 묻는다. 00으로 물으면 종목 증거금율이 반영되지 않는다(KIS 문서).
+                ORD_DVSN: '01',
+                CMA_EVLU_AMT_ICLD_YN: 'N',
+                OVRS_ICLD_YN: 'N',
+            }),
+        // 시장가는 체결가를 모른다. 가장 비싸게 체결돼도 내 돈 안이려면 상한가로 재야 한다.
+        limitPrice === null
+            ? query('/uapi/domestic-stock/v1/quotations/inquire-price', 'FHKST01010100', {
+                FID_COND_MRKT_DIV_CODE: 'J', FID_INPUT_ISCD: code,
+            })
+            : null,
+    ]);
+    const unit = limitPrice ?? optInt(quote?.stck_mxpr) ?? 0;
+    if (!(unit > 0)) throw new Error('미수 방지: 상한가를 확인하지 못해 주문하지 않았습니다');
+    return missuFreeQty(missuFreeCash(psbl), unit);
+}
+
 /**
  * KIS 실거래 주문 집행 (REAL/VIRTUAL)
  *
@@ -499,6 +576,9 @@ export function buildOrderRequest(
     export async function placeRealOrder(
         code: string, qty: number, price: number, side: 'buy' | 'sell',
         ordType: 'market' | 'limit' = 'market',
+        // true면 내 돈으로 살 수 있는 만큼 수량을 줄여 낸다(프로그램). false면 거부한다(수동).
+        // 실제로 낸 수량은 반환값의 orderedQty다.
+        allowReduce = false,
     ): Promise<any> {
         // [지시사항] 실거래 차단 정책 전면 삭제 및 수동 주문 허용
         console.log(`[KIS-API] 🚀 Executing REAL order: ${side.toUpperCase()} ${code} ${qty} shares at ${price}`);
@@ -513,6 +593,20 @@ export function buildOrderRequest(
                 ordType,
                 limitPrice: price,
             });
+
+            let orderedQty = qty;
+            if (side === 'buy') {
+                const limitPrice = body.ORD_DVSN === '00' ? Number(body.ORD_UNPR) : null;
+                const maxQty = await fetchMissuFreeQty(code, limitPrice, config, token);
+                if (maxQty < qty) {
+                    if (maxQty <= 0 || !allowReduce) {
+                        throw brokerRejection(`미수 방지: 내 돈으로 살 수 있는 수량은 최대 ${maxQty}주입니다`);
+                    }
+                    console.log(`[KIS-API] 미수 방지로 매수 수량 축소: ${code} ${qty}주 → ${maxQty}주`);
+                    orderedQty = maxQty;
+                    body.ORD_QTY = String(maxQty);
+                }
+            }
 
             // hashkey 헤더를 싣지 않는다 — KIS가 hashkey 발급 엔드포인트를 폐지했다.
             // 2026-11-24 실측: 실전·모의 양쪽이 HTTP 500 + EGW00318
@@ -538,7 +632,7 @@ export function buildOrderRequest(
                 throw brokerRejection(res.data.msg1 || `KIS 주문 실패 (${res.data.rt_cd})`);
             }
 
-            return res.data;
+            return { ...res.data, orderedQty };
         } catch (e: any) {
             const msg = e.response?.data?.msg1 || e.message;
             console.error(`[KIS-API] Order Failed: ${msg}`);

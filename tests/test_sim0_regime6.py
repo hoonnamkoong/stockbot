@@ -357,8 +357,12 @@ def test_live_failure_later_same_day_keeps_earlier_intraday(fake_metrics):
 
 
 def test_csv_not_matching_yesterday_close_blocks_intraday(fake_metrics):
-    """CSV 마지막 행이 전일 종가가 아니면(낡음) 장중 행을 붙이지 않는다."""
-    c = _closes([(1, 0.0), (2, 0.6)])
+    """CSV에 거래일이 빠졌으면(낡음) 장중 행을 붙이지 않는다.
+
+    마지막 행이 1일(화), 오늘이 3일(목)이다. 역산한 전일 종가는 2일 값이므로
+    1일 행에 덮어쓰면 하루가 사라진다.
+    """
+    c = _closes([(1, 0.0)])
     live = _live_from(c, 0.6)
     for v in live.values():
         v['change_rate'] += 3.0      # 네이버 기준 전일 종가가 CSV와 다르다
@@ -366,6 +370,52 @@ def test_csv_not_matching_yesterday_close_blocks_intraday(fake_metrics):
     assert out['level'] == 0
     assert out['status'] == 'stale'
     assert 'csv' in out['metrics']['reason']
+
+
+def _provisional(closes, off):
+    """마지막 행이 확정값과 off만큼 어긋난 CSV(저녁·새벽 EOD가 쓴 잠정가)."""
+    return dict(closes, rows=closes['rows'][:-1] + [[x * (1 + off) for x in closes['rows'][-1]]])
+
+
+def test_잠정가인_전일_행은_실시간가가_말하는_공식_종가로_바꾼다(fake_metrics):
+    """2026-12-08~23 12거래일 중 5일이 이 어긋남으로 하루 종일 stale이었다.
+
+    전일 확정(base)도 같은 행을 읽으므로 심5·심10 게이트 입력까지 바로잡힌다.
+    """
+    c = _closes([(1, 0.0), (2, 0.6)])
+    p = _provisional(c, 0.02)
+    snapshot = [list(r) for r in p['rows']]
+    out = advance_regime6(None, p, _live_from(c, 0.7), _at(3, '11:00'))
+    assert out['status'] == 'ok'
+    assert out['metrics']['source'] == 'live'
+    assert out['state']['base']['metrics']['D'] == pytest.approx(0.6)
+    assert p['rows'] == snapshot, '호출부 입력을 바꾸면 안 된다'
+
+
+def test_금요일_행은_월요일에_바로잡는다(fake_metrics):
+    c = _closes([(3, 0.0), (4, 0.6)])       # 2026-09-04 금
+    out = advance_regime6(None, _provisional(c, 0.02), _live_from(c, 0.7), _at(7, '11:00'))
+    assert out['status'] == 'ok'
+    assert out['state']['base']['metrics']['D'] == pytest.approx(0.6)
+
+
+def test_실시간가가_아직_어제_것이면_전일_행을_건드리지_않는다(fake_metrics):
+    """개장 전 목록은 어제 등락률을 준다. 역산하면 **그제** 종가가 나온다."""
+    c = _closes([(1, 0.0), (2, 0.6)])
+    prev = dict(c, rows=c['rows'][:-1], dates=c['dates'][:-1])
+    out = advance_regime6(None, c, _live_from(prev, 0.6), _at(3, '08:50'))
+    assert out['state']['base']['metrics']['D'] == pytest.approx(0.6)
+
+
+def test_실시간가가_없는_종목은_CSV_값을_지킨다():
+    c = _provisional(_closes([(1, 0.0), (2, 0.6)]), 0.02)
+    row = c['rows'][-1]
+    code = c['codes']
+    live = {code[0]: {'price': 110.0, 'change_rate': 10.0}, code[1]: {'price': 5.0, 'change_rate': None},
+            code[2]: {'price': None, 'change_rate': 1.0}, code[3]: {'price': 5.0, 'change_rate': -100.0}}
+    got = lib._official_prev_close(c, live, '2026-09-03')['rows'][-1]
+    assert got[0] == pytest.approx(100.0)
+    assert got[1:] == row[1:]
 
 
 def test_unreadable_csv_keeps_previous_regime6(fake_metrics):

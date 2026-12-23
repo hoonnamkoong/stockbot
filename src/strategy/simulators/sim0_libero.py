@@ -1,5 +1,6 @@
 import os
 import statistics
+from datetime import datetime, timedelta
 
 from .. import regime_state as rs
 from .. import regime_scorecard
@@ -464,6 +465,38 @@ def regime6_step(state, d, date):
     return s, raw
 
 
+def _official_prev_close(closes, live, today):
+    """전일 행을 실시간가가 말하는 공식 종가(현재가 / (1 + 등락률))로 바꾼 **사본**을 준다.
+
+    EOD가 저녁·새벽에 쓴 전일 행은 잠정가이고 다음 저녁에야 정정된다. 그 사이의
+    장중 판정이 `_live_row` 대조에 떨어져 2026-12-08~23 12거래일 중 5일이 하루 종일
+    stale이었다. 역산값은 그날 정정된 뒤의 CSV와 일치한다.
+
+    두 경우에는 바꾸지 않는다:
+      - 마지막 행이 **직전 평일**이 아니다. 거래일이 빠졌을 수 있고(휴장도 여기로
+        온다), 그때 덮어쓰면 하루가 사라진다. `_live_row`의 대조가 그대로 판정한다.
+      - 역산값이 그제 종가와 같다. 그 종목의 실시간가가 아직 어제 것이다(개장 전).
+    """
+    if not live or not closes or len(closes.get('rows') or []) < 2:
+        return closes
+    prev = datetime.strptime(today, '%Y-%m-%d') - timedelta(days=1)
+    while prev.weekday() >= 5:
+        prev -= timedelta(days=1)
+    if closes['dates'][-1] != prev.strftime('%Y-%m-%d'):
+        return closes
+    row = []
+    for code, before, q in zip(closes['codes'], closes['rows'][-2], closes['rows'][-1]):
+        v = live.get(code) or {}
+        p, rate = v.get('price'), v.get('change_rate')
+        if p and rate is not None and float(rate) > -100:
+            official = float(p) / (1 + float(rate) / 100)
+            # 등락률이 소수 둘째 자리라 역산 오차는 0.01% 안이다.
+            if not (before and abs(official / before - 1) <= 1e-4):
+                q = official
+        row.append(q)
+    return dict(closes, rows=closes['rows'][:-1] + [row])
+
+
 def _live_row(closes, live):
     """장중 현재가 행을 만든다. CSV 마지막 행이 전일 종가가 아니면 (None, 사유).
 
@@ -518,6 +551,7 @@ def advance_regime6(prev, closes, live, now):
     if dup_ratio is not None:
         reasons.append(f'close_csv today row duplicates prev '
                        f'({dup_ratio * 100:.0f}% >= {R6_DUP_ROW_MAX * 100:.0f}%)')
+    closes = _official_prev_close(closes, live, today)
 
     csv_ok = closes is not None and len(closes.get('rows') or []) >= R6_LOOKBACK_ROWS
     if closes is None:

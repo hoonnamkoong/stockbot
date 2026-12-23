@@ -46,6 +46,9 @@ def place_order_via_vercel(side, code, qty, price, ord_type='market'):
         "price": price,
         "ordType": ord_type
     }
+    if side == 'buy':
+        # 미수 없이 살 수 있는 만큼으로 줄여도 된다. 실제 수량은 data.orderedQty로 온다.
+        payload["allowReduce"] = True
     
     print(f"[TradeExecutor] Sending Webhook to Vercel: {url} | payload: {payload}")
     # 타임아웃 15초(Vercel Severless 특성 고려)

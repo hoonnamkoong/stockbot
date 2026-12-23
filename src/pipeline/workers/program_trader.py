@@ -54,6 +54,28 @@ from src.pipeline.workers.program_turn import (
 DEPOSIT_SAFETY_RATIO = 0.99
 
 
+def floor_to_tick(price: float) -> int:
+    """KRX 호가단위로 내린다. 심 판단가는 반 호가 중간값일 수 있고, 그대로 지정가로
+    내면 "호가단위 오류"로 거부된다. 올리지 않는 이유: 판단가보다 비싸게 사지 않는다."""
+    for limit, tick in ((2_000, 1), (5_000, 5), (20_000, 10), (50_000, 50),
+                        (200_000, 100), (500_000, 500)):
+        if price < limit:
+            break
+    else:
+        tick = 1_000
+    return int(price // tick * tick)
+
+
+def usable_deposit(bal: dict) -> int:
+    """매수에 쓸 수 있는 예수금. D+2를 쓰고, **필드가 없을 때만** D+0으로 떨어진다.
+
+    D+2가 0이하인 것은 결손이 아니라 "이미 다 썼다"는 값이다. 그때 D+0을 쓰면
+    아직 결제 안 된 매수 대금으로 또 사게 되고 그만큼이 미수다.
+    """
+    d2 = bal.get('deposit_d2')
+    return int(bal.get('deposit') or 0) if d2 is None else max(0, int(d2))
+
+
 def accrue_realized_pnl(ledger: dict, positions: dict, code: str,
                         qty: int, price: float) -> float:
     """매도 체결분의 실현손익을 원장에 누적한다. 반환은 이번에 더한 값.
@@ -117,6 +139,14 @@ def _extract_odno(order_res: dict) -> str:
     odno = ((order_res or {}).get('data') or {}).get('odno') or ''
     odno = odno.strip()
     return '' if odno == 'UNKNOWN' else odno
+
+
+def _ordered_qty(order_res: dict, requested: int) -> int:
+    """실제로 낸 매수 수량. 주문 라우트가 미수 방지로 줄였으면 그 수량이다.
+
+    요청 수량을 그대로 원장에 넣으면 안 낸 주식을 미체결로 기다린다."""
+    return int(((order_res or {}).get('data') or {}).get('orderedQty') or requested)
+
 
 # config·원장 모두 비공개 레포에 있다. config는 프론트가 유일 writer(파이프라인은 읽기만),
 # 원장은 이 모듈이 유일 writer.
@@ -493,8 +523,9 @@ def _make_adapter(sim, snapshot_state: dict, today: str, real_holdings: dict | N
 
     def _buy(code, name, price, quantity, reason=""):
         try:
-            price = float(price); quantity = int(quantity)
-        except (TypeError, ValueError):
+            # 호가 내림은 수량 계산보다 먼저 — 실제로 낼 단가로 현금을 센다
+            price = floor_to_tick(float(price)); quantity = int(quantity)
+        except (TypeError, ValueError, OverflowError):
             return False
         if quantity <= 0 or price <= 0:
             return False
@@ -734,8 +765,10 @@ def snapshot_cash(effective_budget: float, invested_cost: float,
 
     신용은 구조적으로 불가능하지만(현금 매수 TR만 쓴다) 미수는 다르다 — 국내 주식은
     현금 주문이라도 종목별 증거금률에 따라 예수금 몇 배가 체결되고 부족분이 D+2에
-    미수금으로 남는다. 증권사 계좌의 미수 설정은 코드가 알 수 없으므로(잔고 조회에서
-    `ord_psbl_cash`를 읽지 않는다) **주문 금액 쪽에서 막는 것이 유일한 방어선**이다.
+    미수금으로 남는다. 증권사 계좌의 미수 설정은 코드가 알 수 없으므로 주문 금액 쪽에서
+    막는다. 이건 1차 방어선이고, 최종 판정은 주문 직전에 KIS 매수가능금액을 묻는
+    `src/lib/kis-api.ts`의 `placeRealOrder`가 한다 — 실제 한도가 D+2의 87~91%였던
+    날이 있어(2026-12-14~23 거부 111건) 이 상한만으로는 거부를 못 피한다.
 
     미체결 매수는 양쪽에서 뺀다. `prvs_rcdl_excc_amt`(D+2 예상 예수금)가 아직 안
     나간 주문을 반영한다는 보장이 없고, 반영 안 된 값에 상한을 걸면 이미 낸 주문의
@@ -1258,8 +1291,7 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
     #
     # 필드가 없으면(모의계좌·구버전 응답) D+0으로 떨어진다. 보수적인 쪽이다.
     real_deposit_d0 = int(bal.get('deposit') or 0)
-    _d2 = bal.get('deposit_d2')
-    real_deposit = int(_d2) if isinstance(_d2, int) and _d2 > 0 else real_deposit_d0
+    real_deposit = usable_deposit(bal)
     real_invested = sum(h['avg_price'] * h['qty'] for h in real_holdings.values())
     real_account_value = real_deposit + real_invested
     if effective_budget > real_account_value:
@@ -1342,8 +1374,12 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
                 log_error(f'[Program] {code} 시장가 전환 주문 실패: {e}')
                 return False
             if not res.get('success'):
-                log_error(f'[Program] {code} 시장가 전환 거부: {res.get("message")}')
+                log_error(f'[Program] {code} 시장가 전환 거부: {res.get("error")}')
                 return False
+            ordered = _ordered_qty(res, qty)
+            if ordered != qty:
+                log(f'[Program] 시장가 전환 수량 축소 {code} {qty}주 → {ordered}주 (미수 방지)')
+            qty = ordered
             odno = _extract_odno(res)
             if not odno:
                 # 주문은 나갔는데 번호가 없다 = 추적 불가. 원장에 못 넣으므로
@@ -1591,6 +1627,11 @@ def run_program_trading(candidates: list[dict], is_market_hours: bool, now_kst: 
                 side, code, qty, limit_price if side == 'buy' else price,
                 ord_type='limit' if side == 'buy' else 'market')
             if res.get('success'):
+                if side == 'buy':
+                    ordered = _ordered_qty(res, qty)
+                    if ordered != qty:
+                        log(f'[Program] 매수 수량 축소 {code} {qty}주 → {ordered}주 (미수 방지)')
+                    qty = ordered
                 placed.append((code, side, qty))
                 odno = _extract_odno(res)
                 if not odno:

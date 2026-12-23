@@ -57,7 +57,7 @@ async function updateFileOnGithub(filePath: string, content: any, sha: string | 
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const { code, qty, price, side, isVirtual, pin, ordType } = body;
+        const { code, qty, price, side, isVirtual, pin, ordType, allowReduce } = body;
 
         // 1. 인증: 자동화 엔진(webhook) 경로는 기존대로, 사람 경로는 세션 + PIN 둘 다 요구.
         //    판정은 lib에 있다(src/lib/trade-auth.ts) — 라우트는 next/server 때문에
@@ -125,7 +125,9 @@ export async function POST(request: Request) {
 
         // [REAL] Direct KIS REST API
         result = await placeRealOrder(code, Number(qty), Number(price), side,
-                                      ordType === 'limit' ? 'limit' : 'market');
+                                      ordType === 'limit' ? 'limit' : 'market',
+                                      // 수동 주문은 사람이 정한 수량을 몰래 바꾸지 않는다
+                                      !!isAuthorizedByWebhook && allowReduce === true);
         // [V8.9.9.39] 판정 로직 교정: placeRealOrder가 예외 없이 성공하면 rt_cd='0' 상태임
         // KIS 원본 응답에는 status 필드가 없으므로 기존 체크는 버그였음
 
@@ -138,7 +140,7 @@ export async function POST(request: Request) {
             // `price: Number(price) || 0`으로 적던 것이 수동 시장가 매도를
             // 전부 "0원에 팔았다"로 남긴 원인이다(매도는 항상 시장가다).
             historyList.unshift(buildHistoryEntry({
-                time: now, code, side, qty: Number(qty), price, ordType,
+                time: now, code, side, qty: result.orderedQty, price, ordType,
                 isVirtual: Boolean(isVirtual),
                 // 프로그램은 Bearer WEBHOOK_SECRET, 사람은 세션+PIN으로 들어온다.
                 // 이 구분을 안 적어서 정산이 프로그램 매도와 수동 매도를 못 갈랐다.
@@ -161,6 +163,7 @@ export async function POST(request: Request) {
                 // 최상위에서 읽어 실전 주문마다 odno가 항상 'UNKNOWN'으로 빠졌다
                 // (E10 주문번호 캡처가 배포 이후 한 번도 성공한 적이 없었다).
                 odno: result.output?.ODNO || result.output?.KRX_FWDG_ORD_ORGNO || 'UNKNOWN',
+                orderedQty: result.orderedQty,   // 미수 방지로 줄었을 수 있다
                 rt_cd: result.rt_cd || '0',
                 msg: result.msg1 || '주문이 성공적으로 접수되었습니다.'
             }

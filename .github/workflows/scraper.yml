@@ -163,17 +163,38 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git config --global user.name "github-actions[bot]"
           
+          # 배포 한 번(clone → 복사 → 병합 → push)을 통째로 감싼다. 재시도는 이
+          # 함수를 **처음부터** 다시 부른다 — trading.yml Deploy state와 같은 패턴이고,
+          # tests/test_scraper_deploy_retry.py가 그 모양을 고정한다.
+          #
+          # 예전에는 push가 거부되면 `fetch --unshallow` + `pull --rebase`로 얹었다.
+          # 그 경로는 두 가지가 같이 터졌다(2026-12-23 09:00 런):
+          #   · 비싸다 — push 거부부터 rebase 실패까지 **102초**(09:04:59 → 09:06:41).
+          #     db-data는 커밋이 수천 개라 unshallow가 이력 길이에 비례한다.
+          #   · **병합 전략을 물려받지 못한다** — 아래 `alert_dedup.json`은 writer가
+          #     셋이라 cp가 아니라 merge_alert_dedup.py로 병합해 올리는데, 그 병합이
+          #     첫 시도 전에 한 번만 돌았다. rebase는 병합기를 모르므로 경합이 나면
+          #     바로 그 파일에서 content conflict가 나고 죽었다. 알림 쿨다운 파일이
+          #     알림 워크플로를 죽인 셈이다.
+          # 다시 clone하면 병합기가 재시도마다 같이 돌아 충돌이 구조적으로 사라진다.
+          #
+          # 반환값: 0=성공 1=push충돌 2=clone실패(생략) 3=변경없음 4=git오류
+          #
+          # **본문 들여쓰기는 일부러 그대로 뒀다.** bash는 들여쓰기에 의미가 없고,
+          # 100줄 넘는 소유권 case문을 한 칸 밀면 diff가 통째로 바뀌어 "무엇을
+          # 고쳤는지"가 리뷰에서 사라진다.
+          attempt() {
+          # 재시도는 낡은 워킹카피를 쓰면 안 된다 — 그게 rebase가 필요해진 이유였다.
+          rm -rf db_data_repo
           # 별도 디렉토리에 db-data 브랜치 체크아웃
           # --depth 1: 여기서 하는 일은 "최신 위에 커밋 하나 얹어 push"뿐이라 이력이
           # 필요 없다. 이 워크플로가 2분마다 돌게 된 지금은 매 트리거 비용이다.
-          git clone --depth 1 --branch db-data https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git db_data_repo || {
-            mkdir db_data_repo
-            cd db_data_repo
-            git init
-            git checkout -b db-data
-            cd ..
-          }
-          
+          #
+          # clone 실패는 **배포 생략**이다. 예전에는 `git init`으로 빈 브랜치를 만들어
+          # 진행했는데, 그 경로는 db-data 전체를 지우는 방향의 실패다(push가
+          # non-fast-forward로 거부돼서 무사했을 뿐이다). trading.yml과 같이 맞춘다.
+          git clone --depth 1 --branch db-data https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git db_data_repo || return 2
+
           # 최신 데이터 업데이트
           mkdir -p db_data_repo/data/reports
           # [Security] 민감/자격증명/실계좌 파일은 public db-data로 내보내지 않는다.
@@ -307,27 +328,32 @@ jobs:
           find db_data_repo -name ".env*" -delete
           find db_data_repo -name "*.bak*" -delete
           
-          # 변경사항 반영
-          cd db_data_repo
-          git add .
-          if ! git diff --cached --quiet; then
-            git commit -m "[V8.9.9.17] Automated Data Update: $(date +'%Y-%m-%d %H:%M KST')"
-            # trading.yml이 60~90초 간격으로 같은 브랜치에 쓰므로 non-fast-forward가
-            # 흔하다. 남의 커밋을 덮어쓰지 않고 그 위에 얹어 재시도한다
-            # (trading.yml Deploy state 스텝과 동일 패턴 — shallow clone이라 unshallow 후 rebase).
-            for i in 1 2 3; do
-              if git push origin db-data; then
-                echo "[Deploy] push 성공 (시도 $i)"
-                break
-              fi
-              echo "[Deploy] push 충돌 — rebase 후 재시도 ($i/3)"
-              git fetch --unshallow origin db-data 2>/dev/null || git fetch origin db-data
-              git pull --rebase origin db-data || { echo "[Deploy] rebase 실패"; exit 1; }
-              if [ "$i" = "3" ]; then echo "[Deploy] push 3회 실패"; exit 1; fi
-            done
-          else
-            echo "No changes to commit"
+          # 변경사항 반영 — `cd` 대신 `git -C`다. 함수가 재호출되므로 작업
+          # 디렉토리를 옮기면 두 번째 시도의 상대경로가 전부 어긋난다.
+          git -C db_data_repo add . || return 4
+          if git -C db_data_repo diff --cached --quiet; then
+            return 3
           fi
+          git -C db_data_repo commit -m "[V8.9.9.17] Automated Data Update: $(date +'%Y-%m-%d %H:%M KST')" || return 4
+          # trading.yml이 60~90초 간격으로 같은 브랜치에 쓰므로 non-fast-forward가
+          # 흔하다. 덮어쓰지 않고, 최신을 다시 받아 그 위에 얹는 것으로 재시도한다.
+          git -C db_data_repo push origin db-data || return 1
+          return 0
+          }
+
+          for i in 1 2 3; do
+            rc=0
+            attempt || rc=$?
+            case "$rc" in
+              0) echo "[Deploy] push 성공 (시도 $i)"; exit 0 ;;
+              2) echo "[Deploy] db-data 브랜치 clone 실패 — 이번 사이클 배포 생략"; exit 0 ;;
+              3) echo "No changes to commit"; exit 0 ;;
+              4) echo "[Deploy] git add/commit 실패 — 이 사이클 데이터가 안 올라간다"; exit 1 ;;
+            esac
+            echo "[Deploy] push 충돌 — 다시 clone해서 재시도 ($i/3)"
+          done
+          echo "[Deploy] push 3회 실패"
+          exit 1
 
       # 워크플로가 통째로 깨진 경우(파이썬 예외, 배포 실패, 의존성 설치 실패)의 유일한
       # 통보 경로다. 파이썬 안에서 난 장애는 src/alerts.py가 직접 보내지만, 파이썬이

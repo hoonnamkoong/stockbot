@@ -13,14 +13,14 @@
   "stage": "관찰",
   "stage_since": "2026-12-04",
   "metrics": {
-    "asof": "2026-12-22",
+    "asof": "2026-12-23",
     "ready": true,
     "epu_month": "2026-12",
-    "epu_level": 483.82,
-    "epu_obs": 20,
+    "epu_level": 481.19,
+    "epu_obs": 21,
     "epu_month_partial": false,
-    "epu_12m_pct": 94.9,
-    "epu_z": 1.94,
+    "epu_12m_pct": 94.7,
+    "epu_z": 1.91,
     "stress_month": "2026-12",
     "stress_level": -0.34,
     "stress_obs": 2,
@@ -31,7 +31,7 @@
     "errors": []
   },
   "reason": "EPU 12개월 변화 상위 5% (분위 95)",
-  "checked_at": "2026-12-22 23:55:15",
+  "checked_at": "2026-12-23 16:37:53",
   "raw_stats": {
     "cash": 0,
     "total_asset": 0,

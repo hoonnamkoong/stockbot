@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-24 15:20:20",
+  "last_run": "2026-12-24 15:31:50",
   "current_regime": "SIDEWAYS",
   "instant_regime": "SIDEWAYS",
   "regime_confidence": null,
-  "bull_score": 42.3,
+  "bull_score": 40.0,
   "metrics": {
-    "breadth_score": 48.0,
-    "momentum_score": 0.0,
+    "breadth_score": 44.0,
+    "momentum_score": -0.41,
     "trend_strength": 22.3,
     "foreign_score": null,
     "volatility_score": null
@@ -245,14 +245,6 @@
     }
   ],
   "calibration_log": [
-    {
-      "date": "2026-06-19",
-      "libero_breadth": 75.0,
-      "actual_kospi_breadth": 34.2,
-      "gap": 40.8,
-      "bull_score": 64.0,
-      "regime": "SIDEWAYS"
-    },
     {
       "date": "2026-06-22",
       "libero_breadth": 40.0,
@@ -1040,6 +1032,15 @@
       "bull_score": 53.9,
       "regime": "SIDEWAYS",
       "v": 2
+    },
+    {
+      "date": "2026-12-24",
+      "libero_breadth": 75.0,
+      "actual_kospi_breadth": 44.0,
+      "gap": 31.0,
+      "bull_score": 40.0,
+      "regime": "SIDEWAYS",
+      "v": 2
     }
   ],
   "breadth_source": "top100_live",
@@ -1073,6 +1074,10 @@
       {
         "t": "15:00",
         "breadth": 46.0
+      },
+      {
+        "t": "15:30",
+        "breadth": 44.0
       }
     ],
     "predictions": [
@@ -1090,7 +1095,7 @@
         "type": "eod",
         "model": "naive",
         "value": 75.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "09:00",
@@ -1098,7 +1103,7 @@
         "type": "eod",
         "model": "anchor50",
         "value": 62.5,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "09:00",
@@ -1106,7 +1111,7 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 65.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "10:00",
@@ -1122,7 +1127,7 @@
         "type": "eod",
         "model": "naive",
         "value": 57.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "10:00",
@@ -1130,7 +1135,7 @@
         "type": "eod",
         "model": "anchor50",
         "value": 53.5,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "10:00",
@@ -1138,7 +1143,7 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 55.7,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "11:00",
@@ -1154,7 +1159,7 @@
         "type": "eod",
         "model": "naive",
         "value": 63.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "11:00",
@@ -1162,7 +1167,7 @@
         "type": "eod",
         "model": "anchor50",
         "value": 56.5,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "11:00",
@@ -1170,7 +1175,7 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 61.3,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "12:00",
@@ -1186,7 +1191,7 @@
         "type": "eod",
         "model": "naive",
         "value": 52.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "12:00",
@@ -1194,7 +1199,7 @@
         "type": "eod",
         "model": "anchor50",
         "value": 51.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "12:00",
@@ -1202,7 +1207,7 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 51.8,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "13:00",
@@ -1218,7 +1223,7 @@
         "type": "eod",
         "model": "naive",
         "value": 47.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "13:00",
@@ -1226,7 +1231,7 @@
         "type": "eod",
         "model": "anchor50",
         "value": 48.5,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "13:00",
@@ -1234,7 +1239,7 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 47.2,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "14:00",
@@ -1250,7 +1255,7 @@
         "type": "eod",
         "model": "naive",
         "value": 41.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "14:00",
@@ -1258,7 +1263,7 @@
         "type": "eod",
         "model": "anchor50",
         "value": 45.5,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "14:00",
@@ -1266,7 +1271,7 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 41.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "15:00",
@@ -1274,7 +1279,7 @@
         "type": "eod",
         "model": "naive",
         "value": 46.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "15:00",
@@ -1282,7 +1287,7 @@
         "type": "eod",
         "model": "anchor50",
         "value": 48.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "15:00",
@@ -1290,7 +1295,7 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 46.1,
-        "scored": false
+        "scored": true
       }
     ]
   },
@@ -15134,6 +15139,216 @@
       "pred": 41.0,
       "actual": 46.0,
       "gap": -5.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "09:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 75.0,
+      "actual": 44.0,
+      "gap": 31.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "09:00",
+      "model": "anchor50",
+      "target": "EOD",
+      "pred": 62.5,
+      "actual": 44.0,
+      "gap": 18.5
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "09:00",
+      "model": "anchor50_tod",
+      "target": "EOD",
+      "pred": 65.0,
+      "actual": 44.0,
+      "gap": 21.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "10:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 57.0,
+      "actual": 44.0,
+      "gap": 13.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "10:00",
+      "model": "anchor50",
+      "target": "EOD",
+      "pred": 53.5,
+      "actual": 44.0,
+      "gap": 9.5
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "10:00",
+      "model": "anchor50_tod",
+      "target": "EOD",
+      "pred": 55.7,
+      "actual": 44.0,
+      "gap": 11.7
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "11:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 63.0,
+      "actual": 44.0,
+      "gap": 19.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "11:00",
+      "model": "anchor50",
+      "target": "EOD",
+      "pred": 56.5,
+      "actual": 44.0,
+      "gap": 12.5
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "11:00",
+      "model": "anchor50_tod",
+      "target": "EOD",
+      "pred": 61.3,
+      "actual": 44.0,
+      "gap": 17.3
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "12:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 52.0,
+      "actual": 44.0,
+      "gap": 8.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "12:00",
+      "model": "anchor50",
+      "target": "EOD",
+      "pred": 51.0,
+      "actual": 44.0,
+      "gap": 7.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "12:00",
+      "model": "anchor50_tod",
+      "target": "EOD",
+      "pred": 51.8,
+      "actual": 44.0,
+      "gap": 7.8
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "13:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 47.0,
+      "actual": 44.0,
+      "gap": 3.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "13:00",
+      "model": "anchor50",
+      "target": "EOD",
+      "pred": 48.5,
+      "actual": 44.0,
+      "gap": 4.5
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "13:00",
+      "model": "anchor50_tod",
+      "target": "EOD",
+      "pred": 47.2,
+      "actual": 44.0,
+      "gap": 3.2
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "14:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 41.0,
+      "actual": 44.0,
+      "gap": -3.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "14:00",
+      "model": "anchor50",
+      "target": "EOD",
+      "pred": 45.5,
+      "actual": 44.0,
+      "gap": 1.5
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "14:00",
+      "model": "anchor50_tod",
+      "target": "EOD",
+      "pred": 41.0,
+      "actual": 44.0,
+      "gap": -3.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "15:00",
+      "model": "naive",
+      "target": "EOD",
+      "pred": 46.0,
+      "actual": 44.0,
+      "gap": 2.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "15:00",
+      "model": "anchor50",
+      "target": "EOD",
+      "pred": 48.0,
+      "actual": 44.0,
+      "gap": 4.0
+    },
+    {
+      "date": "2026-12-24",
+      "type": "eod",
+      "made_at": "15:00",
+      "model": "anchor50_tod",
+      "target": "EOD",
+      "pred": 46.1,
+      "actual": 44.0,
+      "gap": 2.1
     }
   ],
   "regime6_state": {
@@ -15156,11 +15371,11 @@
       "date": "2026-12-24",
       "source": "live",
       "metrics": {
-        "D": 0.36228226186800294,
-        "ab20": 68.0,
-        "ret10": 0.0002738714241603546,
-        "vol10": 1.9173637915519754,
-        "ret1": 0.002292747161139903
+        "D": 0.30189820454475297,
+        "ab20": 66.0,
+        "ret10": -0.0021722154546296446,
+        "vol10": 1.9159772563875515,
+        "ret1": -0.0001612019434520273
       }
     }
   },
@@ -15171,13 +15386,13 @@
   "regime6_confirmed_since": "2026-12-16",
   "regime6_status": "ok",
   "regime6_metrics": {
-    "D": 0.3623,
-    "ab20": 68.0,
-    "ret10": 0.03,
-    "vol10": 1.917,
+    "D": 0.3019,
+    "ab20": 66.0,
+    "ret10": -0.22,
+    "vol10": 1.916,
     "raw_level": 0,
     "source": "live",
-    "judged_at": "2026-12-24 15:20:20",
+    "judged_at": "2026-12-24 15:31:50",
     "reason": null
   },
   "feature_log": [

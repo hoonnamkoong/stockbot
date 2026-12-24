@@ -43,7 +43,7 @@ FORCE_ISSUE_MIN_INTERVAL_MIN = 30
 
 
 class TokenSourceUnavailable(Exception):
-    """네트워크 문제로 토큰 저장소에 닿지 못함 — 토큰의 유효 여부를 알 수 없는 상태."""
+    """토큰 저장소를 읽지 못함(네트워크·HTTP 오류) — 토큰의 유효 여부를 알 수 없는 상태."""
 
 # [Security] 토큰 단일 보관처: 비공개 레포
 SECRET_OWNER = 'hoonnamkoong'
@@ -74,7 +74,7 @@ def _load_local_cache():
 
 
 def _fetch_token_from_secret(gh):
-    """비공개 레포에서 토큰을 읽는다. 네트워크로 닿지 못하면 TokenSourceUnavailable."""
+    """비공개 레포에서 토큰을 읽는다. 없으면(404) None, 못 읽으면 TokenSourceUnavailable."""
     headers = {"Authorization": f"token {gh}", "Accept": "application/vnd.github.raw+json"}
     last_err = None
     for attempt in range(NET_RETRIES):
@@ -84,9 +84,10 @@ def _fetch_token_from_secret(gh):
                 return res.json()
             elif res.status_code == 404:
                 print("[TokenManager] 비공개 레포에 토큰 없음(최초 발급 필요).")
-            else:
-                print(f"[TokenManager] 비공개 레포 읽기 실패: {res.status_code}")
-            return None
+                return None
+            # 404만 '없음'이다. 403(API 한도)·401·5xx는 '모름'인데 None을 주면
+            # 매 런 새 토큰을 발급한다(2026-12-24).
+            raise TokenSourceUnavailable(f"HTTP {res.status_code}")
         except requests.RequestException as e:
             last_err = e
             print(f"[TokenManager] 비공개 레포 읽기 오류 (시도 {attempt + 1}/{NET_RETRIES}): {e}")

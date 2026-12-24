@@ -174,14 +174,17 @@ def should_skip(runs: list[dict], now, since, max_attempts: int = 6,
     return False, '창 안에 런이 없다'
 
 
-def dispatch(wf: str, log=print) -> bool:
+def dispatch(wf: str, log=print, inputs: dict | None = None) -> bool:
     tok = token()
     if not tok:
         log(f'[Dispatch] GH 토큰 없음 → {wf} dispatch 불가')
         return False
+    body = {'ref': os.environ.get('GITHUB_REF_NAME') or 'main'}
+    if inputs:
+        body['inputs'] = inputs
     req = request.Request(
         _BASE.format(repo=repo(), wf=wf) + '/dispatches',
-        data=json.dumps({'ref': os.environ.get('GITHUB_REF_NAME') or 'main'}).encode(),
+        data=json.dumps(body).encode(),
         headers={**_headers(tok), 'Content-Type': 'application/json'},
         method='POST')
     try:

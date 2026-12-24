@@ -255,3 +255,21 @@ def test_만료된_토큰은_간격과_무관하게_발급한다(tmp_path, monke
     with pytest.raises(SystemExit):
         tm.manage()
     assert called == [1]
+
+
+# ── 저장소를 못 읽은 것은 토큰이 없는 것이 아니다 ─────────────────────
+# 2026-12-24: GitHub API 한도 소진으로 저장소 읽기가 403이 되자 이를 '토큰 없음'으로
+# 읽어 매 런 새 토큰을 발급했다. 발급해도 되는 응답은 404뿐이다.
+
+@pytest.mark.parametrize("force", ["false", "true"])
+@pytest.mark.parametrize("status", [401, 403, 429, 500, 503])
+def test_저장소를_못_읽으면_발급하지_않고_실패로_끝낸다(monkeypatch, status, force):
+    monkeypatch.setenv("FORCE_TOKEN_REFRESH", force)
+    monkeypatch.setattr(tm.requests, "get", lambda *a, **k: FakeResponse(status))
+    called = []
+    monkeypatch.setattr(tm, "issue_new_token",
+                        lambda: called.append(1) or {"access_token": "new"})
+    monkeypatch.setattr(tm, "save_token_cache", lambda t: None)
+
+    assert tm.manage() is False  # 런이 빨개져야 실패 알림이 간다
+    assert called == []

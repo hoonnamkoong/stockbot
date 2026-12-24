@@ -24,7 +24,7 @@
       "quantity": 33,
       "avg_price": 114.36,
       "entry_date": "2026-12-16",
-      "peak_price": 116.38,
+      "peak_price": 116.51,
       "is_scaled_out": false
     },
     "LLYVA": {
@@ -32,7 +32,7 @@
       "quantity": 34,
       "avg_price": 113.07,
       "entry_date": "2026-12-16",
-      "peak_price": 113.8,
+      "peak_price": 113.81,
       "is_scaled_out": false
     },
     "GKOS": {
@@ -44,7 +44,7 @@
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20143.377999999997,
+  "peak_nav": 20150.599999999995,
   "total_fees": 3.79569,
   "history": [
     20000
@@ -70,8 +70,8 @@
   },
   "raw_stats": {
     "cash": 612.8799999999987,
-    "total_asset": 20143.377999999997,
-    "profit_rate": 0.7168899999999849,
+    "total_asset": 20150.599999999995,
+    "profit_rate": 0.7529999999999746,
     "holdings_count": 5,
     "win_rate": 0.0,
     "profit_factor": 0.0,
@@ -80,22 +80,22 @@
     "frequency": 0.7333333333333333,
     "total_fees": 3.79569,
     "current_prices": {
-      "SN": 249.33,
-      "BTSG": 69.64,
-      "WELL": 265.285,
+      "CBOE": 374.13,
+      "SN": 249.2,
+      "PANW": 505.26,
       "BTSGU": 225.59,
-      "GKOS": 280.332,
-      "NTSK": 40.354,
-      "CBOE": 373.82,
-      "LLYVA": 113.8,
-      "PANW": 503.995,
-      "FRHC": 195.259,
-      "IOT": 43.455,
-      "S": 34.914,
-      "ANET": 235.14,
-      "TRGP": 316.345,
-      "BBIO": 89.38,
-      "LLYVK": 116.35
+      "LLYVK": 116.51,
+      "FRHC": 195.7,
+      "WELL": 264.97,
+      "ANET": 235.53,
+      "BBIO": 89.31,
+      "IOT": 43.51,
+      "GKOS": 280.15,
+      "LLYVA": 113.81,
+      "S": 34.845,
+      "BTSG": 69.672,
+      "TRGP": 317.14,
+      "NTSK": 40.365
     }
   },
   "normalized_stats": {

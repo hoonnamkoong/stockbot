@@ -16,7 +16,7 @@
       "quantity": 18,
       "avg_price": 201.99,
       "entry_date": "2026-12-14",
-      "peak_price": 235.18,
+      "peak_price": 235.41,
       "is_scaled_out": false
     },
     "LLYVK": {
@@ -44,7 +44,7 @@
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20089.58,
+  "peak_nav": 20093.379999999997,
   "total_fees": 3.79569,
   "history": [
     20000
@@ -70,38 +70,38 @@
   },
   "raw_stats": {
     "cash": 612.8799999999987,
-    "total_asset": 20085.864999999998,
-    "profit_rate": 0.4293249999999898,
+    "total_asset": 20093.379999999997,
+    "profit_rate": 0.46689999999998694,
     "holdings_count": 5,
     "win_rate": 0.0,
     "profit_factor": 0.0,
-    "mdd": 0.01849217355466756,
+    "mdd": 0.0,
     "turnover": 2.0299840000000002,
     "frequency": 0.7333333333333333,
     "total_fees": 3.79569,
     "current_prices": {
-      "BBIO": 89.35,
-      "CBOE": 373.785,
-      "NTSK": 40.4,
+      "BTSG": 70.0,
+      "CBOE": 372.71,
+      "TRGP": 314.6,
+      "WELL": 263.89,
       "LLYVA": 112.86,
-      "TRGP": 314.405,
-      "LLYVK": 115.645,
-      "PANW": 505.28,
-      "ANET": 235.18,
-      "WELL": 264.08,
-      "IOT": 43.314,
-      "FRHC": 195.65,
-      "S": 34.7,
       "BTSGU": 225.59,
-      "SN": 247.42,
-      "GKOS": 280.205,
-      "BTSG": 69.95
+      "PANW": 503.37,
+      "FRHC": 195.65,
+      "LLYVK": 115.92,
+      "SN": 247.61,
+      "BBIO": 89.38,
+      "ANET": 235.41,
+      "GKOS": 279.71,
+      "NTSK": 40.146,
+      "S": 34.52,
+      "IOT": 43.306
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 0.0,
-    "MDD": 99.944523479336,
+    "MDD": 100.0,
     "거래빈도": 3.6666666666666665,
     "자본회전율": 4.0599680000000005
   }

@@ -24,6 +24,12 @@ on:
         description: 'Bypass market holiday check'
         required: false
         default: 'false'
+      kis_retry:
+        # 사람이 넣는 값이 아니다. KIS에 못 닿은 런이 새 러너로 넘길 때
+        # 횟수를 물려준다(scripts/kis_preflight.py의 MAX_RETRY가 상한).
+        description: 'Internal: runner reassignment count'
+        required: false
+        default: '0'
   repository_dispatch:
     types: [tasker_trigger, tasker_trigger_trade]
 
@@ -151,8 +157,22 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
         run: python3 scripts/dispatch_data_audit.py
 
-      - name: Set up Python
+      # 이 러너가 KIS에 닿는지 설치 전에 본다. 못 닿으면 새 런에 넘기고 아래
+      # 매매 스텝을 전부 건너뛴다 — 그대로 가면 잔고 조회에서 막혀 손절·매도까지
+      # 그 사이클을 잃는다. 이 스텝이 죽으면 handoff가 비어 예전처럼 매매한다.
+      - name: KIS preflight
+        id: preflight
         if: steps.route.outputs.kr == 'true'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          KIS_RETRY: ${{ github.event.inputs.kis_retry }}
+          FORCE_RUN: ${{ github.event.inputs.force_run }}
+        run: python3 scripts/kis_preflight.py | tee -a "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        if: steps.route.outputs.kr == 'true' && steps.preflight.outputs.handoff != 'true'
         uses: actions/setup-python@7f4fc3e22c37d6ff65e88745f38bd3157c663f7c # v4.9.1
         with:
           python-version: '3.10'
@@ -163,13 +183,13 @@ jobs:
       # google-genai까지 깔면 설치에만 24초가 들고(08-07 실측), 그만큼 루프
       # 예산이 줄어 두 바퀴가 안 돈다 = 1분 매매가 2분 매매로 되돌아간다.
       - name: Install dependencies
-        if: steps.route.outputs.kr == 'true'
+        if: steps.route.outputs.kr == 'true' && steps.preflight.outputs.handoff != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -r scripts/requirements-trade.txt
 
       - name: Fetch remote data (db-data)
-        if: steps.route.outputs.kr == 'true'
+        if: steps.route.outputs.kr == 'true' && steps.preflight.outputs.handoff != 'true'
         run: |
           # --depth 1: 최신 스냅샷만 필요하다. 2분마다 도는 경로에서 전체 이력을
           # 받으면 그 비용이 매 트리거마다 든다(db-data는 하루 수십 커밋이 쌓인다).
@@ -236,7 +256,7 @@ jobs:
           echo "[System] Remote data synchronized."
 
       - name: Manage KIS Token
-        if: steps.route.outputs.kr == 'true'
+        if: steps.route.outputs.kr == 'true' && steps.preflight.outputs.handoff != 'true'
         env:
           KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
           KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
@@ -264,7 +284,7 @@ jobs:
           fi
 
       - name: Run trade loop
-        if: steps.route.outputs.kr == 'true'
+        if: steps.route.outputs.kr == 'true' && steps.preflight.outputs.handoff != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -296,7 +316,7 @@ jobs:
       # 국면 파일(sim_libero_state.json 등)은 이 워크플로가 유일 writer이므로
       # 매니페스트에 함께 들어간다(trade_loop가 갱신한 사이클에 한해).
       - name: Deploy state (db-data)
-        if: success() && steps.route.outputs.kr == 'true'
+        if: success() && steps.route.outputs.kr == 'true' && steps.preflight.outputs.handoff != 'true'
         run: |
           if [ ! -f data/.lite_deploy_manifest ]; then
             echo "[Deploy] 배포 목록 없음 — 생략"

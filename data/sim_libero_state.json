@@ -10,7 +10,7 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-23 15:40:37",
+  "last_run": "2026-12-24 09:00:59",
   "current_regime": "SIDEWAYS",
   "instant_regime": null,
   "regime_confidence": null,
@@ -36,12 +36,6 @@
   "sample_size": 100,
   "cooldown_codes": {},
   "daily_regime_log": [
-    {
-      "date": "2026-09-28",
-      "regime": "SIDEWAYS",
-      "bull_score": 49.2,
-      "breadth": 61.0
-    },
     {
       "date": "2026-09-29",
       "regime": "SIDEWAYS",
@@ -239,6 +233,13 @@
       "date": "2026-12-23",
       "bull_score": 41.1,
       "breadth": 46.0,
+      "regime": "SIDEWAYS",
+      "regime6": "STRONG_SIDEWAYS"
+    },
+    {
+      "date": "2026-12-24",
+      "bull_score": 56.6,
+      "breadth": 78.0,
       "regime": "SIDEWAYS",
       "regime6": "STRONG_SIDEWAYS"
     }
@@ -15081,18 +15082,18 @@
   ],
   "regime6_state": {
     "base": {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "level": 0,
       "candidate": null,
       "candidate_days": 0,
       "confirmed_since": "2026-12-16",
-      "vol10": 1.8735498740251548,
+      "vol10": 1.9376112255095435,
       "metrics": {
-        "D": 0.053481203869615926,
-        "ab20": 57.0,
-        "ret10": -0.01038225553564609,
-        "vol10": 1.8735498740251548,
-        "ret1": -0.005253616487358492
+        "D": 0.3398401315920705,
+        "ab20": 64.0,
+        "ret10": 0.007180815791048456,
+        "vol10": 1.9376112255095435,
+        "ret1": 0.015614199206871515
       }
     },
     "today": null
@@ -15102,16 +15103,16 @@
   "regime6_candidate": null,
   "regime6_candidate_days": 0,
   "regime6_confirmed_since": "2026-12-16",
-  "regime6_status": "stale",
+  "regime6_status": "hold_pre10",
   "regime6_metrics": {
-    "D": 0.0535,
-    "ab20": 57.0,
-    "ret10": -1.04,
-    "vol10": 1.874,
+    "D": 0.3398,
+    "ab20": 64.0,
+    "ret10": 0.72,
+    "vol10": 1.938,
     "raw_level": null,
-    "source": "prev_confirmed:2026-12-22",
-    "judged_at": "2026-12-23 15:40:37",
-    "reason": "csv last row(2026-12-22) is not previous close (79/100 match)"
+    "source": "prev_confirmed:2026-12-23",
+    "judged_at": "2026-12-24 09:00:59",
+    "reason": "before 10:00: previous confirmed kept"
   },
   "feature_log": [
     {

@@ -24,7 +24,7 @@
       "quantity": 2,
       "avg_price": 152.77,
       "entry_date": "2026-12-10",
-      "peak_price": 180.13,
+      "peak_price": 181.96,
       "is_scaled_out": false
     },
     "ADI": {
@@ -48,7 +48,7 @@
       "quantity": 2,
       "avg_price": 161.57,
       "entry_date": "2026-12-10",
-      "peak_price": 170.33,
+      "peak_price": 171.07,
       "is_scaled_out": false
     },
     "NEM": {
@@ -104,7 +104,7 @@
       "quantity": 2,
       "avg_price": 195.0,
       "entry_date": "2026-12-10",
-      "peak_price": 231.975,
+      "peak_price": 232.61,
       "is_scaled_out": false
     },
     "MCD": {
@@ -120,7 +120,7 @@
       "quantity": 6,
       "avg_price": 49.18,
       "entry_date": "2026-12-10",
-      "peak_price": 49.31,
+      "peak_price": 49.35,
       "is_scaled_out": false
     },
     "CVS": {
@@ -136,7 +136,7 @@
       "quantity": 1,
       "avg_price": 352.43,
       "entry_date": "2026-12-10",
-      "peak_price": 361.79,
+      "peak_price": 363.3,
       "is_scaled_out": false
     },
     "UNH": {
@@ -168,7 +168,7 @@
       "quantity": 8,
       "avg_price": 59.516,
       "entry_date": "2026-12-10",
-      "peak_price": 65.325,
+      "peak_price": 65.58,
       "is_scaled_out": false
     },
     "CMCSA": {
@@ -176,7 +176,7 @@
       "quantity": 11,
       "avg_price": 26.98,
       "entry_date": "2026-12-10",
-      "peak_price": 27.2,
+      "peak_price": 27.21,
       "is_scaled_out": false
     },
     "CVX": {
@@ -280,7 +280,7 @@
       "quantity": 3,
       "avg_price": 132.57,
       "entry_date": "2026-12-10",
-      "peak_price": 135.553,
+      "peak_price": 135.75,
       "is_scaled_out": false
     },
     "PM": {
@@ -312,7 +312,7 @@
       "quantity": 1,
       "avg_price": 248.559,
       "entry_date": "2026-12-10",
-      "peak_price": 254.12,
+      "peak_price": 255.52,
       "is_scaled_out": false
     },
     "MA": {
@@ -320,11 +320,11 @@
       "quantity": 1,
       "avg_price": 670.97,
       "entry_date": "2026-12-10",
-      "peak_price": 676.255,
+      "peak_price": 678.51,
       "is_scaled_out": false
     }
   },
-  "peak_nav": 20669.04299999999,
+  "peak_nav": 20690.74199999999,
   "total_fees": 16.112849999999998,
   "history": [
     20000
@@ -334,63 +334,63 @@
   "rebalance_month": "202612",
   "raw_stats": {
     "cash": 3887.1469999999917,
-    "total_asset": 20669.04299999999,
-    "profit_rate": 3.345214999999953,
+    "total_asset": 20690.74199999999,
+    "profit_rate": 3.4537099999999556,
     "holdings_count": 40,
     "win_rate": 0,
     "profit_factor": 1.0,
     "mdd": 0.0,
     "turnover": 0.8056424999999999,
-    "frequency": 2.857142857142857,
+    "frequency": 2.6666666666666665,
     "total_fees": 16.112849999999998,
     "current_prices": {
-      "PM": 182.74,
-      "COP": 136.01,
-      "CSX": 49.276,
-      "MCD": 285.385,
-      "SHOP": 180.13,
-      "AVGO": 399.32,
-      "SCHW": 95.49,
-      "NEM": 108.41,
-      "MU": 771.233,
-      "CB": 361.4,
-      "ADI": 361.145,
-      "DIS": 135.553,
-      "TXN": 293.16,
-      "DELL": 361.79,
-      "GLW": 107.74,
-      "PLTR": 208.675,
-      "WDC": 363.1,
-      "MDT": 93.64,
-      "CRM": 155.225,
-      "ABNB": 183.955,
-      "FTNT": 201.743,
-      "CVS": 79.615,
-      "AMT": 201.62,
-      "NFLX": 65.325,
-      "MRNA": 254.095,
-      "CVX": 208.71,
-      "MDLZ": 63.46,
-      "UNH": 346.875,
-      "SNOW": 293.03,
-      "BKNG": 152.97,
-      "COF": 170.95,
-      "ABBV": 290.62,
-      "CMCSA": 27.2,
-      "SPCX": 156.37,
-      "LRCX": 179.86,
-      "ANET": 231.785,
-      "WM": 239.19,
-      "PSX": 254.12,
-      "MA": 676.255,
-      "TMUS": 170.325
+      "COP": 136.4,
+      "CVX": 209.58,
+      "MA": 678.51,
+      "PLTR": 208.395,
+      "AMT": 201.77,
+      "CVS": 79.54,
+      "MCD": 285.3,
+      "WDC": 362.4,
+      "PM": 182.818,
+      "WM": 238.961,
+      "MRNA": 253.2,
+      "SHOP": 181.96,
+      "SPCX": 155.945,
+      "ADI": 362.905,
+      "AVGO": 399.075,
+      "CSX": 49.35,
+      "MU": 773.09,
+      "PSX": 255.52,
+      "CB": 361.625,
+      "NFLX": 65.58,
+      "MDLZ": 63.32,
+      "TXN": 293.83,
+      "SCHW": 95.51,
+      "UNH": 347.5,
+      "FTNT": 201.675,
+      "ABNB": 184.645,
+      "MDT": 93.71,
+      "SNOW": 294.59,
+      "CRM": 155.94,
+      "ANET": 232.61,
+      "DIS": 135.75,
+      "CMCSA": 27.21,
+      "NEM": 108.2,
+      "ABBV": 291.8,
+      "LRCX": 180.05,
+      "GLW": 107.605,
+      "TMUS": 171.07,
+      "DELL": 363.3,
+      "COF": 171.175,
+      "BKNG": 152.795
     }
   },
   "normalized_stats": {
     "승률": 0,
     "수익팩터": 20.0,
     "MDD": 100.0,
-    "거래빈도": 14.285714285714286,
+    "거래빈도": 13.333333333333332,
     "자본회전율": 1.6112849999999999
   }
 }

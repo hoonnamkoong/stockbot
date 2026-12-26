@@ -178,5 +178,5 @@ def test_the_whitelist_is_the_parametrize_source():
     목록을 테스트에 손으로 적으면 새 심이 검사 밖으로 빠진다 — 그게 이번
     사고의 부류(사람이 적은 목록)다.
     """
-    assert len(TRADEABLE) >= 6
+    assert len(TRADEABLE) >= 5  # 2026-12-26 심5 실전 제외로 6 → 5
     assert set(TRAILING_SIMS) <= set(TRADEABLE)

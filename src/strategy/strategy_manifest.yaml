@@ -151,7 +151,7 @@ simulators:
     chart_group: 2
     color: "yellow"
     active: true
-    tradeable: true
+    tradeable: false  # 2026-12-26 실전 제외: 하락장 진입도 시장 대비 초과수익 0(2019~26 재현). 페이퍼 관찰만
     needs_buzz: true  # 보수적으로 남김 — 낡은 근거(range_history가 버즈 경로에만 채워짐)는 사실이 아니다: _enrich_universe가 price_history를 채운다. 플래그를 바꾸면 워크플로 소유권이 옮겨진다
 
   - id: "sim6_bear"
@@ -267,7 +267,7 @@ simulators:
     short_desc: "갭 +7% 후 장중 -6% 저가권 마감을 14:30~15:20 매수 · 익일 청산"
     chart_group: 4
     color: "orange"
-    active: true
+    active: false  # 2026-12-26 중단: 2019~24·2025~26 재현 모두 비용 차감 후 손실(설계 근거 +4.32%는 재현 안 됨)
     tradeable: false  # 실측 시가가 09:02 근사였음 — 실제 시가로 재검증 후 승격
     needs_buzz: false  # 2026-08-05: 진입신호가 버즈 텍스트를 안 쓰는데 버즈 풀(16~24개)에
                         # 묶여 신호 빈도 추정 자체가 틀렸었다. get_universe()가 KIS 상승률

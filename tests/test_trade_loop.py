@@ -351,7 +351,9 @@ def test_sim6_extra_sim_id_also_carries_its_diag_file(tmp_path, monkeypatch):
 
 def test_sim9_extra_sim_id_also_carries_its_diag_file(tmp_path, monkeypatch):
     """2026-08-20: sim6에서 이 함정을 고친 날, 같은 60초 루프로 옮겨와 있던
-    sim9도 diag를 쓰면서 똑같이 매니페스트에서 빠져 있던 게 드러났다."""
+    sim9도 diag를 쓰면서 똑같이 매니페스트에서 빠져 있던 게 드러났다.
+
+    2026-12-26 sim9는 active:false라 상태 파일은 싣지 않는다(등록부에서 빠짐)."""
     from src.data.sim_diag import day_path
     monkeypatch.chdir(tmp_path)
     now = _Ctx().now_kst
@@ -359,7 +361,7 @@ def test_sim9_extra_sim_id_also_carries_its_diag_file(tmp_path, monkeypatch):
         None, log=lambda *a: None, now=now, extra_sim_ids={'sim9_gap_fade'})
     lines = (tmp_path / 'data' / '.lite_deploy_manifest').read_text(
         encoding='utf-8').split()
-    assert 'sim_gapfade_state.json' in lines
+    assert 'sim_gapfade_state.json' not in lines
     assert os.path.basename(day_path('sim9', now.strftime('%Y%m%d'))) in lines
 
 

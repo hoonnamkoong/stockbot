@@ -120,5 +120,5 @@ def test_static_buzz_free_sims_are_always_present_regardless_of_regime():
     for regime in ('BULL', 'SIDEWAYS', 'BEAR', None):
         buzz_free = list_buzz_free_sim_ids(regime)
         for sid in ('sim_risk', 'sim4_bull',
-                    'sim6_bear', 'sim8_accumulation', 'sim9_gap_fade'):
+                    'sim6_bear', 'sim8_accumulation'):  # sim9는 2026-12-26 active:false
             assert sid in buzz_free, f'{sid}는 정적 버즈 불필요라 국면과 무관해야 한다({regime})'

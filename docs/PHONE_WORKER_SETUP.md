@@ -4,6 +4,8 @@
 
 > **안드로이드가 상주 프로세스를 사흘 동안 죽이지 않는가?**
 
+> 2026-12-28 사용자 결정으로 이 문서의 `e2-micro` 전환 안은 폐기됐다(유료 서버·PC 제외).
+
 3일 무사고를 못 채우면 폰 워커로 가지 않고 GCP `e2-micro`로 전환한다.
 월 ₩400~2,000을 아끼려고 돈 경로를 불안정한 런타임에 올릴 이유가 없다.
 **이 판단을 미리 정해 두는 것이 이 단계의 요점이다** — 나중에 "거의 됐는데"로
@@ -362,3 +364,58 @@ python scripts/compare_shadow_decisions.py --date 20260917 --data-dir ./shadow_i
 |---|---|
 | 5거래일 불일치 0 | 4단계 — `shadow.py`의 `_SHADOW_RUNNERS`에서 `'phone'`을 뺀다. **한 줄이고 리뷰에서 보인다.** 그 전에 실계좌 판단 경로도 대조할지 결정한다(3-2의 한계 참고) |
 | 불일치 발생 | 불일치 행의 `sim`·`reason`을 보고 원인을 적는다. 입력 차이면 3-3, 판단 차이면 그 심의 코드 |
+
+---
+
+# 태스커 직접 실행 1단계 — KIS 연결 측정
+
+태스커가 이 폰의 Termux에서 파이썬을 2분마다 한 번 실행해, KIS에 닿는지만 잰다.
+비밀키를 쓰지 않고 주문·계좌에 접근하지 않는다. 기록은 폰의 `~/kis_probe.csv`에만
+남고 출발 IP는 적지 않는다.
+
+통과 기준(거래일 3일 모두): 09:00~15:30의 2분 칸 195개 중 성공 192개 이상,
+성공이 없는 칸이 연속 2칸 이하. 판정 코드는 `scripts/phone_kis_probe.py`다.
+
+## ① 폰 상태 확인 (Termux)
+
+9월 시험 루프가 남아 있으면 실전과 같은 KIS 앱키의 호출 한도를 나눠 쓴다.
+
+```bash
+pgrep -af 'trade_loop|shadow.sh|phone_soak'
+ls ~/.termux/boot/
+```
+
+아무 프로세스도 없으면 다음으로 간다. 나오면 멈추고 결과를 먼저 공유한다.
+
+## ② 측정기 받기
+
+기존 `~/stockbot`은 건드리지 않는다.
+
+```bash
+git clone --depth 1 https://github.com/hoonnamkoong/stockbot.git ~/stockbot-probe
+mkdir -p ~/.termux/tasker
+cat > ~/.termux/tasker/kis_probe.sh <<'SH'
+#!/data/data/com.termux/files/usr/bin/sh
+cd "$HOME/stockbot-probe" && exec python scripts/phone_kis_probe.py
+SH
+chmod 700 ~/.termux/tasker ~/.termux/tasker/kis_probe.sh
+~/.termux/tasker/kis_probe.sh        # 기대: ok 1
+```
+
+## ③ 태스커 연결
+
+1. F-Droid에서 Termux:Tasker를 설치한다. Termux와 설치 출처가 같아야 한다.
+2. 안드로이드 설정 → 앱 → Tasker → 권한 → 추가 권한 → *Run commands in Termux environment* 허용.
+3. Tasker, Termux, Termux:Tasker의 배터리를 모두 *제한 없음*으로 둔다.
+4. 태스커에 **새** 작업 `KIS 측정`을 만들고 플러그인 → Termux:Tasker를 추가한다. Executable `kis_probe.sh`, Execute in a terminal session 끔, Wait for result 켬, Timeout 30초.
+5. **새** 프로필을 만든다. 시간 08:50~15:40, 2분마다 반복, 작업 `KIS 측정`. 기존 프로필은 그대로 둔다.
+
+`allow-external-apps`는 켜지 않는다. `~/.termux/tasker/` 안의 스크립트에는 필요 없다.
+
+## ④ 10분 뒤 확인
+
+`tail -5 ~/kis_probe.csv` → 약 2분 간격으로 5줄. 줄이 없으면 태스커 실행 로그와 2번 권한을 본다.
+
+## ⑤ 측정 종료 뒤 판정
+
+`cd ~/stockbot-probe && python scripts/phone_kis_probe.py --report --days <3거래일>` 결과 화면을 공유한다. 끝나면 `KIS 측정` 프로필을 끈다.

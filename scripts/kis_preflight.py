@@ -8,6 +8,9 @@ Azure 5/646). 같은 순간 다른 러너는 정상이라 KIS 장애가 아니�
 재시도가 회복된 적이 없다. 그런 런은 잔고 조회에서 막혀 **손절·매도까지** 그
 사이클을 통째로 건너뛰므로, 기다리지 않고 러너를 바꾼다.
 
+토큰 갱신(token_refresh.yml)과 장중 수집(premarket_data.yml)도 쓴다. 어느
+워크플로를 다시 깨울지는 env WORKFLOW_FILE이 정한다(없으면 trading.yml).
+
 넘기지 못하면(상한 도달·dispatch 실패·횟수 불명) **예전 동작 그대로** 매매 루프로
 간다. 이 점검이 매매를 멈추는 새 이유가 되면 안 된다.
 
@@ -57,8 +60,8 @@ def egress_ip(opener=request.urlopen) -> str:
 
 
 def decide(retry: str, force_run: str, probe=kis_reachable,
-           dispatch=gh_dispatch.dispatch, log=_log) -> bool:
-    """새 런에 넘겼으면 True. False면 이 런이 매매를 진행한다."""
+           dispatch=gh_dispatch.dispatch, log=_log, workflow: str = 'trading.yml') -> bool:
+    """새 런에 넘겼으면 True. False면 이 런이 원래 할 일을 진행한다."""
     if probe():
         log('[Preflight] KIS 연결 정상')
         return False
@@ -67,8 +70,13 @@ def decide(retry: str, force_run: str, probe=kis_reachable,
         log(f'[Preflight] KIS 연결 불가, 재배정 상한(재시도={retry}/{MAX_RETRY}) — 이 런에서 진행한다')
         return False
     n = int(retry) + 1
-    if not dispatch('trading.yml', log=log,
-                    inputs={'force_run': force_run or 'false', 'kis_retry': str(n)}):
+    # 워크플로가 선언하지 않은 입력을 보내면 GitHub이 422로 거부한다.
+    inputs = {'kis_retry': str(n)}
+    if workflow == 'trading.yml':
+        inputs['force_run'] = force_run or 'false'
+    elif workflow == 'premarket_data.yml':
+        inputs['intraday_only'] = 'true'   # 앞 잡(collect, 10분+)을 다시 돌리지 않는다
+    if not dispatch(workflow, log=log, inputs=inputs):
         log('[Preflight] 새 런 요청 실패 — 이 런에서 진행한다')
         return False
     log(f'[Preflight] KIS 연결 불가 — 새 러너로 넘긴다({n}/{MAX_RETRY})')
@@ -77,5 +85,6 @@ def decide(retry: str, force_run: str, probe=kis_reachable,
 
 if __name__ == '__main__':
     _log(f'[Preflight] 출발 IP: {egress_ip()}')
-    handoff = decide(os.environ.get('KIS_RETRY', ''), os.environ.get('FORCE_RUN', ''))
+    handoff = decide(os.environ.get('KIS_RETRY', ''), os.environ.get('FORCE_RUN', ''),
+                     workflow=os.environ.get('WORKFLOW_FILE') or 'trading.yml')
     print(f'handoff={"true" if handoff else "false"}')

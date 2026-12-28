@@ -99,7 +99,7 @@ def list_run_times(wf: str, per_page: int = 100, log=print) -> list[str] | None:
 
 
 def list_runs(wf: str, per_page: int = 100, log=print) -> list[dict] | None:
-    """최근 런의 (created_at, status, conclusion). 조회 실패는 None.
+    """최근 런의 (created_at, status, conclusion, title). 조회 실패는 None.
 
     `list_run_times`는 시작 시각만 준다. 그래서 그것만 보는 호출자는 **실패한
     런과 성공한 런을 구분하지 못한다** — 2026-09-01에 EOD 배치가 KIS 타임아웃으로
@@ -112,7 +112,8 @@ def list_runs(wf: str, per_page: int = 100, log=print) -> list[dict] | None:
     url = _BASE.format(repo=repo(), wf=wf) + f'/runs?per_page={per_page}'
     try:
         return [{'created_at': r['created_at'], 'status': r.get('status'),
-                 'conclusion': r.get('conclusion')}
+                 'conclusion': r.get('conclusion'),
+                 'title': r.get('display_title')}
                 for r in _get_json(url, tok).get('workflow_runs', [])]
     except (error.URLError, OSError, ValueError, KeyError) as e:
         log(f'[Dispatch] {wf} 런 목록 조회 실패: {e}')

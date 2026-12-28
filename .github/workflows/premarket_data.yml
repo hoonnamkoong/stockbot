@@ -17,6 +17,9 @@ name: Premarket Data Collection
 # cron 지연 대응: GitHub cron은 발화가 수십 분 밀릴 수 있다. 마감 후 작업은
 # 무해했지만 프리마켓은 시각이 곧 데이터다. 그래서 **일찍 깨워 --start로 대기**한다.
 
+# 재배정 런은 제목으로 구분한다 — scripts/dispatch_premarket_data.py가 이 문구를 읽는다.
+run-name: "${{ github.event.inputs.intraday_only == 'true' && format('장중 수집 재배정 {0}', github.event.inputs.kis_retry) || 'Premarket Data Collection' }}"
+
 on:
   schedule:
     - cron: '20 22 * * 0-4'   # 22:20 UTC = KST 07:20 (밀려도 08:00 전에 붙도록 여유)
@@ -26,6 +29,16 @@ on:
         description: '수신 종료 시각 (HHMM, KST)'
         required: false
         default: '0850'
+      kis_retry:
+        # 사람이 넣는 값이 아니다. 새 러너로 넘긴 횟수(scripts/kis_preflight.py).
+        description: 'Internal: runner reassignment count'
+        required: false
+        default: '0'
+      intraday_only:
+        # KIS에 못 닿은 intraday 잡이 새 러너로 넘길 때만 true. collect를 건너뛴다.
+        description: 'Internal: run intraday job only'
+        required: false
+        default: 'false'
 
 # 한 번에 한 런만. 태스커 dispatch 런과 늦게 발화한 cron 런이 둘 다 장중을
 # 수집하면 11:30에 같은 파일을 push해 한쪽이 add/add로 죽는다(2026-09-11).
@@ -38,6 +51,7 @@ concurrency:
 
 jobs:
   collect:
+    if: github.event.inputs.intraday_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     # intraday 잡이 같은 휴장 판정을 따른다(아래 intraday의 if 참조).
@@ -258,7 +272,12 @@ jobs:
     # 전날 파일이 남아 있어 추석 연휴(2026-09-24·25)에 07:21부터 11:30까지
     # 기다리다 180분 타임아웃에 잘렸다. 평소엔 collect가 08:50까지 붙잡아 줘서
     # 예산 안에 들었을 뿐이다.
-    if: needs.collect.outputs.open == 'true'
+    # 재배정 런은 collect를 건너뛴다 — 넘긴 런이 이미 개장일로 판정했다. 건너뛴 잡
+    # 뒤에서 돌려면 상태 함수가 필요해 `!cancelled()`를 쓰고, 그만큼 평소 런의
+    # "collect 성공" 조건을 직접 적는다.
+    if: >-
+      ${{ !cancelled() && (github.event.inputs.intraday_only == 'true' ||
+      (needs.collect.result == 'success' && needs.collect.outputs.open == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
@@ -269,16 +288,34 @@ jobs:
     permissions:
       contents: write
       # 실패 알림이 직전 런의 결과를 읽는다(연속 실패 억제).
-      actions: read
+      # write: KIS에 못 닿으면 이 워크플로를 새 러너로 다시 깨운다.
+      actions: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # 이 러너가 KIS에 닿는지 먼저 본다. 못 닿으면 새 런(=새 러너)에 넘긴다
+      # (2026-12-28 AWS 러너 connect timeout). 이 스텝이 죽으면 handoff가 비어
+      # 예전처럼 진행한다.
+      - name: KIS preflight
+        id: preflight
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          WORKFLOW_FILE: premarket_data.yml
+          KIS_RETRY: ${{ github.event.inputs.kis_retry }}
+        run: python3 scripts/kis_preflight.py | tee -a "$GITHUB_OUTPUT"
+
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: steps.preflight.outputs.handoff != 'true'
         with:
           python-version: '3.11'
       - name: Install dependencies
+        if: steps.preflight.outputs.handoff != 'true'
         run: pip install requests websockets beautifulsoup4
 
       - name: Restore universe (db-data)
+        if: steps.preflight.outputs.handoff != 'true'
         id: univ
         run: |
           git fetch origin db-data --depth=1 || true
@@ -309,7 +346,7 @@ jobs:
       # collect 잡이 만든 NXT 체결. 없을 수도 있다(휴장·창 지나 깨어난 런) —
       # 그때는 받을 게 없을 뿐이라 실패로 보지 않는다.
       - name: NXT 산출물 받기 (collect 잡에서)
-        if: always() && steps.univ.outputs.ok == 'true'
+        if: always() && (steps.univ.outputs.ok == 'true' || steps.preflight.outputs.handoff == 'true')
         continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -319,7 +356,7 @@ jobs:
       - name: 커밋 (intraday-data)
         # always(): 2.5시간 세션 중 수집이 끝내 실패해도 그때까지 받은 체결은
         # 남긴다. 체결 데이터는 당일치만 조회되므로 부분이라도 0보다 낫다.
-        if: always() && steps.univ.outputs.ok == 'true'
+        if: always() && (steps.univ.outputs.ok == 'true' || steps.preflight.outputs.handoff == 'true')
         run: |
           # **db-data가 아니라 전용 브랜치(intraday-data)에 쌓는다.**
           # 이 아카이브는 세션당 ~14MB고 보존정책 없이 무한 누적된다(그게 목적이다 —

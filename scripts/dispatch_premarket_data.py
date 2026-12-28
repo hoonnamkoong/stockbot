@@ -33,6 +33,9 @@ _WINDOW_OPEN_HHMM = (7, 20)
 _MAX_ATTEMPTS = 6
 _RETRY_COOLDOWN_MIN = 25
 
+# premarket_data.yml의 run-name과 같은 문구다(테스트가 묶어 둔다).
+HANDOFF_TITLE = '장중 수집 재배정'
+
 
 def dispatch_premarket_data(now_utc: dt.datetime | None = None, log=print) -> str:
     """'dispatched' | 'skipped' | 'failed'."""
@@ -44,6 +47,12 @@ def dispatch_premarket_data(now_utc: dt.datetime | None = None, log=print) -> st
     if runs is None:
         log('[Premarket-Dispatch] 런 목록 확인 불가 — 생략')
         return 'skipped'
+
+    # KIS에 못 닿아 장중 수집을 새 런에 넘긴 런은 **초록으로 끝난다**. 그걸 완료로
+    # 읽으면 넘겨받은 런이 실패해도 다시 깨우지 않는다. 마지막 재배정 런부터만 본다.
+    handed = [dt.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00'))
+              for r in runs if HANDOFF_TITLE in (r.get('title') or '')]
+    since = max([since, *handed])
 
     skip, why = gh.should_skip(runs, now_kst, since,
                                max_attempts=_MAX_ATTEMPTS,

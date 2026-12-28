@@ -5,11 +5,11 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "반도체 업황 부진 및 정치적 이슈 관련 투자 심리 위축, 외국인 매도세.",
+        "posts_summary": "주가 하락과 관련된 정치적 언급 및 투자자들의 불만이 주를 이룸.",
         "sentiment": "-7",
         "keywords": [
-          "반도체",
-          "외국인"
+          "디램",
+          "외인"
         ]
       }
     },
@@ -29,25 +29,21 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "이재명 관련 정치적 논쟁 및 부정적 여론이 주가 하락 심리 자극.",
-        "sentiment": "-7",
-        "keywords": [
-          "정치",
-          "부정적 여론",
-          "하락"
-        ]
+        "posts_summary": "정치적 이슈 언급에 집중하며 주가 관련 정보는 부족함.",
+        "sentiment": "-8",
+        "keywords": []
       }
     },
     "229640": {
       "name": "LS에코에너지",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "미국 희토류 관련 법안 발효로 인한 LS에코에너지의 수혜 기대감과 공매도 세력에 대한 언급이 있음.",
-        "sentiment": "7",
+        "posts_summary": "미국 대중국 반도체 및 희토류 통제 법안 발효 기대감으로 인한 급등 전망.",
+        "sentiment": "8",
         "keywords": [
           "희토류",
-          "공매도",
-          "수혜주"
+          "수출 통제",
+          "반도체"
         ]
       }
     },
@@ -67,10 +63,11 @@
       "name": "두산에너빌리티",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "호재성 기사에도 불구하고 외국인 매도 및 공매도 압력에 따른 주가 하락.",
-        "sentiment": "-3",
+        "posts_summary": "원전 관련 기술 기대감 속에서도 외국인 매도 및 주가 부진에 대한 우려 혼재.",
+        "sentiment": "1",
         "keywords": [
           "원전",
+          "외국인 매도",
           "공매도"
         ]
       }

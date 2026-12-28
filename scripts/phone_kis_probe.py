@@ -27,6 +27,7 @@ SLOT_SEC = 120
 SLOTS = 195          # 09:00~15:30, 마지막 칸 15:28
 MIN_OK_SLOTS = 192
 MAX_BAD_RUN = 2
+REQUIRED_DAYS = 3
 
 
 def _online() -> bool:
@@ -83,19 +84,24 @@ def judge_day(rows, day: dt.date) -> dict:
 
 def report(path: str, days: list[dt.date]) -> int:
     rows = read_rows(path)
-    passed = True
+    days = sorted(set(days))
+    passed = len(days) >= REQUIRED_DAYS
     for day in days:
         r = judge_day(rows, day)
         passed = passed and r['passed']
         print(f'{day} 성공 {r["ok"]}/{SLOTS} · KIS 불통 {r["kis_fail"]} · '
               f'인터넷 끊김 {r["net_down"]} · 누락 {r["missing"]} · '
               f'최장 연속 {r["longest_bad"]}칸 · {"통과" if r["passed"] else "미통과"}')
-    print(f'종합: {"통과" if passed else "미통과"} ({len(days)}일)')
+    print(f'종합: {"통과" if passed else "미통과"} ({len(days)}일, 요구 {REQUIRED_DAYS}일)')
     return 0 if passed else 1
 
 
 def _days(text: str) -> list[dt.date]:
-    return [dt.datetime.strptime(d.strip(), '%Y%m%d').date() for d in text.split(',')]
+    """주말은 거부한다. 평일 휴장일은 여기서 알 수 없어 사람이 뺀다."""
+    days = [dt.datetime.strptime(d.strip(), '%Y%m%d').date() for d in text.split(',')]
+    if any(d.weekday() >= 5 for d in days):
+        raise ValueError('주말')
+    return days
 
 
 def main(argv=None) -> int:

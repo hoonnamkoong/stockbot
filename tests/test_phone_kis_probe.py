@@ -5,6 +5,10 @@
 빈 날·늦은 시작·겹친 실행이 통과로 새지 않는지를 주로 본다.
 """
 import datetime as dt
+
+import pytest
+
+from scripts import kis_preflight
 from scripts import phone_kis_probe as p
 
 DAY = dt.date(2026, 12, 30)
@@ -70,8 +74,43 @@ def test_round_trip_skips_truncated_line(tmp_path):
 
 def test_report_exit_code_needs_every_day(tmp_path, capsys):
     f = tmp_path / 'log.csv'
+    def judge(days):
+        return p.main(['--report', '--log', str(f), '--days', days])
+
+    for shift in (0, 5):                                  # 12-30(수), 01-04(월)
+        for t, r, n in rows():
+            p.append(str(f), t + dt.timedelta(days=shift), r, n)
+    assert judge('20261230,20270104,20270105') == 1       # 마지막 날 기록 없음
+    assert '2027-01-05' in capsys.readouterr().out
     for t, r, n in rows():
-        p.append(str(f), t, r, n)
-    assert p.main(['--report', '--log', str(f), '--days', '20261230']) == 0
-    assert p.main(['--report', '--log', str(f), '--days', '20261230,20270104']) == 1
-    assert '2027-01-04' in capsys.readouterr().out
+        p.append(str(f), t + dt.timedelta(days=6), r, n)
+    assert judge('20261230,20270104,20270105') == 0
+    # 날짜를 덜 넣거나 겹쳐 넣어 3일을 채운 것처럼 보이게 할 수 없다
+    assert judge('20261230') == 1
+    assert judge('20261230,20261230,20261230') == 1
+
+
+def test_weekend_is_rejected():
+    with pytest.raises(SystemExit):
+        p.main(['--report', '--days', '20270102'])        # 토요일
+
+
+def test_online_follows_egress_lookup(monkeypatch):
+    """kis_preflight의 실패 문구가 바뀌면 와이파이 장애가 KIS 불통으로 샌다."""
+    def down(*a, **k):
+        raise OSError
+    real = kis_preflight.egress_ip
+    monkeypatch.setattr(p, 'egress_ip', lambda: real(opener=down))
+    assert p._online() is False
+    monkeypatch.setattr(p, 'egress_ip', lambda: '203.0.113.9')
+    assert p._online() is True
+
+
+def test_single_run_records_kst_row_without_ip(tmp_path, monkeypatch, capsys):
+    f = tmp_path / 'log.csv'
+    monkeypatch.setattr(p, 'egress_ip', lambda: '203.0.113.9')
+    monkeypatch.setattr(p, 'measure', lambda: ('ok' if p._online() else 'net_down', 1))
+    assert p.main(['--log', str(f)]) == 0
+    (at, result, attempts), = p.read_rows(str(f))
+    assert (at.utcoffset(), result, attempts) == (dt.timedelta(hours=9), 'ok', 1)
+    assert '203.0.113.9' not in capsys.readouterr().out + f.read_text(encoding='utf-8')

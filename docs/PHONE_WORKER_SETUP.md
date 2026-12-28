@@ -378,20 +378,23 @@ python scripts/compare_shadow_decisions.py --date 20260917 --data-dir ./shadow_i
 
 ## ① 폰 상태 확인 (Termux)
 
-9월 시험 루프가 남아 있으면 실전과 같은 KIS 앱키의 호출 한도를 나눠 쓴다.
+이 절은 측정기가 main에 병합된 뒤에 한다. 9월 시험 루프가 남아 있으면 실전과 같은 KIS 앱키의 호출 한도를 나눠 쓴다.
 
 ```bash
 pgrep -af 'trade_loop|shadow.sh|phone_soak'
 ls ~/.termux/boot/
 ```
 
-아무 프로세스도 없으면 다음으로 간다. 나오면 멈추고 결과를 먼저 공유한다.
+프로세스가 나오거나 boot 폴더에 `shadow.sh`가 있으면 멈추고 결과를 먼저 공유한다
+(`shadow.sh`는 재부팅 때 KIS 키를 쓰는 루프를 되살린다). 둘 다 없으면 다음으로 간다.
+`No such file` 오류는 boot 폴더가 없다는 뜻이라 정상이다.
 
 ## ② 측정기 받기
 
 기존 `~/stockbot`은 건드리지 않는다.
 
 ```bash
+pkg install -y python git
 git clone --depth 1 https://github.com/hoonnamkoong/stockbot.git ~/stockbot-probe
 mkdir -p ~/.termux/tasker
 cat > ~/.termux/tasker/kis_probe.sh <<'SH'
@@ -402,20 +405,22 @@ chmod 700 ~/.termux/tasker ~/.termux/tasker/kis_probe.sh
 ~/.termux/tasker/kis_probe.sh        # 기대: ok 1
 ```
 
+`already exists` 오류가 나면 전에 받은 것이 있다. `git -C ~/stockbot-probe pull`로 갱신한다.
+
 ## ③ 태스커 연결
 
 1. F-Droid에서 Termux:Tasker를 설치한다. Termux와 설치 출처가 같아야 한다.
 2. 안드로이드 설정 → 앱 → Tasker → 권한 → 추가 권한 → *Run commands in Termux environment* 허용.
 3. Tasker, Termux, Termux:Tasker의 배터리를 모두 *제한 없음*으로 둔다.
 4. 태스커에 **새** 작업 `KIS 측정`을 만들고 플러그인 → Termux:Tasker를 추가한다. Executable `kis_probe.sh`, Execute in a terminal session 끔, Wait for result 켬, Timeout 30초.
-5. **새** 프로필을 만든다. 시간 08:50~15:40, 2분마다 반복, 작업 `KIS 측정`. 기존 프로필은 그대로 둔다.
+5. **새** 프로필을 만든다. 시간 **08:51**~15:40, 2분마다 반복, 작업 `KIS 측정`, 우선순위는 기존 프로필보다 낮게. 기존 프로필은 그대로 둔다. 홀수 분에 시작하는 이유는 실전 매매 호출이 짝수 분에 나가기 때문이다.
 
 `allow-external-apps`는 켜지 않는다. `~/.termux/tasker/` 안의 스크립트에는 필요 없다.
 
 ## ④ 10분 뒤 확인
 
-`tail -5 ~/kis_probe.csv` → 약 2분 간격으로 5줄. 줄이 없으면 태스커 실행 로그와 2번 권한을 본다.
+`tail -5 ~/kis_probe.csv` → 약 2분 간격으로 5줄, 시각은 홀수 분이고 초는 대체로 0~20초대. 줄이 없으면 태스커 실행 로그와 2번 권한을 본다.
 
 ## ⑤ 측정 종료 뒤 판정
 
-`cd ~/stockbot-probe && python scripts/phone_kis_probe.py --report --days <3거래일>` 결과 화면을 공유한다. 끝나면 `KIS 측정` 프로필을 끈다.
+`cd ~/stockbot-probe && python scripts/phone_kis_probe.py --report --days <3거래일>` 결과 화면을 공유한다. 휴장일은 넣지 않는다(코드가 거르는 것은 주말뿐이다. 2026-12-31과 2027-01-01은 휴장). 끝나면 `KIS 측정` 프로필을 끈다.

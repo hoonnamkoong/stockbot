@@ -27,7 +27,7 @@
 |---|---|
 | 성공 칸 | 195개 중 192개 이상 |
 | 연속으로 성공이 없는 칸 | 최대 2칸 |
-| 기간 | 지정한 3거래일이 **모두** 통과 |
+| 기간 | 서로 다른 3거래일 이상이 **모두** 통과(주말은 거부, 평일 휴장일은 사람이 뺀다) |
 
 비교 기준: 2026-12-28 장중 GitHub 매매 런은 229건 중 34건(15%)이 KIS에 닿지 못했다.
 
@@ -200,7 +200,7 @@ chmod 700 ~/.termux/tasker ~/.termux/tasker/kis_probe.sh
 2. 안드로이드 설정 → 앱 → Tasker → 권한 → 추가 권한 → *Run commands in Termux environment* 허용.
 3. Tasker, Termux, Termux:Tasker의 배터리를 모두 *제한 없음*으로 둔다.
 4. 태스커에 **새** 작업 `KIS 측정`을 만들고 플러그인 → Termux:Tasker를 추가한다. Executable `kis_probe.sh`, Execute in a terminal session 끔, Wait for result 켬, Timeout 30초.
-5. **새** 프로필을 만든다. 시간 08:50~15:40, 2분마다 반복, 작업 `KIS 측정`. 기존 프로필은 그대로 둔다.
+5. **새** 프로필을 만든다. 시간 08:51~15:40, 2분마다 반복(실전 호출은 짝수 분이라 겹치지 않게), 작업 `KIS 측정`. 기존 프로필은 그대로 둔다.
 
 `allow-external-apps`는 켜지 않는다. `~/.termux/tasker/` 안의 스크립트에는 필요 없다.
 

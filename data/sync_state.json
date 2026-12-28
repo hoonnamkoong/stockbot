@@ -27,6 +27,16 @@
       "code": "000660",
       "name": "SK하이닉스",
       "rank": 5
+    },
+    {
+      "code": "480200",
+      "name": "인터엑스",
+      "rank": 1
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 2
     }
   ],
   "daily_deep_dive_codes": [
@@ -34,7 +44,9 @@
     "328130",
     "060720",
     "064400",
-    "000660"
+    "000660",
+    "480200",
+    "005930"
   ],
   "morning_reported_info": [
     {
@@ -63,7 +75,18 @@
       "rank": 5
     }
   ],
-  "afternoon_reported_info": [],
+  "afternoon_reported_info": [
+    {
+      "code": "480200",
+      "name": "인터엑스",
+      "rank": 1
+    },
+    {
+      "code": "005930",
+      "name": "삼성전자",
+      "rank": 2
+    }
+  ],
   "morning_complete": false,
   "afternoon_complete": false,
   "daily_complete": false

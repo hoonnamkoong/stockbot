@@ -5,8 +5,8 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "현 정부 정책 및 정치 리스크로 인한 주가 하락 우려.",
-        "sentiment": "-6",
+        "posts_summary": "정치적 불확실성과 맞물린 주가 하락에 대한 부정적 전망 및 탄핵 주장.",
+        "sentiment": "-7",
         "keywords": []
       }
     },
@@ -27,25 +27,21 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 이슈와 정부 정책 비판으로 인한 주가 하락 전망. 뚜렷한 투자 근거 제시 없음.",
-        "sentiment": "-8",
-        "keywords": [
-          "정치",
-          "주가 하락",
-          "정부 정책"
-        ]
+        "posts_summary": "정치적 이슈에 대한 부정적 언급과 함께 주가 하락 및 급락 우려 제기.",
+        "sentiment": "-5",
+        "keywords": []
       }
     },
     "229640": {
       "name": "LS에코에너지",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "LS에코에너지, 베트남 희토류 장악 및 트럼프의 중국 칩 통제 법안 발효 허용 관련 호재로 인한 급등 전망. 공매도 금지 효과 기대.",
+        "posts_summary": "미국 희토류 관련 정책 수혜 기대감에 따른 급등 분석. 공매도 금지 영향도 고려.",
         "sentiment": "8",
         "keywords": [
           "희토류",
           "공매도",
-          "트럼프"
+          "수혜"
         ]
       }
     },
@@ -53,12 +49,12 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "숏커버링 및 긍정적 차트 분석, 유통 주식 수 적음에 따른 상승 기대.",
-        "sentiment": "7",
+        "posts_summary": "긍정적 차트 분석 및 대장주 가능성 언급. 외인 매수세 유입 확인.",
+        "sentiment": "6",
         "keywords": [
-          "숏커버링",
-          "차트 분석",
-          "유통 주식"
+          "차트",
+          "외인",
+          "대장주"
         ]
       }
     },
@@ -152,12 +148,12 @@
       "name": "인터엑스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 및 자율제조 관련 기술 기대감, 외국인 순매수 동향.",
-        "sentiment": "5",
+        "posts_summary": "AI 및 자율제조 관련 기대감 속에서 주가 상승 가능성 언급. 수율 개선 필요.",
+        "sentiment": "4",
         "keywords": [
           "AI",
           "자율제조",
-          "외국인 매수"
+          "수율"
         ]
       }
     },

@@ -5,12 +5,12 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "1월 주가 추이 25만원~30만원 전망. 4분기 실적 및 배당 기대.",
+        "posts_summary": "정치적 발언과 함께 HBM 수요 증가 전망 언급.",
         "sentiment": "0",
         "keywords": [
           "HBM",
-          "실적",
-          "배당"
+          "수요",
+          "전망"
         ]
       }
     },
@@ -18,12 +18,12 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "외인, 기관 매수세 유입. 120만원 회복 기대. 배당락 관련 조심 요구.",
+        "posts_summary": "호가 장난 및 배당 기대와 함께 HBM 관련 언급.",
         "sentiment": "1",
         "keywords": [
           "HBM",
-          "배당락",
-          "외인"
+          "배당",
+          "호가"
         ]
       }
     },
@@ -31,12 +31,12 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "CES 발표 및 AI 관련 기대. 개인 매도세 강했으나 기관, 연기금, 외인 매도세 관찰.",
-        "sentiment": "-1",
+        "posts_summary": "CES 발표 기대감 및 AI 관련 기술 발전 전망.",
+        "sentiment": "2",
         "keywords": [
-          "AI",
           "CES",
-          "매도세"
+          "AI",
+          "전망"
         ]
       }
     },
@@ -57,12 +57,12 @@
       "name": "바이오니아",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "유럽 CE-IVDR Class D 획득으로 C형간염 시장 선점 기대. 단기 고점 및 물량 넘기기 가능성 제기.",
+        "posts_summary": "C형간염 시장 선점 및 유럽 CE-IVDR Class D 획득 관련 호재.",
         "sentiment": "5",
         "keywords": [
-          "CE-IVDR",
           "C형간염",
-          "시장 선점"
+          "CE-IVDR",
+          "시장"
         ]
       }
     },
@@ -96,7 +96,7 @@
       "name": "아이씨티케이",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "보안주 섹터 부진 속 종목별 차별화 전망. 공매도 및 타 보안주 급락 사례 언급하며 부정적 심리 형성. 실적주로의 자금 이동 가능성 시사.",
+        "posts_summary": "보안주 섹터 전반의 약세 전망 및 아이씨티케이 주가 하락 가능성 제기. 실적주로의 테마 이동 가능성 언급.",
         "sentiment": "-7",
         "keywords": [
           "보안주",
@@ -109,12 +109,12 @@
       "name": "엑스게이트",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "양자암호 관련주로 아이온큐, 안랩과 함께 움직임. 27,000원 지지 시 4만원까지 상승 전망.",
-        "sentiment": "1",
+        "posts_summary": "양자컴퓨팅, 양자보안 관련 기술 언급 및 주가 변동성.",
+        "sentiment": "0",
         "keywords": [
-          "양자암호",
-          "AI",
-          "대장주"
+          "양자컴퓨팅",
+          "양자보안",
+          "주가"
         ]
       }
     },
@@ -122,12 +122,12 @@
       "name": "한컴위드",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "금융권 PQC 전환 보안기업. 사이버보안 투자 확대 기대. 머니투데이 악의적 기사 논란.",
-        "sentiment": "-2",
+        "posts_summary": "사이버 보안 관련 사업 및 금융권 PQC 전환 언급, 언론사 관련 부정적 언급.",
+        "sentiment": "-5",
         "keywords": [
           "사이버보안",
           "PQC",
-          "악의적 기사"
+          "언론"
         ]
       }
     },
@@ -213,12 +213,12 @@
       "name": "한화솔루션",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "한화첨단소재 매각 관련 재공시 예정일. 미국 플로리다 초대형 발전기지 건설 뉴스. 태양광 테마 급등.",
-        "sentiment": "3",
+        "posts_summary": "한화첨단소재 매각 관련 재공시 예정일 언급 및 초대형 발전기지 뉴스 반영.",
+        "sentiment": "5",
         "keywords": [
           "매각",
           "발전기지",
-          "태양광"
+          "뉴스"
         ]
       }
     },
@@ -226,12 +226,12 @@
       "name": "데스틴파워",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 데이터센터 전력망 관련 수주 확정. AI 발전성 및 연료전지/ESS 동시 시세 기대.",
-        "sentiment": "2",
+        "posts_summary": "미국 데이터센터 전력망, 연료전지, ESS 관련 사업 및 북미향 매출 확정 언급.",
+        "sentiment": "3",
         "keywords": [
           "데이터센터",
-          "AI",
-          "연료전지"
+          "전력망",
+          "매출"
         ]
       }
     },
@@ -239,13 +239,22 @@
       "name": "스피어",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "연초 수주 공시 임박 기대와 함께 2027년 우주항공주 대세 전망. 외인, 기관, 연기금, 프매의 동시 매수세 유입으로 긍정적 심리 형성.",
-        "sentiment": "8",
+        "posts_summary": "연초 수주 공시 임박 및 우주항공 관련 긍정적 전망.",
+        "sentiment": "7",
         "keywords": [
           "수주",
           "우주항공",
-          "외인"
+          "전망"
         ]
+      }
+    },
+    "027360": {
+      "name": "아주IB투자",
+      "market": "KOSDAQ",
+      "ai": {
+        "posts_summary": "주가 상승 및 하락에 대한 기대와 실망 혼재.",
+        "sentiment": "0",
+        "keywords": []
       }
     }
   }

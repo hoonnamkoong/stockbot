@@ -5,12 +5,12 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "연말 주가 전망 및 배당 기대감 존재. 외인 매도세 지속.",
-        "sentiment": "-2",
+        "posts_summary": "1월 주가 25만~30만원 전망, HBM 수요 폭증 및 분기 배당 기대감.",
+        "sentiment": "0",
         "keywords": [
           "HBM",
           "배당",
-          "실적"
+          "수요"
         ]
       }
     },
@@ -18,8 +18,8 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "AI 및 반도체 관련 상승 기대감. 외인/기관 매수세 확인, 배당락 주의.",
-        "sentiment": "3",
+        "posts_summary": "AI 및 반도체 관련주 관심 증대, 외인 및 기관 매수세 유입.",
+        "sentiment": "0",
         "keywords": [
           "AI",
           "반도체",
@@ -31,12 +31,12 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "CES 발표 및 AI 관련 기대감 속 개인 매도세. 기관/외인 매도 관찰.",
-        "sentiment": "3",
+        "posts_summary": "CES 발표 기대감 및 LG그룹 내 위상 강조, 개인 매도세 전환 가능성.",
+        "sentiment": "2",
         "keywords": [
           "CES",
-          "AI",
-          "펀드"
+          "LG그룹",
+          "매도세"
         ]
       }
     },
@@ -70,12 +70,12 @@
       "name": "삼성전자우",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "삼성전자 배당 및 주주환원 관련 언급. 외인 매도세 및 우선주 소각 논의.",
+        "posts_summary": "삼성전자 우선주, 26-27년 배당금 관련 논의 및 외국인 매도세 영향.",
         "sentiment": "-2",
         "keywords": [
+          "우선주",
           "배당",
-          "주주환원",
-          "우선주"
+          "매도세"
         ]
       }
     },
@@ -83,12 +83,12 @@
       "name": "KH바텍",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "KH바텍, 레인보우 로봇 협력 및 지분 투자 발표. 힌지 관련 재료 부각.",
-        "sentiment": "7",
+        "posts_summary": "KH바텍 공동 개발 및 레인보우 납품 관련 기대감, 로봇 협력 및 지분 투자 호재.",
+        "sentiment": "2",
         "keywords": [
-          "KH바텍",
+          "레인보우",
           "로봇",
-          "힌지"
+          "지분투자"
         ]
       }
     },
@@ -96,12 +96,12 @@
       "name": "아이씨티케이",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "보안주 하락세. 아이온큐 급등 영향, 기관 매도 및 대차잔고 증가.",
-        "sentiment": "-6",
+        "posts_summary": "보안주 섹터 전반에 대한 부정적 전망과 아이씨티케이의 상대적 부진 언급. 기관의 움직임과 공매도에 대한 우려 제기.",
+        "sentiment": "-7",
         "keywords": [
           "보안주",
           "공매도",
-          "아이온큐"
+          "기관"
         ]
       }
     },
@@ -109,12 +109,12 @@
       "name": "엑스게이트",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "양자 컴퓨터 관련주로 언급. 엑스게이트, 지니언스, 안랩 등과 비교.",
+        "posts_summary": "양자컴퓨터 관련주 관심, 안랩 제끼고 대장자리 노린다는 기대감.",
         "sentiment": "1",
         "keywords": [
           "양자컴퓨터",
-          "엑스게이트",
-          "사이버보안"
+          "대장주",
+          "안랩"
         ]
       }
     },
@@ -148,11 +148,11 @@
       "name": "서진시스템",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "SK온 740억 선지급 계약 및 영업익 4배 증가 전망. 목표 주가 70,000원 언급.",
-        "sentiment": "8",
+        "posts_summary": "영업이익 4배 증가 및 SK온 선지급 계약 기반 강력한 상승 기대감.",
+        "sentiment": "5",
         "keywords": [
-          "SK온",
           "영업이익",
+          "SK온",
           "선지급계약"
         ]
       }
@@ -161,12 +161,12 @@
       "name": "아톤",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "양자암호, 미래 보안 관련 기대. 안랩 매매정지 영향, 기관/외인 쌍끌이 매수.",
-        "sentiment": "0",
+        "posts_summary": "양자암호 보안주로서의 잠재력 언급, 그러나 현재 주가 움직임은 부진.",
+        "sentiment": "-3",
         "keywords": [
           "양자암호",
-          "보안",
-          "공급계약"
+          "보안주",
+          "주가"
         ]
       }
     },
@@ -213,12 +213,12 @@
       "name": "한화솔루션",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "한화첨단소재 매각 관련 재공시 예정일 언급. 초대형 발전기지 건설 뉴스 부각.",
-        "sentiment": "5",
+        "posts_summary": "한화첨단소재 매각 재공시 예정, 초대형 발전기지 건설 뉴스 기반 상승 기대.",
+        "sentiment": "3",
         "keywords": [
-          "한화첨단소재",
           "발전기지",
-          "매각"
+          "매각",
+          "재공시"
         ]
       }
     },
@@ -226,8 +226,8 @@
       "name": "데스틴파워",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 데이터센터 전력망, 연료전지, ESS 관련 테마. 북미 매출 확정.",
-        "sentiment": "1",
+        "posts_summary": "미국 데이터센터 전력망, 연료전지 및 ESS 사업 관련 기대감, AI 및 태양광 연관성.",
+        "sentiment": "3",
         "keywords": [
           "데이터센터",
           "연료전지",

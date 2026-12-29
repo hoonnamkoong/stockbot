@@ -5,12 +5,10 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 발언과 함께 HBM 수요 증가 전망 언급.",
+        "posts_summary": "정치적 발언이 주를 이루며, HBM 관련 긍정적 언급 존재.",
         "sentiment": "0",
         "keywords": [
-          "HBM",
-          "수요",
-          "전망"
+          "HBM"
         ]
       }
     },
@@ -18,12 +16,11 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "호가 장난 및 배당 기대와 함께 HBM 관련 언급.",
+        "posts_summary": "호가 장난 및 정치적 발언이 많으며, 외인/기관 매수세와 주가 상승 기대가 혼재.",
         "sentiment": "1",
         "keywords": [
-          "HBM",
-          "배당",
-          "호가"
+          "호가",
+          "배당"
         ]
       }
     },
@@ -83,12 +80,12 @@
       "name": "KH바텍",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "KH바텍, 레인보우 로봇 협력 및 지분 투자. 삼성과 깐부 관계 형성. 힌지 관련 사업 기대.",
-        "sentiment": "2",
+        "posts_summary": "KH바텍의 레인보우 로봇 협력 및 지분 투자, 삼성전자 납품 관련 뉴스가 긍정적으로 작용.",
+        "sentiment": "3",
         "keywords": [
-          "로봇",
-          "힌지",
-          "지분투자"
+          "협력",
+          "지분투자",
+          "납품"
         ]
       }
     },
@@ -148,12 +145,11 @@
       "name": "서진시스템",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "SK온 740억 선지급계약 체결. 영업이익 4배 증가 예상. 목표가 70,000원 제시.",
-        "sentiment": "4",
+        "posts_summary": "영업이익 4배 증가 및 SK온 선지급 계약 관련 긍정적 언급이 다수.",
+        "sentiment": "5",
         "keywords": [
-          "SK온",
-          "선지급계약",
-          "영업이익"
+          "영업이익",
+          "선지급계약"
         ]
       }
     },
@@ -213,12 +209,11 @@
       "name": "한화솔루션",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "한화첨단소재 매각 관련 재공시 예정일 언급 및 초대형 발전기지 뉴스 반영.",
-        "sentiment": "5",
+        "posts_summary": "매각 재공시 예정일과 미국 발전 사업 관련 뉴스가 언급됨. 주가 변동성에 대한 의견 분분.",
+        "sentiment": "2",
         "keywords": [
           "매각",
-          "발전기지",
-          "뉴스"
+          "발전"
         ]
       }
     },
@@ -226,8 +221,8 @@
       "name": "데스틴파워",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 데이터센터 전력망, 연료전지, ESS 관련 사업 및 북미향 매출 확정 언급.",
-        "sentiment": "3",
+        "posts_summary": "미국 데이터센터 전력망, 연료전지, ESS 관련 사업 및 북미향 매출 확정 건이 언급됨.",
+        "sentiment": "1",
         "keywords": [
           "데이터센터",
           "전력망",
@@ -239,12 +234,12 @@
       "name": "스피어",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "연초 수주 공시 임박 및 우주항공 관련 긍정적 전망.",
-        "sentiment": "7",
+        "posts_summary": "연초 수주 공시 임박 및 우주항공 관련 기대감, 외인/기관 매수세 유입 언급.",
+        "sentiment": "4",
         "keywords": [
           "수주",
           "우주항공",
-          "전망"
+          "매수세"
         ]
       }
     },
@@ -252,7 +247,7 @@
       "name": "아주IB투자",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "주가 상승 및 하락에 대한 기대와 실망 혼재.",
+        "posts_summary": "주가 상승 및 하락에 대한 기대와 우려가 혼재하며, 구체적인 근거 제시 부족.",
         "sentiment": "0",
         "keywords": []
       }

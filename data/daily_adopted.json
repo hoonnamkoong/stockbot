@@ -5,11 +5,11 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "외인 매수세 유입과 나스닥 반도체 지수 상승에 따른 삼성전자 주가 상승 전망. 배당 기대감 존재.",
-        "sentiment": "4",
+        "posts_summary": "반도체 지수 지지 예상, 1월 주가 25만~30만원 추이 및 배당 기대.",
+        "sentiment": "3",
         "keywords": [
           "반도체",
-          "전망",
+          "주가 전망",
           "배당"
         ]
       }
@@ -31,12 +31,12 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "기관, 외인 매도세 속에서 주가 상승 여부 불확실. AI 바이러스 확산 및 보안주와 연관성 언급.",
-        "sentiment": "-2",
+        "posts_summary": "AI 바이러스 관련 언급, 2027년 씨엔해다 전망 및 11만 돌파 기대.",
+        "sentiment": "1",
         "keywords": [
           "AI",
           "보안주",
-          "매도세"
+          "전망"
         ]
       }
     },
@@ -57,8 +57,8 @@
       "name": "바이오니아",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "C형간염 치료제 유럽 CE-IVDR Class D 획득 및 AI 바이오 시대 구조적 성장 기대감. 1만 원 안착 시도.",
-        "sentiment": "4",
+        "posts_summary": "글로벌 C형간염 시장 선점, 유럽 최고 등급 CE-IVDR Class D 획득 및 AI 바이오 성장 논리.",
+        "sentiment": "3",
         "keywords": [
           "C형간염",
           "CE-IVDR",
@@ -70,12 +70,12 @@
       "name": "삼성전자우",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "ISA 계좌 순유입과 본주 상승에 따른 삼성전자우 주가 상승 기대감. HBM 경쟁 전망 존재.",
+        "posts_summary": "1월 말까지 보유 권고, 외국인·연기금 동향 및 HBM 시장 점유율 전망.",
         "sentiment": "2",
         "keywords": [
           "배당",
           "HBM",
-          "본주"
+          "외국인"
         ]
       }
     },
@@ -83,12 +83,12 @@
       "name": "KH바텍",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "휴머노이드 로봇 관련주로 삼성 로봇 공개 기대감. 2만 원 목표 및 로봇 섹터 대장주 가능성 언급.",
-        "sentiment": "6",
+        "posts_summary": "휴머노이드 손 기술 및 2027년 로봇 섹터 전망, CES 삼성 로봇 공개 기대.",
+        "sentiment": "5",
         "keywords": [
           "로봇",
           "휴머노이드",
-          "삼성"
+          "CES"
         ]
       }
     },
@@ -96,12 +96,12 @@
       "name": "아이씨티케이",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "보안주 중 상대적으로 부진하며 하락세 지속. 빅테크 수출 관련 언급 존재하나 큰 영향 미미.",
-        "sentiment": "-3",
+        "posts_summary": "보안주 관련 긍정적 언급에도 불구하고, 아이온큐 급등과 달리 실적 부진 및 연이은 하락세로 인해 투자 심리가 부정적임. 하드웨어 보안칩 수출 가능성은 언급됨.",
+        "sentiment": "-4.0",
         "keywords": [
           "보안주",
-          "하드웨어",
-          "빅테크"
+          "실적",
+          "하드웨어 보안칩"
         ]
       }
     },
@@ -109,12 +109,12 @@
       "name": "엑스게이트",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "양자암호통신 보안 관련주로 갭 메꾸고 상승 기대. AI 보안주 기업 비교 및 5.5만 원 목표 언급.",
-        "sentiment": "3",
+        "posts_summary": "양자 테마 상승 및 하락 언급, 급등 후 급락 가능성 및 AI 보안주 비교.",
+        "sentiment": "-2",
         "keywords": [
-          "AI",
-          "보안주",
-          "양자암호"
+          "양자 테마",
+          "AI 보안주",
+          "급등락"
         ]
       }
     },
@@ -122,12 +122,12 @@
       "name": "한컴위드",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "본업 부진 및 정보 유출 논란으로 인한 주가 하락. 양자내성암호 기술 특허 등록 관련 긍정적 언급도 존재.",
-        "sentiment": "-5",
+        "posts_summary": "금융권 PQC 전환, 양자내성암호 기술 특허 등록 및 본업 부진·정보유출 우려.",
+        "sentiment": "-3",
         "keywords": [
-          "보안주",
-          "정보유출",
-          "양자내성암호"
+          "PQC",
+          "양자내성암호",
+          "보안주"
         ]
       }
     },
@@ -135,12 +135,12 @@
       "name": "인터엑스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 기판 정확도 99.95% 적용 및 삼성전자, SK하이닉스, 마이크론 최종 공급사 승인. 2만 원 돌파 기대감.",
+        "posts_summary": "AI 기판 정확도 99.95% 적용, 삼성전자·SK하이닉·마이크론 최종 공급사 승인.",
         "sentiment": "7",
         "keywords": [
-          "AI",
-          "공급사",
-          "기판"
+          "AI 기판",
+          "공급사 승인",
+          "정확도"
         ]
       }
     },
@@ -148,12 +148,37 @@
       "name": "서진시스템",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "내년 영업이익 4배 증가 전망 및 ESS 사업 성장 기대감. SK증권 리포트 기반 목표가 7만 원 이상 제시.",
+        "posts_summary": "내년 영업이익 4배 증가 전망, SK온 740억 선지급 계약 및 목표가 15만원 제시.",
         "sentiment": "8",
         "keywords": [
-          "ESS",
-          "영업이익",
-          "전망"
+          "영업이익 전망",
+          "SK온",
+          "목표가"
+        ]
+      }
+    },
+    "158430": {
+      "name": "아톤",
+      "market": "KOSDAQ",
+      "ai": {
+        "posts_summary": "안랩 등 보안 테마 언급, 투경/주의 딱지 해제 및 해킹·보안 테마 시작 기대.",
+        "sentiment": "0",
+        "keywords": [
+          "보안 테마",
+          "해킹",
+          "투경"
+        ]
+      }
+    },
+    "024060": {
+      "name": "흥구석유",
+      "market": "KOSDAQ",
+      "ai": {
+        "posts_summary": "트럼프 쿠바 관련 뉴스와 유가 하락 속 부정적인 투자 심리가 나타남.",
+        "sentiment": "-2.0",
+        "keywords": [
+          "배당락",
+          "유가"
         ]
       }
     }

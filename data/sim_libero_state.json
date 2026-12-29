@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-29 12:51:19",
+  "last_run": "2026-12-29 13:00:49",
   "current_regime": "SIDEWAYS",
   "instant_regime": "BULL",
   "regime_confidence": null,
-  "bull_score": 50.6,
+  "bull_score": 51.2,
   "metrics": {
-    "breadth_score": 65.0,
-    "momentum_score": 1.0,
+    "breadth_score": 66.0,
+    "momentum_score": 1.1,
     "trend_strength": 21.4,
     "foreign_score": null,
     "volatility_score": null
@@ -1065,6 +1065,10 @@
       {
         "t": "12:00",
         "breadth": 68.0
+      },
+      {
+        "t": "13:00",
+        "breadth": 66.0
       }
     ],
     "predictions": [
@@ -1170,7 +1174,7 @@
         "type": "h1",
         "model": "naive",
         "value": 68.0,
-        "scored": false
+        "scored": true
       },
       {
         "made_at": "12:00",
@@ -1194,6 +1198,38 @@
         "type": "eod",
         "model": "anchor50_tod",
         "value": 66.4,
+        "scored": false
+      },
+      {
+        "made_at": "13:00",
+        "target": "14:00",
+        "type": "h1",
+        "model": "naive",
+        "value": 66.0,
+        "scored": false
+      },
+      {
+        "made_at": "13:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "naive",
+        "value": 66.0,
+        "scored": false
+      },
+      {
+        "made_at": "13:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "anchor50",
+        "value": 58.0,
+        "scored": false
+      },
+      {
+        "made_at": "13:00",
+        "target": "EOD",
+        "type": "eod",
+        "model": "anchor50_tod",
+        "value": 64.9,
         "scored": false
       }
     ]
@@ -15548,6 +15584,16 @@
       "pred": 58.0,
       "actual": 68.0,
       "gap": -10.0
+    },
+    {
+      "date": "2026-12-29",
+      "type": "h1",
+      "made_at": "12:00",
+      "model": "naive",
+      "target": "13:00",
+      "pred": 68.0,
+      "actual": 66.0,
+      "gap": 2.0
     }
   ],
   "regime6_state": {
@@ -15570,11 +15616,11 @@
       "date": "2026-12-29",
       "source": "live",
       "metrics": {
-        "D": 0.4604566619937527,
+        "D": 0.4673752070898341,
         "ab20": 63.265306122448976,
-        "ret10": 0.02341806474537278,
-        "vol10": 1.3753538805199617,
-        "ret1": 0.015050075901796887
+        "ret10": 0.024248290156902552,
+        "vol10": 1.3838586197364384,
+        "ret1": 0.015867898821849247
       }
     }
   },
@@ -15585,13 +15631,13 @@
   "regime6_confirmed_since": "2026-12-16",
   "regime6_status": "ok",
   "regime6_metrics": {
-    "D": 0.4605,
+    "D": 0.4674,
     "ab20": 63.3,
-    "ret10": 2.34,
-    "vol10": 1.375,
+    "ret10": 2.42,
+    "vol10": 1.384,
     "raw_level": 1,
     "source": "live",
-    "judged_at": "2026-12-29 12:51:19",
+    "judged_at": "2026-12-29 13:00:49",
     "reason": null
   },
   "feature_log": [
@@ -16170,6 +16216,15 @@
       "nikkei": 1.029,
       "es_fut": -0.023,
       "usdkrw": -0.328
+    },
+    {
+      "date": "2026-12-29",
+      "t": "13:00",
+      "breadth": 66.0,
+      "kospi": 1.787,
+      "nikkei": 0.881,
+      "es_fut": 0.0,
+      "usdkrw": -0.31
     }
   ]
 }

@@ -5,12 +5,12 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "외인 매수세와 함께 반도체 업황 개선 기대감이 존재하나, 정치적 이슈 언급이 다수.",
-        "sentiment": "1",
+        "posts_summary": "외국인 매수세와 27년 주주환원책 250조 발표에 따른 주가 상승 기대감.",
+        "sentiment": "3",
         "keywords": [
+          "주주환원책",
           "반도체",
-          "외인",
-          "주주환원"
+          "전망"
         ]
       }
     },
@@ -31,11 +31,12 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "국민성장펀드 자금 유입 및 AI 관련 언급. 11만 돌파 기대.",
-        "sentiment": "2",
+        "posts_summary": "국민성장펀드 자금 유입 및 AI 관련 성장성 기반 주가 상승 전망.",
+        "sentiment": "1",
         "keywords": [
           "AI",
-          "국민성장펀드"
+          "성장펀드",
+          "전망"
         ]
       }
     },
@@ -43,12 +44,12 @@
       "name": "LS에코에너지",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "희토류 관련주 상승세 및 베트남 법인 케이블 수주 사실 확인. 52주 신고가 경신 기대.",
+        "posts_summary": "희토류 관련주 급등 속 베트남 법인의 지중케이블 수주 소식.",
         "sentiment": "6",
         "keywords": [
           "희토류",
           "수주",
-          "신고가"
+          "베트남"
         ]
       }
     },
@@ -56,12 +57,51 @@
       "name": "바이오니아",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "글로벌 C형간염 시장 선점 CE-IVDR Class D 획득. AI 바이오 시대 성장 논리 언급.",
-        "sentiment": "1",
+        "posts_summary": "CE-IVDR Class D 획득 기반 글로벌 C형간염 시장 선점 및 AI 바이오 시대 구조적 성장 기대.",
+        "sentiment": "5",
         "keywords": [
-          "CE-IVDR",
           "C형간염",
-          "AI"
+          "CE-IVDR",
+          "AI 바이오"
+        ]
+      }
+    },
+    "005935": {
+      "name": "삼성전자우",
+      "market": "KOSPI",
+      "ai": {
+        "posts_summary": "내년 HBM 점유율 경쟁 전망 및 단기적 본주 상승 기대.",
+        "sentiment": "2",
+        "keywords": [
+          "HBM",
+          "점유율",
+          "배당"
+        ]
+      }
+    },
+    "060720": {
+      "name": "KH바텍",
+      "market": "KOSDAQ",
+      "ai": {
+        "posts_summary": "로봇 섹터 대장주로서의 기대감 및 기관/외인 매수세 유입 가능성.",
+        "sentiment": "4",
+        "keywords": [
+          "로봇",
+          "기관",
+          "매수"
+        ]
+      }
+    },
+    "456010": {
+      "name": "아이씨티케이",
+      "market": "KOSDAQ",
+      "ai": {
+        "posts_summary": "빅테크 수출 및 하드웨어 보안칩 관련 기대감과 더불어 공매도 및 급락 우려.",
+        "sentiment": "-2",
+        "keywords": [
+          "보안주",
+          "빅테크",
+          "공매도"
         ]
       }
     }

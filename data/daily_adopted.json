@@ -18,11 +18,12 @@
       "name": "SK하이닉스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 언급과 함께 배당금 입금 지연에 대한 불만 제기. 주가 부양 기대감은 낮음.",
+        "posts_summary": "정치적 이슈 및 호가 장난 언급, 배당 관련 문의.",
         "sentiment": "-3",
         "keywords": [
-          "배당금",
-          "호가장난"
+          "호가",
+          "배당",
+          "정치"
         ]
       }
     },
@@ -82,12 +83,12 @@
       "name": "KH바텍",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "KH바텍 공동 개발 뉴스 및 레인보우 로봇 협력/지분투자 관련 내용. 2만원 이하 매수 권유.",
-        "sentiment": "0",
+        "posts_summary": "KH바텍 공동개발 뉴스 및 납품 사실 언급, 2만원 이하 매수 권유.",
+        "sentiment": "1",
         "keywords": [
-          "공동 개발",
-          "로봇",
-          "협력"
+          "KH바텍",
+          "납품",
+          "공동개발"
         ]
       }
     },
@@ -121,12 +122,12 @@
       "name": "한컴위드",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "금융권 PQC 전환 보안 기업으로 언급. 일부 악의적 기사 제기에 대한 불만 표시. 아이온큐 관련 소식 언급.",
-        "sentiment": "-2",
+        "posts_summary": "금융권 PQC 전환 보안 기업 관련 팩트체크, 해킹 기사 및 정부 대응 질타.",
+        "sentiment": "0",
         "keywords": [
           "보안",
           "PQC",
-          "아이온큐"
+          "해킹"
         ]
       }
     },
@@ -134,12 +135,12 @@
       "name": "인터엑스",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "AI 기판 정확도 99.95% 적용, 삼성전자·SK하이닉스·마이크론 최종 공급사 승인 관련 뉴스. AI 거품주 제논 대비 피지컬AI주식으로 긍정적 전망.",
-        "sentiment": "10",
+        "posts_summary": "AI 기판 납품 관련 팩트 기반 분석, 경쟁사 대비 우위 주장.",
+        "sentiment": "4",
         "keywords": [
           "AI",
           "기판",
-          "공급사"
+          "납품"
         ]
       }
     },
@@ -212,12 +213,12 @@
       "name": "한화솔루션",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "한화첨단소재 매각 관련 재공시 예정일 언급. 일론 머스크 태양광 뉴스 및 초대형 발전기지 관련 단독 보도.",
-        "sentiment": "3",
+        "posts_summary": "한화첨단소재 매각 재공시 예정일, 일론 머스크 태양광 관련 뉴스 언급.",
+        "sentiment": "2",
         "keywords": [
           "태양광",
           "매각",
-          "발전"
+          "재공시"
         ]
       }
     },
@@ -225,8 +226,8 @@
       "name": "데스틴파워",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 데이터센터 전력망 관련 회사로 언급. 연료전지 및 ESS 관련 시세 기대감.",
-        "sentiment": "2",
+        "posts_summary": "미국 데이터센터 전력망 관련 기대, 연료전지 및 ESS 시세 상승 전망.",
+        "sentiment": "3",
         "keywords": [
           "데이터센터",
           "전력망",

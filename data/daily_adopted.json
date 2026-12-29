@@ -31,12 +31,11 @@
       "name": "LG씨엔에스",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "LG CNS 개인정보 유출 사건 발생. AI 및 로봇 관련 기대감 존재. 외인 비중 소폭 감소.",
-        "sentiment": "3",
+        "posts_summary": "국민성장펀드 자금 유입 및 AI 관련 언급. 11만 돌파 기대.",
+        "sentiment": "2",
         "keywords": [
-          "개인정보 유출",
           "AI",
-          "로봇"
+          "국민성장펀드"
         ]
       }
     },
@@ -44,12 +43,25 @@
       "name": "LS에코에너지",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "LS에코에너지, 베트남 법인 호찌민시전력공사 지중케이블 수주. 희토류 관련주 동반 강세 및 52주 신고가 경신 기대감. 공매도 재개 우려.",
-        "sentiment": "7",
+        "posts_summary": "희토류 관련주 상승세 및 베트남 법인 케이블 수주 사실 확인. 52주 신고가 경신 기대.",
+        "sentiment": "6",
         "keywords": [
           "희토류",
           "수주",
-          "공매도"
+          "신고가"
+        ]
+      }
+    },
+    "064550": {
+      "name": "바이오니아",
+      "market": "KOSDAQ",
+      "ai": {
+        "posts_summary": "글로벌 C형간염 시장 선점 CE-IVDR Class D 획득. AI 바이오 시대 성장 논리 언급.",
+        "sentiment": "1",
+        "keywords": [
+          "CE-IVDR",
+          "C형간염",
+          "AI"
         ]
       }
     }

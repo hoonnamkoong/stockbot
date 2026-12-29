@@ -5,10 +5,12 @@
       "name": "삼성전자",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "정치적 발언이 주를 이루며, HBM 관련 긍정적 언급 존재.",
-        "sentiment": "0",
+        "posts_summary": "HBM 수요 폭증 전망에도 불구하고, 정치적 논란과 부정적 개인 의견이 다수 언급됨.",
+        "sentiment": "-5",
         "keywords": [
-          "HBM"
+          "HBM",
+          "실적",
+          "배당"
         ]
       }
     },
@@ -209,11 +211,12 @@
       "name": "한화솔루션",
       "market": "KOSPI",
       "ai": {
-        "posts_summary": "매각 재공시 예정일과 미국 발전 사업 관련 뉴스가 언급됨. 주가 변동성에 대한 의견 분분.",
-        "sentiment": "2",
+        "posts_summary": "한화첨단소재 매각 재공시 예정일 관련 논의와 함께, 미국 발전기지 투자 뉴스 및 태양광 테마 급등에 대한 기대감이 나타남.",
+        "sentiment": "6",
         "keywords": [
+          "태양광",
           "매각",
-          "발전"
+          "뉴스"
         ]
       }
     },
@@ -221,8 +224,8 @@
       "name": "데스틴파워",
       "market": "KOSDAQ",
       "ai": {
-        "posts_summary": "미국 데이터센터 전력망, 연료전지, ESS 관련 사업 및 북미향 매출 확정 건이 언급됨.",
-        "sentiment": "1",
+        "posts_summary": "미국 데이터센터 전력망, 연료전지, ESS 관련 사업 언급과 함께 북미향 매출 확정 및 일론 머스크 관련 투자 기대감이 있음.",
+        "sentiment": "5",
         "keywords": [
           "데이터센터",
           "전력망",

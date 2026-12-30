@@ -292,6 +292,21 @@
       "realized_crossed": 0,
       "boundary_cost": 0,
       "deployed_pct": 0.0
+    },
+    {
+      "date": "2026-12-30",
+      "regime": "SIDEWAYS",
+      "bull_score": 60.3,
+      "regime6": "STRONG_SIDEWAYS",
+      "slot": "cash",
+      "nav": 3280949.346,
+      "holdings": 0,
+      "nav_time": "09:03",
+      "session_complete": false,
+      "realized": 0,
+      "realized_crossed": 0,
+      "boundary_cost": 0,
+      "deployed_pct": 0.0
     }
   ],
   "raw_stats": {
@@ -306,18 +321,9 @@
     "frequency": 1.7894736842105263,
     "total_fees": 16650.654,
     "current_prices": {
-      "005930": 180700,
-      "009830": 27350,
-      "005935": 150800,
-      "064400": 103400,
-      "000660": 1161000,
-      "273940": 10950,
-      "480200": 14900,
-      "060720": 20600,
-      "178320": 35150,
-      "054920": 6810,
-      "229640": 57200,
-      "456010": 28150
+      "005930": 176450,
+      "000660": 1118000,
+      "064400": 104100
     }
   },
   "normalized_stats": {

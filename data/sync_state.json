@@ -27,6 +27,31 @@
       "code": "009830",
       "name": "한화솔루션",
       "rank": 5
+    },
+    {
+      "code": "054920",
+      "name": "한컴위드",
+      "rank": 1
+    },
+    {
+      "code": "064400",
+      "name": "LG씨엔에스",
+      "rank": 2
+    },
+    {
+      "code": "053300",
+      "name": "한국정보인증",
+      "rank": 3
+    },
+    {
+      "code": "356680",
+      "name": "엑스게이트",
+      "rank": 4
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 5
     }
   ],
   "daily_deep_dive_codes": [
@@ -34,7 +59,12 @@
     "450080",
     "273940",
     "263860",
-    "009830"
+    "009830",
+    "054920",
+    "064400",
+    "053300",
+    "356680",
+    "000660"
   ],
   "morning_reported_info": [
     {
@@ -63,7 +93,33 @@
       "rank": 5
     }
   ],
-  "afternoon_reported_info": [],
+  "afternoon_reported_info": [
+    {
+      "code": "054920",
+      "name": "한컴위드",
+      "rank": 1
+    },
+    {
+      "code": "064400",
+      "name": "LG씨엔에스",
+      "rank": 2
+    },
+    {
+      "code": "053300",
+      "name": "한국정보인증",
+      "rank": 3
+    },
+    {
+      "code": "356680",
+      "name": "엑스게이트",
+      "rank": 4
+    },
+    {
+      "code": "000660",
+      "name": "SK하이닉스",
+      "rank": 5
+    }
+  ],
   "morning_complete": false,
   "afternoon_complete": false,
   "daily_complete": false

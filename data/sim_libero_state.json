@@ -10,13 +10,13 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-30 15:10:32",
+  "last_run": "2026-12-30 15:21:47",
   "current_regime": "BULL",
   "instant_regime": "BULL",
   "regime_confidence": null,
-  "bull_score": 40.3,
+  "bull_score": 42.3,
   "metrics": {
-    "breadth_score": 37.0,
+    "breadth_score": 42.0,
     "momentum_score": -0.45,
     "trend_strength": 35.1,
     "foreign_score": null,
@@ -15973,11 +15973,11 @@
       "date": "2026-12-30",
       "source": "live",
       "metrics": {
-        "D": 0.8216835248169767,
-        "ab20": 68.0,
-        "ret10": 0.0554020229780372,
-        "vol10": 1.2903842349500398,
-        "ret1": -0.0017645338208409534
+        "D": 0.8711243618158315,
+        "ab20": 70.0,
+        "ret10": 0.056534923417899785,
+        "vol10": 1.2841629429288304,
+        "ret1": -0.0006944076782449704
       }
     }
   },
@@ -15988,13 +15988,13 @@
   "regime6_confirmed_since": "2026-12-30",
   "regime6_status": "ok",
   "regime6_metrics": {
-    "D": 0.8217,
-    "ab20": 68.0,
-    "ret10": 5.54,
-    "vol10": 1.29,
+    "D": 0.8711,
+    "ab20": 70.0,
+    "ret10": 5.65,
+    "vol10": 1.284,
     "raw_level": 1,
     "source": "live",
-    "judged_at": "2026-12-30 15:10:32",
+    "judged_at": "2026-12-30 15:21:47",
     "reason": null
   },
   "feature_log": [

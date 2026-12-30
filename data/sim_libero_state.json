@@ -10,14 +10,14 @@
   ],
   "daily_trades": [],
   "market_index_healthy": true,
-  "last_run": "2026-12-30 10:00:41",
-  "current_regime": "SIDEWAYS",
+  "last_run": "2026-12-30 10:10:55",
+  "current_regime": "BULL",
   "instant_regime": "BULL",
   "regime_confidence": null,
-  "bull_score": 45.5,
+  "bull_score": 43.1,
   "metrics": {
-    "breadth_score": 48.0,
-    "momentum_score": 0.0,
+    "breadth_score": 43.0,
+    "momentum_score": -0.21,
     "trend_strength": 35.1,
     "foreign_score": null,
     "volatility_score": null
@@ -30,8 +30,9 @@
     "BULL"
   ],
   "recommended_sims": [
-    "sim5_sideways",
-    "sim_psych"
+    "sim4_bull",
+    "sim_psych",
+    "sim_risk"
   ],
   "sample_size": 100,
   "cooldown_codes": {},
@@ -243,8 +244,8 @@
       "date": "2026-12-30",
       "bull_score": 60.3,
       "breadth": 85.0,
-      "regime": "SIDEWAYS",
-      "regime6": "STRONG_SIDEWAYS"
+      "regime": "BULL",
+      "regime6": "BULL"
     }
   ],
   "calibration_log": [
@@ -15750,28 +15751,28 @@
       "date": "2026-12-30",
       "source": "live",
       "metrics": {
-        "D": 0.9567429017907552,
-        "ab20": 73.0,
-        "ret10": 0.059609148214890606,
-        "vol10": 1.2715265184817768,
-        "ret1": 0.0022160585009140745
+        "D": 0.8889103362398676,
+        "ab20": 71.0,
+        "ret10": 0.05626924034878411,
+        "vol10": 1.2855969807451026,
+        "ret1": -0.0009475045703839169
       }
     }
   },
-  "regime6": "STRONG_SIDEWAYS",
-  "regime6_level": 0,
-  "regime6_candidate": "STRONG_BULL",
-  "regime6_candidate_days": 1,
-  "regime6_confirmed_since": "2026-12-16",
+  "regime6": "BULL",
+  "regime6_level": 1,
+  "regime6_candidate": null,
+  "regime6_candidate_days": 0,
+  "regime6_confirmed_since": "2026-12-30",
   "regime6_status": "ok",
   "regime6_metrics": {
-    "D": 0.9567,
-    "ab20": 73.0,
-    "ret10": 5.96,
-    "vol10": 1.272,
-    "raw_level": 2,
+    "D": 0.8889,
+    "ab20": 71.0,
+    "ret10": 5.63,
+    "vol10": 1.286,
+    "raw_level": 1,
     "source": "live",
-    "judged_at": "2026-12-30 10:00:41",
+    "judged_at": "2026-12-30 10:10:55",
     "reason": null
   },
   "feature_log": [
